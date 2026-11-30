@@ -58,7 +58,11 @@ data class CorrectionPolicy(
         // v4 adds manual possessive offers alongside bounded multiword offers. Automatic decisions remain legacy;
         // old logs stay readable but cannot silently append under a changed repair policy. v5 lets a one-slip
         // missed-space offer ("ofbthe" → "of the") replace a single-word offer; automatic decisions are unchanged.
-        const val VERSION = "contextual-correction-v5"
+        // v6: the first word of a sentence gets the missed-space offer too ("Ofbthe" → "Of the"). Automatic decisions
+        // are unchanged again; a log begun under v5 recorded fewer offers and does not append.
+        // v7: the corrector applies a common word that leads on a close call (Corrector.COMMON_AUTO_SCORE), so the
+        // automatic decisions a log records are no longer v6's.
+        const val VERSION = "contextual-correction-v7"
         const val LEGACY_VERSION = "legacy-correction-v1"
         val CAPS = listOf(0f, 2f, 4f, 8f)
         val MARGINS = listOf(6f, 8f, 12f)

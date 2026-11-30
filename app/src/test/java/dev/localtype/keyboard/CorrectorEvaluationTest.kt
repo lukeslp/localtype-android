@@ -10,7 +10,8 @@ import kotlin.random.Random
 /**
  * Catch rate and wrong fixes over fixed typo sets, so tuning can't quietly get worse. At 0.4.2 the
  * corrector fixed 128 of the real typos with 6 wrong, 72 of the simulated ones with 58 wrong, and
- * changed 6 of the guard words.
+ * changed 6 of the guard words. Through 0.5.65, before a common word that leads was applied on a close
+ * call, the figures were 134 with 1 wrong and 176 with 34 wrong.
  */
 class CorrectorEvaluationTest {
     private val corrector = Corrector({ TypoCorpus.dictionary }, lexicon = { TypoCorpus.lexicon })
@@ -38,7 +39,7 @@ class CorrectorEvaluationTest {
     fun `real typos`() {
         val result = tally(TypoCorpus.real)
         println("Real typos (${TypoCorpus.real.size}): $result")
-        assertTrue("$result", result.fixed >= 134 && result.wrong <= 1)
+        assertTrue("$result", result.fixed >= 138 && result.wrong <= 1)
     }
 
     @Test
@@ -46,7 +47,7 @@ class CorrectorEvaluationTest {
         val samples = TypoCorpus.simulated(400)
         val result = tally(samples.map { it.typed to it.meant }) { samples[it].touches }
         println("Simulated (${samples.size}): $result")
-        assertTrue("$result", result.fixed >= 176 && result.wrong <= 34)
+        assertTrue("$result", result.fixed >= 182 && result.wrong <= 41)
     }
 
     @Test
@@ -70,14 +71,14 @@ class CorrectorEvaluationTest {
         val before = tally(cases) { samples[it].touches }
         val after = tally(cases, calibrated) { samples[it].touches }
         println("Biased thumb +0.2 right/down (${samples.size}): before=$before; learned offsets=$after")
-        assertTrue("before=$before; after=$after", after.fixed >= 155 && after.wrong <= 29 && after.fixed > before.fixed && after.wrong <= before.wrong)
+        assertTrue("before=$before; after=$after", after.fixed >= 162 && after.wrong <= 39 && after.fixed > before.fixed && after.wrong <= before.wrong)
 
         // Real typos have no recorded lift positions. Learning must not invent offsets for them.
         val realBefore = tally(TypoCorpus.real)
         val realAfter = tally(TypoCorpus.real, calibrated)
         println("Real typos with learned offsets (${TypoCorpus.real.size}): before=$realBefore; after=$realAfter")
         assertEquals(realBefore, realAfter)
-        assertTrue("$realAfter", realAfter.fixed >= 134 && realAfter.wrong <= 1)
+        assertTrue("$realAfter", realAfter.fixed >= 138 && realAfter.wrong <= 1)
     }
 
     /** The existing thumb simulation's seed, spread and skip/double rates, with a +0.2 lift bias. */
@@ -128,8 +129,8 @@ class CorrectorEvaluationTest {
         val changed = unknown.mapNotNull { word -> packed.correct(word)?.let { "$word→$it" } }
         println("Every pack on (${packs.describe()}): real ${TypoCorpus.real.size} $real (without packs ${tally(TypoCorpus.real)}); " +
             "simulated ${samples.size} $simulated; guard words changed $changed")
-        assertTrue("$real", real.fixed >= 134 && real.wrong <= 1)
-        assertTrue("$simulated", simulated.fixed >= 176 && simulated.wrong <= 34)
+        assertTrue("$real", real.fixed >= 138 && real.wrong <= 1)
+        assertTrue("$simulated", simulated.fixed >= 182 && simulated.wrong <= 41)
         assertTrue("$changed", changed.size <= 3)
     }
 

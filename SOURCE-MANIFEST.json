@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "074628f4905d8fae6e06365f4ddd74d31801aa53",
+  "sourceCommit": "0a6ec856069fe7c536e04562bad3a0bb6b40ce99",
   "files": [
     {
       "path": "LICENSE",
@@ -15,8 +15,8 @@
     },
     {
       "path": "app/build.gradle.kts",
-      "sourceSha256": "22fad74407ad7e5a73a8bbb66b26c722475aace3e4c00b5d82a37a759a8fe1ba",
-      "sha256": "335ca63e6753d6de49d1b7188cdb4eb9a510f3b9a64b0b5bc510ba2903faac82",
+      "sourceSha256": "df481a86018bc306fef3b2345be2d4f81671b7a77d24eed3d2e63ee16b6c4995",
+      "sha256": "7a5a176c07ee16a2507f0cda31dc3c947c8c103968093b3e224cd9095c42be14",
       "transformed": true
     },
     {
@@ -777,8 +777,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/KeyboardSettings.kt",
-      "sourceSha256": "3b584413038b3823a0027fcb718b0508465ff84c60f22c7a5b7c664ca55e9d10",
-      "sha256": "3b584413038b3823a0027fcb718b0508465ff84c60f22c7a5b7c664ca55e9d10",
+      "sourceSha256": "90f1e38f6adbf9429fc211f53ce89705ee755673f03c2ea02d561923f2ef1b18",
+      "sha256": "90f1e38f6adbf9429fc211f53ce89705ee755673f03c2ea02d561923f2ef1b18",
       "transformed": false
     },
     {
@@ -825,8 +825,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt",
-      "sourceSha256": "6454680e8f7d79339790c9e8b75bc5a8e152e70f0117ee34ef2ec3811e925029",
-      "sha256": "6454680e8f7d79339790c9e8b75bc5a8e152e70f0117ee34ef2ec3811e925029",
+      "sourceSha256": "f6917429baf649c9efbf980fffcd07faaeb48493040e52475f740b009af09501",
+      "sha256": "f6917429baf649c9efbf980fffcd07faaeb48493040e52475f740b009af09501",
       "transformed": false
     },
     {
@@ -891,8 +891,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/NeuralPredictionWorker.kt",
-      "sourceSha256": "c27b2ed33791aa7c9d30cd020aae376ef681b5f69f04c266aee4c6f17664bd88",
-      "sha256": "c27b2ed33791aa7c9d30cd020aae376ef681b5f69f04c266aee4c6f17664bd88",
+      "sourceSha256": "543189e8e7419fcc8245038a19bbe612e8a4b13dd009845de5124f08c35a0b7d",
+      "sha256": "543189e8e7419fcc8245038a19bbe612e8a4b13dd009845de5124f08c35a0b7d",
       "transformed": false
     },
     {
@@ -1065,8 +1065,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/SettingsActivity.kt",
-      "sourceSha256": "0fbcf66f0b1135135eb7f5431ec811d7e46a2c49c4fff3e4dbce12b8a440133f",
-      "sha256": "0fbcf66f0b1135135eb7f5431ec811d7e46a2c49c4fff3e4dbce12b8a440133f",
+      "sourceSha256": "bfcb4f219f99dc1b7ddbb9be9361235ac5e022cab6e9df73b175ba88d3545ebc",
+      "sha256": "bfcb4f219f99dc1b7ddbb9be9361235ac5e022cab6e9df73b175ba88d3545ebc",
       "transformed": false
     },
     {
@@ -1119,8 +1119,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/StripTools.kt",
-      "sourceSha256": "735bf6370efa3d7bbf14322edbf89e8bc0815ded0940736cd7db13c17881b615",
-      "sha256": "735bf6370efa3d7bbf14322edbf89e8bc0815ded0940736cd7db13c17881b615",
+      "sourceSha256": "97ce772e03b844b05c618285306a5edbbeeca0cb85a21468bc4e96466c08182e",
+      "sha256": "97ce772e03b844b05c618285306a5edbbeeca0cb85a21468bc4e96466c08182e",
       "transformed": false
     },
     {
@@ -1217,6 +1217,12 @@
       "path": "app/src/main/java/dev/localtype/keyboard/TypingRules.kt",
       "sourceSha256": "84977e0eb88433edd6046441ee9fb01ce2e62f018632d8c1da64a562fbb0a626",
       "sha256": "84977e0eb88433edd6046441ee9fb01ce2e62f018632d8c1da64a562fbb0a626",
+      "transformed": false
+    },
+    {
+      "path": "app/src/main/java/dev/localtype/keyboard/UndoKeep.kt",
+      "sourceSha256": "9b2fdefd58dcb6c89eb3bc9ee0b5c9c1d12e7f3e4c585a05c47d17ccf0fc4664",
+      "sha256": "9b2fdefd58dcb6c89eb3bc9ee0b5c9c1d12e7f3e4c585a05c47d17ccf0fc4664",
       "transformed": false
     },
     {
@@ -1623,8 +1629,8 @@
     },
     {
       "path": "app/src/main/res/values-es/strings.xml",
-      "sourceSha256": "e2c21c806ce612f10f327a75e5ab9f7395aeeb317dacdeba767b80f172051690",
-      "sha256": "e2c21c806ce612f10f327a75e5ab9f7395aeeb317dacdeba767b80f172051690",
+      "sourceSha256": "21926d0a88673dbff0cf88f06e3a105c3821c5b00069d80110e8556e83876130",
+      "sha256": "21926d0a88673dbff0cf88f06e3a105c3821c5b00069d80110e8556e83876130",
       "transformed": false
     },
     {
@@ -1647,8 +1653,8 @@
     },
     {
       "path": "app/src/main/res/values-pt/strings.xml",
-      "sourceSha256": "c9644e112e4b4fefcae8862d7445f0b63fe925ac2536e71b141c2c61425bb3ea",
-      "sha256": "c9644e112e4b4fefcae8862d7445f0b63fe925ac2536e71b141c2c61425bb3ea",
+      "sourceSha256": "8ff1abeed107420bac46faf471bda44143d69292d27c1bae877d7cea073e183d",
+      "sha256": "8ff1abeed107420bac46faf471bda44143d69292d27c1bae877d7cea073e183d",
       "transformed": false
     },
     {
@@ -1689,8 +1695,8 @@
     },
     {
       "path": "app/src/main/res/values/strings.xml",
-      "sourceSha256": "a03856c5f5fe00642a240ac8f02f9b1c1511d5b37eedc8ccd5a0c9cfe68a79a4",
-      "sha256": "a03856c5f5fe00642a240ac8f02f9b1c1511d5b37eedc8ccd5a0c9cfe68a79a4",
+      "sourceSha256": "6fbc4c0c3b88353ecb3c280f98cfe319054c604588abfce00ef357b430c24be4",
+      "sha256": "6fbc4c0c3b88353ecb3c280f98cfe319054c604588abfce00ef357b430c24be4",
       "transformed": false
     },
     {
@@ -2037,8 +2043,8 @@
     },
     {
       "path": "app/src/test/java/dev/localtype/keyboard/CorrectionPolicyTest.kt",
-      "sourceSha256": "5f72163cbab80ec3c1e7e3decdd9683cb945700bf1f99929795b4a46db641d97",
-      "sha256": "5f72163cbab80ec3c1e7e3decdd9683cb945700bf1f99929795b4a46db641d97",
+      "sourceSha256": "fe0ba6434aa33ccdebf570c4dbd394fefb20832f24256f38e83a04610b8d4ad8",
+      "sha256": "fe0ba6434aa33ccdebf570c4dbd394fefb20832f24256f38e83a04610b8d4ad8",
       "transformed": false
     },
     {
@@ -2049,8 +2055,8 @@
     },
     {
       "path": "app/src/test/java/dev/localtype/keyboard/CorrectorEvaluationTest.kt",
-      "sourceSha256": "c27464c6df174f39875c10d89f61ef09fec5cb5a7f58f14236a2ec4cf22ac99b",
-      "sha256": "c27464c6df174f39875c10d89f61ef09fec5cb5a7f58f14236a2ec4cf22ac99b",
+      "sourceSha256": "5459dfbead337bbb0d8becbfa0be766e05aa785b5be4444ee55d95fc08141157",
+      "sha256": "5459dfbead337bbb0d8becbfa0be766e05aa785b5be4444ee55d95fc08141157",
       "transformed": false
     },
     {
@@ -2349,8 +2355,8 @@
     },
     {
       "path": "app/src/test/java/dev/localtype/keyboard/MultiwordCorrectionTest.kt",
-      "sourceSha256": "f6f28e81e6198c88ca41e73eff5618744ff5b4bf4a5f53c5ae8961bb9a5d1ba3",
-      "sha256": "f6f28e81e6198c88ca41e73eff5618744ff5b4bf4a5f53c5ae8961bb9a5d1ba3",
+      "sourceSha256": "cbfd72e98f60043328bc8405917abfaa55ce67f4cba7f9c393d0a357d67bd630",
+      "sha256": "cbfd72e98f60043328bc8405917abfaa55ce67f4cba7f9c393d0a357d67bd630",
       "transformed": false
     },
     {
@@ -2570,6 +2576,12 @@
       "transformed": false
     },
     {
+      "path": "app/src/test/java/dev/localtype/keyboard/ReportedMissesTest.kt",
+      "sourceSha256": "e75f169f6694f4145d7f7f5c11f0ea14fc96575c7e3849ce9c3dde395fd73abf",
+      "sha256": "e75f169f6694f4145d7f7f5c11f0ea14fc96575c7e3849ce9c3dde395fd73abf",
+      "transformed": false
+    },
+    {
       "path": "app/src/test/java/dev/localtype/keyboard/ReportedTypingTest.kt",
       "sourceSha256": "93710aa1ce6cf88301438ff2b2a9a7d2e0d938f3fa6ded47728f9aaacc676d9f",
       "sha256": "93710aa1ce6cf88301438ff2b2a9a7d2e0d938f3fa6ded47728f9aaacc676d9f",
@@ -2630,6 +2642,12 @@
       "transformed": false
     },
     {
+      "path": "app/src/test/java/dev/localtype/keyboard/SpaceAppliesTest.kt",
+      "sourceSha256": "f0fb184cf4f79433039f52b3ea8de6ffbf4f39e1aeeef0ab62ced048c97782da",
+      "sha256": "f0fb184cf4f79433039f52b3ea8de6ffbf4f39e1aeeef0ab62ced048c97782da",
+      "transformed": false
+    },
+    {
       "path": "app/src/test/java/dev/localtype/keyboard/SpanishKeyboardTest.kt",
       "sourceSha256": "0735b4c553981fc4f2d5ca6025631c0a9421c7c840254a2eca31fc7dca064562",
       "sha256": "0735b4c553981fc4f2d5ca6025631c0a9421c7c840254a2eca31fc7dca064562",
@@ -2667,8 +2685,8 @@
     },
     {
       "path": "app/src/test/java/dev/localtype/keyboard/StripToolsTest.kt",
-      "sourceSha256": "a8a559ff365b7265443451696f9fa81edb3f91af4aa51ae82f1c1d1acfe2dac9",
-      "sha256": "a8a559ff365b7265443451696f9fa81edb3f91af4aa51ae82f1c1d1acfe2dac9",
+      "sourceSha256": "ec629451c7fa8e8e61b8352f45b9d74db3cbeac646583ee62eebef38ed1ecec6",
+      "sha256": "ec629451c7fa8e8e61b8352f45b9d74db3cbeac646583ee62eebef38ed1ecec6",
       "transformed": false
     },
     {
@@ -2819,6 +2837,12 @@
       "path": "app/src/test/java/dev/localtype/keyboard/TypoCorpus.kt",
       "sourceSha256": "d20484dc0b11bc761c8f61744440207fbdcef6334ee32f74abbbff14ef8e7ea6",
       "sha256": "d20484dc0b11bc761c8f61744440207fbdcef6334ee32f74abbbff14ef8e7ea6",
+      "transformed": false
+    },
+    {
+      "path": "app/src/test/java/dev/localtype/keyboard/UndoKeepTest.kt",
+      "sourceSha256": "8bc131111bd6935ca3ac2b43fcc095e569ccc6ed28c0f21dbc98806738880930",
+      "sha256": "8bc131111bd6935ca3ac2b43fcc095e569ccc6ed28c0f21dbc98806738880930",
       "transformed": false
     },
     {
@@ -3075,14 +3099,14 @@
     },
     {
       "path": "engine/src/commonMain/kotlin/dev/localtype/keyboard/CorrectionPolicy.kt",
-      "sourceSha256": "4d6c2681127edef38ebd98696bafad384b892a2746a7e5ffa36b33971cb0e0c3",
-      "sha256": "4d6c2681127edef38ebd98696bafad384b892a2746a7e5ffa36b33971cb0e0c3",
+      "sourceSha256": "b6595bcb9e43c64e2221c39225dac82f4375c9317e8dd05682232e4bddd83014",
+      "sha256": "b6595bcb9e43c64e2221c39225dac82f4375c9317e8dd05682232e4bddd83014",
       "transformed": false
     },
     {
       "path": "engine/src/commonMain/kotlin/dev/localtype/keyboard/Corrector.kt",
-      "sourceSha256": "2cdb2e9f9cda377e2ac2894264493fbdb50d5ac023304fcd9044139f0fd7f0d8",
-      "sha256": "2cdb2e9f9cda377e2ac2894264493fbdb50d5ac023304fcd9044139f0fd7f0d8",
+      "sourceSha256": "56b23c4744fa04b953064d89c11242696eb43dcb59e363b19bbd093d550378b4",
+      "sha256": "56b23c4744fa04b953064d89c11242696eb43dcb59e363b19bbd093d550378b4",
       "transformed": false
     },
     {
@@ -3183,8 +3207,8 @@
     },
     {
       "path": "engine/src/commonMain/kotlin/dev/localtype/keyboard/MultiwordCorrection.kt",
-      "sourceSha256": "2b8c9f1b7969302d26c3a1a80a68152715e398da236b6b8e72074ba589a033dd",
-      "sha256": "2b8c9f1b7969302d26c3a1a80a68152715e398da236b6b8e72074ba589a033dd",
+      "sourceSha256": "738aff55c6a4fc52964dd1b2df79efc251f31f13a6814f13f5af4dea2dc52ae3",
+      "sha256": "738aff55c6a4fc52964dd1b2df79efc251f31f13a6814f13f5af4dea2dc52ae3",
       "transformed": false
     },
     {
@@ -3321,8 +3345,8 @@
     },
     {
       "path": "engine/src/commonMain/kotlin/dev/localtype/keyboard/WordEdits.kt",
-      "sourceSha256": "a29e18b6e550cf2e504511d04928834d78b84e1c306024247aa334e16b0aff8d",
-      "sha256": "a29e18b6e550cf2e504511d04928834d78b84e1c306024247aa334e16b0aff8d",
+      "sourceSha256": "a90e8081eb71569d7e2b23e28ee2913cd75c0369865045b30304085b3b6c4e19",
+      "sha256": "a90e8081eb71569d7e2b23e28ee2913cd75c0369865045b30304085b3b6c4e19",
       "transformed": false
     },
     {
@@ -3419,6 +3443,12 @@
       "path": "fastlane/metadata/android/en-US/changelogs/86.txt",
       "sourceSha256": "08401bb3a2c98878bcaa01583d8ccf22bf440e641a29c810b3711c0eda226361",
       "sha256": "08401bb3a2c98878bcaa01583d8ccf22bf440e641a29c810b3711c0eda226361",
+      "transformed": false
+    },
+    {
+      "path": "fastlane/metadata/android/en-US/changelogs/87.txt",
+      "sourceSha256": "bab08efe99db4b33ff8023c200be92cca886ffbc6fd096f0c7930ae833154434",
+      "sha256": "bab08efe99db4b33ff8023c200be92cca886ffbc6fd096f0c7930ae833154434",
       "transformed": false
     },
     {

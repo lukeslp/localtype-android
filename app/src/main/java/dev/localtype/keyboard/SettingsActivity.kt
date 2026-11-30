@@ -763,7 +763,8 @@ class SettingsActivity : CoveredActivity() {
             val passwords = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
             val on = mutableListOf(
                 KeyboardSettings.autocorrect(this), KeyboardSettings.webAutocorrect(this), KeyboardSettings.autoCapitalize(this),
-                KeyboardSettings.neuralPredictions(this), KeyboardSettings.emoji(this), KeyboardSettings.profanity(this),
+                KeyboardSettings.neuralPredictions(this), KeyboardSettings.emoji(this), KeyboardSettings.emojiButton(this),
+                KeyboardSettings.profanity(this),
             )
             if (passwords) on += KeyboardSettings.passwordManagerSuggestions(this)
             onCount(*on.toBooleanArray())
@@ -786,6 +787,10 @@ class SettingsActivity : CoveredActivity() {
         }
         addSwitch(body, R.string.emoji_title, R.string.emoji_summary, R.string.emoji_body, KeyboardSettings.emoji(this)) {
             KeyboardSettings.setEmoji(this, it)
+        }
+        addSwitch(body, R.string.emoji_button_title, R.string.emoji_button_summary, R.string.emoji_button_body,
+            KeyboardSettings.emojiButton(this)) {
+            KeyboardSettings.setEmojiButton(this, it)
         }
         addSwitch(body, R.string.profanity_title, R.string.profanity_summary, R.string.profanity_body, KeyboardSettings.profanity(this)) {
             KeyboardSettings.setProfanity(this, it)

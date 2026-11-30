@@ -216,6 +216,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private data class AutoCorrection(val original: String, val committed: String, val keep: Boolean = true,
         val personal: PersonalLearningCoordinator.Contribution? = null)
     private var lastAutocorrect: AutoCorrection? = null
+    /** The word an undo just protected, until the next key shows whether it was meant ([UndoKeep]). */
+    private val undoKeep = UndoKeep()
+    /** The text after the caret as [correctionFor] last read it, so the strip's [spaceApplies] needs no second read. */
+    private var lastAfterCaret: String? = null
     private var contractionAnchor: ContextualContractions.Anchor? = null
     private var accommodationAnchor: SmallAccommodations.Anchor? = null
     private val ownedSpacing = OwnedSpacing()
@@ -348,8 +352,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private var keyArea: KeyArea? = null
     /** The strip's place for an open panel's header, in place of the lead button, suggestions and notices. */
     private var panelHeader: android.widget.FrameLayout? = null
-    /** At the strip's right end, mirroring the lead button: opens and closes the emoji panel. */
+    /** Beside the tools handle, where Settings keeps it ([KeyboardSettings.emojiButton]): opens and closes the emoji panel. */
     private var emojiButton: android.widget.ImageView? = null
+    /** [KeyboardSettings.emojiButton], read once per field. */
+    private var emojiInStrip = true
     /** The handle at the strip's right end that opens the tools row; it stays while a panel is open. */
     private var toolsHandle: android.widget.ImageView? = null
     /** The tools row, drawn in the strip over the word slots while [toolsOpen]. */
@@ -1115,6 +1121,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         privateModelCache.clear()
         keptWords -= fieldKeptWords
         fieldKeptWords.clear()
+        undoKeep.reset()
         cacheGeneration++
         manualFoundationContext = null
         autocorrectEnabled = KeyboardSettings.autocorrect(this)
@@ -1132,6 +1139,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             uiScope.launch { runCatching { withContext(Dispatchers.Default) { foundationModel.status() } } }
         }
         emojiEnabled = KeyboardSettings.emoji(this)
+        emojiInStrip = KeyboardSettings.emojiButton(this)
+        updateEmojiButton()
         numberRow = KeyboardSettings.numberRow(this)
         commonSymbolHolds = KeyboardSettings.commonSymbolHolds(this)
         spaceBar = KeyboardSettings.spaceBar(this)
@@ -1333,6 +1342,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         autoSpaced = false
         // Undo only applies to delete right after the correction, at the same spot.
         lastAutocorrect = null
+        undoKeep.reset()
         gestureUndo = null
         trace.revisit()
         // The run was typed where the caret was. The same letters standing somewhere else are not it.
@@ -1453,6 +1463,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val ic = currentInputConnection ?: return
         // Forget learned words since the last refresh: a separator would otherwise correct and learn with the forgotten model.
         syncLearnedState()
+        // The key after an undo: one that changes the restored word shows it was a typo too, so it is not kept.
+        // Shift and the layer keys edit nothing, so they leave the question open for the key after them.
+        if (action is KeyAction.Text || action == KeyAction.Backspace || action == KeyAction.Space || action == KeyAction.Enter) {
+            undoKeep.next(UndoKeep.changesWord(action == KeyAction.Backspace, (action as? KeyAction.Text)?.value, language.marks))?.let(::unkeepWord)
+        }
         // Space or Enter ends a run: an address typed in full here has its host remembered.
         if (action == KeyAction.Space || action == KeyAction.Enter) rememberTypedHost()
         when (action) {
@@ -2212,7 +2227,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val metrics = resources.displayMetrics
         val stripWidth = candidateStripView?.width?.takeIf { it > 0 } ?: metrics.widthPixels
         val state = gestureState()
-        StripTools.row((stripWidth / metrics.density).toInt(), toolsField(), toolsOrder()).forEach { tool ->
+        // The face and a strip mic stay beside the row, so it has their width less, and Emoji isn't drawn twice.
+        val face = emojiInStrip && emojiButton != null
+        val micDp = if (voiceButton?.visibility == View.VISIBLE) StripTools.CELL_DP + 4 else 0
+        val width = StripTools.rowWidth((stripWidth / metrics.density).toInt(), face, micDp)
+        StripTools.row(width, toolsField(), toolsOrder(), if (face) setOf(StripTool.EMOJI) else emptySet()).forEach { tool ->
             row.addView(toolIcon(tool, StripTools.allowed(tool, state)), LinearLayout.LayoutParams(dp(StripTools.CELL_DP), dp(StripTools.CELL_DP)))
         }
         row.addView(stripIcon(R.drawable.ic_tools_more, R.string.tools_all) { openToolsPanel() },
@@ -2920,6 +2939,28 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         updateVoiceButton()
         toolsHandle?.isSelected = panel == KeyboardPanel.TOOLS
         updateToolsHandle()
+        updateEmojiButton()
+    }
+
+    /** The face shows wherever Settings keeps it in the strip, and is selected while the emoji panel is open. */
+    private fun updateEmojiButton() {
+        val button = emojiButton ?: return
+        button.visibility = if (emojiInStrip) View.VISIBLE else View.GONE
+        button.isSelected = panel == KeyboardPanel.EMOJI
+    }
+
+    /**
+     * The face: closes the emoji panel while it's open (ending a search), otherwise opens it as the row's Emoji tool
+     * does, under the same field rule, from the keys, the row or another panel.
+     */
+    private fun onEmojiButton() {
+        if (panel == KeyboardPanel.EMOJI) return closePanel()
+        closeTools()
+        if (panel != null) closePanel()
+        if (!StripTools.allowed(StripTool.EMOJI, gestureState())) {
+            return showGestureNotice(getString(R.string.gesture_not_here, getString(StripTool.EMOJI.label)))
+        }
+        runGestureAction(GestureAction.EMOJI)
     }
 
     /**
@@ -3523,7 +3564,6 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 // A long word or an expansion fills its slot: keep it off the dividers.
                 setPadding(dp(4), 0, dp(4), 0)
                 background = getDrawable(R.drawable.candidate_background)
-                if (index == 1) paint.isFakeBoldText = true
                 setOnClickListener { acceptCandidate(index) }
                 KeyHaptics.onHold(this) { view -> showEmojiVariants(index, view) }
             }
@@ -3657,8 +3697,6 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         addView(voiceButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) })
         updateVoiceButton()
 
-        // Emoji and Saved text moved into the tools row; the handle took the emoji button's place.
-        emojiButton = null
         toolsOpen = false
         toolRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -3666,6 +3704,19 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             visibility = View.GONE
         }
         addView(toolRow, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+
+        // The face beside the handle, as the strip had it before the tools row: one tap to every emoji. It stays while
+        // the row or a panel is open, so it never moves under the thumb. Settings can leave emoji to the row alone.
+        emojiButton = android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.ic_emoji)
+            scaleType = android.widget.ImageView.ScaleType.CENTER
+            // Selected (a key-shaped fill, and the state TalkBack reads) while the emoji panel is open.
+            background = getDrawable(R.drawable.panel_tab_background)
+            contentDescription = getString(R.string.emoji_panel)
+            setOnClickListener { onEmojiButton() }
+        }
+        addView(emojiButton, LinearLayout.LayoutParams(dp(StripTools.EMOJI_BUTTON_DP), dp(48)))
+        updateEmojiButton()
 
         toolsHandle = android.widget.ImageView(context).apply {
             setImageResource(R.drawable.ic_tools)
@@ -4242,7 +4293,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 !it.equals(correction, ignoreCase = true) && (profanityAllowed || it !in profanityWords)
             }).filter { !british(it).equals(correction, ignoreCase = true) }
             val slots = listOf(prefix, correction, others.firstOrNull()?.let { displayCandidate(it, prefix, false) }.orEmpty())
-            setSlots(withEmoji(slots, context, prefix, lookupAs = correction), literal = 0)
+            setSlots(withEmoji(slots, context, prefix, lookupAs = correction), literal = 0,
+                applied = if (spaceApplies(context, prefix, correction)) 1 else -1)
             shownNeuralWords = neuralChoices.orEmpty().filter { it.neural }.mapTo(HashSet()) { it.word }
             shownPersonalWords = neuralChoices.orEmpty().filter { !it.neural && (it.personalSource != null ||
                 learned.any { pair -> pair.first == it.word && pair.second >= 2 } || localModel.isAddedWord(it.word)) }.mapTo(HashSet()) { it.word }
@@ -4877,7 +4929,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         return slots.toMutableList().also { it[emojiSlot] = emoji }
     }
 
-    private fun setSlots(slots: List<String>, literal: Int) {
+    /** [applied] is the slot holding a fix that a space typed now would put in the text: drawn bold, and said so. */
+    private fun setSlots(slots: List<String>, literal: Int, applied: Int = -1) {
         shownNeuralWords = emptySet()
         shownPersonalWords = emptySet()
         val permitted = slots.map { it.takeUnless(::personallyBlocked).orEmpty() }
@@ -4898,6 +4951,12 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 index == emojiSlot -> TextUtils.TruncateAt.END
                 else -> TextUtils.TruncateAt.MIDDLE
             }
+            val applies = index == applied && word.isNotEmpty() && !expands
+            if (view.paint.isFakeBoldText != applies) {
+                // Bold means "space types this", never just "the middle slot".
+                view.paint.isFakeBoldText = applies
+                view.invalidate()
+            }
             view.text = if (expands) offer!!.label else if (index == literal && word.isNotEmpty()) "“$word”" else word
             view.isEnabled = word.isNotEmpty() || expands
             view.importantForAccessibility = TalkBackRules.slotImportance(word.isNotEmpty() || expands)
@@ -4906,6 +4965,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 word.isEmpty() -> null
                 index == emojiSlot && emojiOptions.size > 1 -> getString(R.string.emoji_description_variants, word)
                 index == emojiSlot -> getString(R.string.emoji_insert_description, word)
+                applies -> getString(R.string.suggestion_applied_description, word)
                 else -> getString(R.string.suggestion_description, word)
             }
             // TalkBack's "More emoji" action, only on a slot whose hold opens the choices.
@@ -5390,9 +5450,14 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
      * A cased correction for the word being typed, or null when it should be left alone. With
      * [automaticOnly], only fixes confident enough to apply on space are returned.
      */
-    private fun correctionFor(context: String, prefix: String, automaticOnly: Boolean = false, explicitSelection: Boolean = false): String? {
+    private fun correctionFor(
+        context: String, prefix: String, automaticOnly: Boolean = false, explicitSelection: Boolean = false,
+        /** The strip asking what space would do: reuse [lastAfterCaret] instead of reading again, and count nothing. */
+        preview: Boolean = false,
+    ): String? {
         if (!blockedStore.ready || !autocorrectEnabled || !suggestionsEnabled || (!automaticOnly && mode != KeyboardLayout.Mode.LETTERS)) return null
-        if (DomainTyping.protected(context, currentInputConnection?.getTextAfterCursor(MAX_CONTEXT_CHARS, 0)?.toString())) return null
+        val after = if (preview) lastAfterCaret else currentInputConnection?.getTextAfterCursor(MAX_CONTEXT_CHARS, 0)?.toString().also { lastAfterCaret = it }
+        if (DomainTyping.protected(context, after)) return null
         if (prefix.length < 2 || isKeptWord(prefix.lowercase()) || isProtectedWord(prefix)) return null
         // A word the person came back to edit is theirs: still suggest, never replace on a boundary.
         // Ordinary web boxes follow the explicit web-autocorrect setting.
@@ -5409,11 +5474,23 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val startedAt = SystemClock.elapsedRealtimeNanos()
         val fix = if (automaticOnly) corrector.correct(prefix, touches, previous, sentenceStart, afterComma)
         else corrector.suggestForStrip(prefix, touches, previous, sentenceStart, afterComma, explicitSelection, completions)
-        if (automaticOnly) correctionDiagnostics.count(if (fix == null)
+        if (automaticOnly && !preview) correctionDiagnostics.count(if (fix == null)
             CorrectionDiagnostics.Reason.NO_AUTOMATIC_CANDIDATE else CorrectionDiagnostics.Reason.AUTOMATIC_CANDIDATE)
-        diag { "correction lookup len=${prefix.length} us=${(SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000}" }
+        if (!preview) diag { "correction lookup len=${prefix.length} us=${(SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000}" }
         return fix?.let { TypingRules.applyCase(british(it), prefix, sentenceStart = false, capsLock = capsLocked()) }?.takeUnless(::personallyBlocked)
     }
+
+    /**
+     * Whether a space typed now would replace [prefix] with the [shown] fix, asked the way the space key asks
+     * ([WordEdits.spaceApplies]) and with the text after the caret that [correctionFor] just read for the strip. Call
+     * it right after that lookup. The strip draws such a fix apart from one that is only offered.
+     */
+    private fun spaceApplies(context: String, prefix: String, shown: String): Boolean =
+        WordEdits.spaceApplies(
+            context, lastAfterCaret, selectionActive, trace.revisited, suggestionsEnabled,
+            autocorrectEnabled && fieldAllowsAutocorrect && language.autocorrect, MAX_CONTEXT_CHARS,
+            typed = trace.hasTouchesFor(prefix), shown = shown, rule = language.wordRule,
+        ) { word -> correctionFor(context, word, automaticOnly = true, preview = true) }
 
     /** Whether English's Spelling: British choice applies to this field's words. */
     private fun britishOn(): Boolean = britishSpelling && language.english
@@ -5625,8 +5702,20 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         personalLearning.undo(undo.personal)
         if (record != null) logRepair(record.word, record.replacement, 'U')
         cancelRecentCorrection()
-        if (undo.keep) keepWord(undo.original)
+        if (undo.keep) {
+            val key = undo.original.lowercase()
+            val kept = key in keptWords
+            keepWord(undo.original)
+            undoKeep.undone(key, added = !kept && key in keptWords)
+        }
         return true
+    }
+
+    /** Takes back the protection an undo gave [key] when the next key changed the word ([UndoKeep]). */
+    private fun unkeepWord(key: String) {
+        keptWords -= key
+        fieldKeptWords -= key
+        corrector.forgetRecentAnswers()
     }
 
     /**

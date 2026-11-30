@@ -44,11 +44,20 @@ class MultiwordCorrection(private val dictionary: WordDictionary) {
     private fun known(a: Char, b: Char): Boolean =
         if (a.code < ASCII && b.code < ASCII) asciiPairs[a.code * ASCII + b.code] else ((a.code shl 16) or b.code) in otherPairs
 
-    /** [exactOnly] skips the spelling repairs, for when only a [Offer.oneSlip] split could be used. */
+    /**
+     * [exactOnly] skips the spelling repairs, for when only a [Offer.oneSlip] split could be used. With
+     * [sentenceStart], a capital on the first letter alone is the sentence's, not the spelling's: the search runs on
+     * the lowercase word and the offer gets the capital back ("Ofbthe" → "Of the"). Any other capital still refuses.
+     */
     fun suggest(
         raw: String, protected: Boolean, context: (String, String) -> Float? = { _, _ -> null },
-        blocked: (String) -> Boolean = { false }, exactOnly: Boolean = false, repair: (String) -> List<String>,
+        blocked: (String) -> Boolean = { false }, exactOnly: Boolean = false, sentenceStart: Boolean = false,
+        repair: (String) -> List<String>,
     ): Offer? {
+        if (sentenceStart && raw.length > 1 && raw[0] in 'A'..'Z' && raw.drop(1).none { it in 'A'..'Z' }) {
+            val offer = suggest(raw.lowercase(), protected, context, blocked, exactOnly, sentenceStart = false, repair = repair) ?: return null
+            return offer.copy(text = offer.text.replaceFirstChar { it.uppercaseChar() })
+        }
         // Keep acronyms, mixed case, identifiers and likely names out of this initial experiment.
         if (protected || raw.length !in 5..24 || raw.any { it !in 'a'..'z' }) return null
         if (strong(raw)) return null

@@ -25,6 +25,7 @@ object KeyboardSettings {
     private const val PREDICTION_LOG = "prediction_log"
     private const val VOICE_INPUT = "voice_input"
     private const val VOICE_KEY = "voice_key"
+    private const val EMOJI_BUTTON = "emoji_button"
     private const val SLIDE_GESTURES = "slide_gestures"
     private const val SLIDE_SPEED = "slide_speed"
     private const val TOOLS_ROW = "tools_row"
@@ -168,6 +169,13 @@ object KeyboardSettings {
     /** Where the voice key goes besides the tools row ([VoiceKey]); off by default, so the strip keeps its room. */
     fun voiceKey(context: Context): VoiceKey = VoiceKey.of(prefs(context).getString(VOICE_KEY, null))
     fun setVoiceKey(context: Context, value: VoiceKey) = prefs(context).edit().putString(VOICE_KEY, value.name).apply()
+    /**
+     * The emoji face in the strip beside the tools arrow, on by default: moving it into the tools row in 0.5.38 left
+     * people who had used it for months with no emoji they could find (2026-11-29). Off, emoji stays in the row.
+     * Read once per field.
+     */
+    fun emojiButton(context: Context) = prefs(context).getBoolean(EMOJI_BUTTON, true)
+    fun setEmojiButton(context: Context, on: Boolean) = prefs(context).edit().putBoolean(EMOJI_BUTTON, on).apply()
 
     /** The caret slide on space and the word slide on delete, on by default. Read once per field. */
     fun slideGestures(context: Context) = prefs(context).getBoolean(SLIDE_GESTURES, true)
@@ -408,7 +416,7 @@ object KeyboardSettings {
      */
     private val PORTABLE_BOOLEANS: Set<String> = setOf(
         AUTOCORRECT, WEB_AUTOCORRECT, AUTO_CAPITALIZE, PROFANITY, EMOJI, NEURAL_PREDICTIONS, NUMBER_ROW, VIBRATE_ON_KEY_PRESS,
-        MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, SLIDE_GESTURES, KEY_SHAPES,
+        MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, EMOJI_BUTTON, SLIDE_GESTURES, KEY_SHAPES,
         BRITISH_SPELLING, COMMON_SYMBOL_HOLDS, EXPERIMENTAL_SWIPE, TWO_FINGER_GESTURES, STEADY_KEYS, AIM_FROM_TOUCHES,
         INACTIVE_GAPS, HIDE_FROM_CAPTURE, PASSWORD_MANAGER_SUGGESTIONS, CLEAN_PASTED_LINKS, REMEMBER_DOMAINS, AUTO_UPDATE_CHECK,
         STRIP_IMAGE_DETAILS,

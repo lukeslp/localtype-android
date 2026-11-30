@@ -17,6 +17,21 @@ class MultiwordCorrectionTest {
         val separator = MultiwordCorrection(WordDictionary.parse(sequenceOf("it\t100", "doesnt\t100", "doesn't\t100")))
         assertEquals('n', separator.suggest("itndoesnt", false) { emptyList() }?.separatorLetter)
     }
+    @Test fun aSentenceStartCapitalIsNotPartOfTheSpelling() {
+        val prior = java.io.File("src/main/assets/corpus_prior.bin").inputStream().use(CorpusPrior::read)
+        val context = { a: String, b: String -> prior.followers(a).firstOrNull { it.word == b }?.logProbability }
+        val repair = { part: String -> corrector.candidates(part).candidates.take(3).map { c -> c.word } }
+        // Mid-sentence, or asked without the flag, a capital still keeps the word out: it may be a name.
+        assertNull(search.suggest("Ofbthe", false, context = context, repair = repair))
+        val offer = search.suggest("Ofbthe", false, context = context, sentenceStart = true, repair = repair)
+        assertEquals("Of the", offer?.text)
+        assertTrue(offer!!.oneSlip)
+        // The lowercase word answers as it always did, with or without the flag.
+        assertEquals("of the", search.suggest("ofbthe", false, context = context, sentenceStart = true, repair = repair)?.text)
+        // Any other capital refuses, sentence start or not, and so does a protected word.
+        for (raw in listOf("OFbthe", "OfbThe", "NASA", "McKay")) assertNull(raw, search.suggest(raw, false, context = context, sentenceStart = true, repair = repair))
+        assertNull(search.suggest("Ofbthe", true, sentenceStart = true) { error("protected spelling must not search") })
+    }
     @Test fun protectedAcronymsNamesIdentifiersAndRealWordsNeverSplit() {
         for (raw in listOf("xkcd", "NASA", "OpenAI", "McKay", "kjones", "thankyou", "itndossnt")) {
             assertNull(raw, search.suggest(raw, true) { error("protected spelling must not search") })

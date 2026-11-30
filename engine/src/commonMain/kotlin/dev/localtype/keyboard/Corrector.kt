@@ -7,8 +7,8 @@ import kotlin.concurrent.Volatile
  * Spelling correction that knows where fingers land. Each candidate word is scored by how common it
  * is, how well it fits after the previous word, and how far the taps were from its letters: a tap on
  * the edge of "k" toward "u" is a cheap slip, a tap across the keyboard is not. Unknown words and
- * listed missing-apostrophe forms are corrected. A clear winner is applied on space; a closer call
- * is only suggested. Learned lift offsets adjust costs, never the letters the keyboard types.
+ * listed missing-apostrophe forms are corrected. A clear winner is applied on space, and so is a common
+ * English word that leads when no close rival is an easier slip; any other close call is only suggested. Learned lift offsets adjust costs, never the letters the keyboard types.
  */
 class Corrector(
     private val dictionary: () -> WordDictionary,
@@ -205,7 +205,19 @@ class Corrector(
         // A pack word that is also in the lists ("warfarin" in SCOWL) is still never applied while its pack is on. A fix
         // to an ordinary word near a pack word is left as it was (Luke, 2026-11-13): refusing those cost 5 to 10 of the
         // 153 real typos (docs/word-packs-2026-11-13.md, "Slips into ordinary words").
-        val automatic = cost <= autoBudget && score >= AUTO_MIN_SCORE && score - runnerUp >= AUTO_MARGIN && beatsTyped && lengthOk &&
+        // A common word that leads is applied even on a close call (Luke, 2026-11-26: "err on the side of most likely
+        // correction"), when it leads by something and no rival within the margin is an easier slip ("worka": "work" is
+        // commoner, "works" is where the finger nearly was). The typed word is in no list, so it is edited either way,
+        // and Delete right after puts it back. English only: the score is relative to each list's commonest word, and
+        // 55 was measured on the English one. A likely name or a weak word keeps the full margin, and so does a word
+        // that reads as a possessive missing its apostrophe ("lukes"), which is offered its own fix instead.
+        val lead = score - runnerUp
+        val commonLeader = lead < AUTO_MARGIN && lead >= COMMON_MIN_LEAD && keys.language.english && !likelyName && !weak &&
+            words.score(best) >= COMMON_AUTO_SCORE && possessiveSuggestion(typed) == null &&
+            // The scan above keeps two candidates and prunes against the second, so a third within the margin is looked for here.
+            rank(word, touches, searchBudget, words, known, contextFor, if (previous != null) CONTEXT_CAP.toFloat() else 0f, keys, COMMON_RIVAL_POOL)
+                .none { it.word != best && score - it.score < AUTO_MARGIN && it.cost < cost }
+        val automatic = cost <= autoBudget && score >= AUTO_MIN_SCORE && (lead >= AUTO_MARGIN || commonLeader) && beatsTyped && lengthOk &&
             !wordPacks.offerOnly(best)
         if (weak && !automatic) return null
         return Correction(best, automatic)
@@ -452,6 +464,15 @@ class Corrector(
         private const val SUGGEST_MIN_SCORE = -15f
         private const val AUTO_MIN_SCORE = 0f
         private const val AUTO_MARGIN = 6f
+
+        /**
+         * From this frequency score (about the 3,300 commonest English words) a leading candidate needs only
+         * [COMMON_MIN_LEAD] over the runner-up, not [AUTO_MARGIN], when none of up to [COMMON_RIVAL_POOL] rivals
+         * within the margin is an easier slip.
+         */
+        private const val COMMON_AUTO_SCORE = 55
+        private const val COMMON_MIN_LEAD = 1f
+        private const val COMMON_RIVAL_POOL = 16
         private const val WEAK_SCORE = 50
         private const val WEAK_MARGIN = 20f
 

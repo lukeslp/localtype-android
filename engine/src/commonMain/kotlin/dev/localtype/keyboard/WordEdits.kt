@@ -147,6 +147,21 @@ object WordEdits {
             casedToken = cased && eligible)
     }
 
+    /**
+     * Whether a space typed now would replace the word before the caret with [shown]: [separator]'s own plan for a
+     * space, so the strip can mark a fix that will be applied apart from one that is only offered. [correct] is asked
+     * as the space key asks it. Nothing is edited; an editor that changes before the space can still refuse.
+     */
+    fun spaceApplies(
+        before: String, after: String?, selected: Boolean, revisited: Boolean, suggestions: Boolean, automatic: Boolean,
+        readLimit: Int, typed: Boolean, shown: String, rule: WordRule = WordRule.DEFAULT, correct: (String) -> String?,
+    ): Boolean {
+        if (shown.isEmpty()) return false
+        val plan = separator(before, after, selected, " ", revisited, suggestions, automatic, readLimit, typed,
+            capitalizeI = false, autoSpaced = false, rule = rule, correct = correct)
+        return plan.corrected && plan.replacement.text == "$shown "
+    }
+
     private fun clippedPrefix(before: String, prefix: String, limit: Int): Boolean = before.length >= limit &&
         (prefix.length == before.length || (before.first().isLowSurrogate() && prefix.length == before.length - 1))
 

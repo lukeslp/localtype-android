@@ -162,7 +162,7 @@ class NeuralPredictionWorker(context: Context, private val main: Handler) {
                     // Over a single-word offer only a one-slip split ("ofbthe" → "of the") can win, so skip repairs.
                     val split = multiwordSearch!!.suggest(input.typed, protected = pool.guardReason != null,
                         context = { left, right -> prior?.followers(left)?.firstOrNull { it.word == right }?.logProbability },
-                        blocked = { it in input.blocked }, exactOnly = chosen.suggestion != null) {
+                        blocked = { it in input.blocked }, exactOnly = chosen.suggestion != null, sentenceStart = input.sentenceStart) {
                         correctionCorrector.candidates(it).candidates.take(3).map { candidate -> candidate.word }
                     }
                     if (split != null && MultiwordCorrection.preferred(split, chosen.suggestion)) chosen.copy(suggestion = split.text, automatic = pool.unchanged,

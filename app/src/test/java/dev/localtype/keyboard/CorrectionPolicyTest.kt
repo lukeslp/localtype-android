@@ -83,7 +83,7 @@ class CorrectionPolicyTest {
 
     @Test fun `manual phrase policy cannot append to a previous correction log`() {
         val current = PredictionLogCodec.correctionHeader(CorrectionPolicy().version, true, true)
-        val previous = current + ("correctionPolicy" to CorrectionPolicy().version.replace("-v5:", "-v4:"))
+        val previous = current + ("correctionPolicy" to CorrectionPolicy().version.replace("-v7:", "-v6:"))
         assertFalse(PredictionLogCodec.sameRanking(previous, current))
         val parsed = PredictionLogCodec.encodeHeader(previous).trimEnd().lines().mapNotNull(PredictionLogCodec::parseHeader).toMap()
         assertEquals(previous["correctionPolicy"], parsed["correctionPolicy"])

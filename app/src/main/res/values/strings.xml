@@ -7,6 +7,7 @@
     <string name="no_suggestions_field">No suggestions in this field</string>
     <string name="terminal_field">Terminal input: no suggestions</string>
     <string name="suggestion_description">Suggestion: %1$s</string>
+    <string name="suggestion_applied_description">Suggestion: %1$s, typed on space</string>
     <string name="step_enable_title">Turn on the keyboard</string>
     <string name="step_enable_body">Android asks you to allow any new keyboard in system settings.</string>
     <string name="step_enable_action">Open keyboard settings</string>
@@ -295,10 +296,10 @@
     </string-array>
     <string name="tips_group_more">Emoji, voice and languages</string>
     <string-array name="tips_more">
-        <item>Tap the arrow at the right of the strip|Opens the tools row: clipboard, emoji, voice, undo and More. Tap the arrow again, or any key, to close it.</item>
+        <item>Tap the arrow at the right of the strip|Opens the tools row: clipboard, voice, undo and More. Tap the arrow again, or any key, to close it.</item>
         <item>Hold the arrow at the right of the strip|Opens every tool over the keys, the same as More.</item>
         <item>Hold a tool in the Tools panel|Adds it to the tools row, at the end, or takes it out. Keys and gestures in Settings resets it.</item>
-        <item>Tap the face in the tools row|Opens emoji. Search them by name from the panel.</item>
+        <item>Tap the face beside the tools arrow|Opens emoji. Search them by name from the panel.</item>
         <item>Hold an emoji in the panel|Chooses its skin tone.</item>
         <item>Tap the microphone in the tools row|Dictates. Tap the microphone in the strip, or any key, to stop.</item>
         <item>Hold space|Opens the keyboard chooser. With another language turned on under Languages, it switches between them.</item>
@@ -617,6 +618,9 @@
     <string name="auto_capitalize_summary">Sentence starts, and I for a lone i</string>
     <string name="neural_predictions_summary">Next words and completions, on this phone</string>
     <string name="emoji_summary">A fitting emoji in the last slot</string>
+    <string name="emoji_button_title">Emoji button</string>
+    <string name="emoji_button_summary">A face beside the tools arrow opens emoji</string>
+    <string name="emoji_button_body">Puts a face at the right of the suggestion strip, beside the tools arrow, that opens every emoji in one tap. Tap it again for the keys. Off, emoji is in the tools row. Changes take effect in the next field.</string>
     <string name="profanity_summary">Common swear words; never slurs</string>
     <string name="password_manager_summary">Your password manager’s chips above the keys</string>
     <string name="model_on_tap_summary">Only when you tap the sparkle</string>

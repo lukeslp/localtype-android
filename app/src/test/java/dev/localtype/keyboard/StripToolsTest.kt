@@ -161,6 +161,36 @@ class StripToolsTest {
     }
 
     @Test
+    fun `with the face in the strip the row has its width less and no second Emoji`() {
+        // 360 dp: the face's 48 dp take one cell, and Voice moves up into Emoji's place.
+        val width = StripTools.rowWidth(360, emojiButton = true)
+        assertEquals(312, width)
+        assertEquals(5, StripTools.cells(width))
+        assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.VOICE, StripTool.SETTINGS),
+            StripTools.row(width, everything, inStrip = setOf(StripTool.EMOJI)))
+        // 411 dp still has room for Undo.
+        assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.VOICE, StripTool.UNDO, StripTool.SETTINGS),
+            StripTools.row(StripTools.rowWidth(411, emojiButton = true), everything, inStrip = setOf(StripTool.EMOJI)))
+        // A row someone pinned Emoji into loses only that tile while the face shows.
+        val saved = listOf(StripTool.EMOJI, StripTool.UNDO)
+        assertEquals(listOf(StripTool.UNDO, StripTool.SETTINGS), StripTools.row(411, everything, saved, inStrip = setOf(StripTool.EMOJI)))
+        // With the face off nothing changes, and a strip mic takes its own width as well.
+        assertEquals(360, StripTools.rowWidth(360, emojiButton = false))
+        assertEquals(360 - 48 - 52, StripTools.rowWidth(360, emojiButton = true, micDp = 52))
+        assertEquals(StripTools.row(360, everything), StripTools.row(StripTools.rowWidth(360, emojiButton = false), everything))
+    }
+
+    @Test
+    fun `the face is back in the strip by default and the row is told it is there`() {
+        val service = java.io.File("src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt").readText()
+        val settings = java.io.File("src/main/java/dev/localtype/keyboard/KeyboardSettings.kt").readText()
+        assertTrue(Regex("""fun emojiButton\(context: Context\) = prefs\(context\)\.getBoolean\(EMOJI_BUTTON, true\)""").containsMatchIn(settings))
+        assertTrue(Regex("""emojiInStrip = KeyboardSettings\.emojiButton\(this\)""").containsMatchIn(service))
+        assertTrue(Regex("""StripTools\.row\(width, toolsField\(\), toolsOrder\(\), if \(face\) setOf\(StripTool\.EMOJI\)""").containsMatchIn(service))
+        assertTrue(Regex("""addView\(emojiButton, """).containsMatchIn(service))
+    }
+
+    @Test
     fun `new keyboard views drop every panel built for the old ones`() {
         // A panel root kept across a rotation stays inside the old key area, so the new one shows an empty panel.
         val service = java.io.File("src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt").readText()

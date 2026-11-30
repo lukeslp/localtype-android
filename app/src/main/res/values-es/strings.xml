@@ -8,6 +8,7 @@
     <string name="no_suggestions_field">Sin sugerencias en este campo</string>
     <string name="terminal_field">Entrada de terminal: sin sugerencias</string>
     <string name="suggestion_description">Sugerencia: %1$s</string>
+    <string name="suggestion_applied_description">Sugerencia: %1$s, se escribe con espacio</string>
     <string name="step_enable_title">Activa el teclado</string>
     <string name="step_enable_body">Android te pide que permitas cada teclado nuevo en los ajustes del sistema.</string>
     <string name="step_enable_action">Abrir ajustes del teclado</string>
@@ -303,10 +304,10 @@
     </string-array>
     <string name="tips_group_more">Emojis, voz e idiomas</string>
     <string-array name="tips_more">
-        <item>Toca la flecha a la derecha de la barra de sugerencias|Abre la fila de herramientas: portapapeles, emojis, voz, deshacer y Más. Toca la flecha de nuevo o cualquier tecla para cerrarla.</item>
+        <item>Toca la flecha a la derecha de la barra de sugerencias|Abre la fila de herramientas: portapapeles, voz, deshacer y Más. Toca la flecha de nuevo o cualquier tecla para cerrarla.</item>
         <item>Mantén presionada la flecha a la derecha de la barra de sugerencias|Abre todas las herramientas sobre las teclas, igual que Más.</item>
         <item>Mantén pulsada una herramienta en el panel|La añade al final de la fila de herramientas, o la quita. Teclas y gestos en Ajustes la restablece.</item>
-        <item>Toca la cara en la fila de herramientas|Abre los emojis. Búscalos por nombre en el panel.</item>
+        <item>Toca la cara junto a la flecha de herramientas|Abre los emojis. Búscalos por nombre en el panel.</item>
         <item>Mantén presionado un emoji en el panel|Permite elegir su tono de piel.</item>
         <item>Toca el micrófono en la fila de herramientas|Dicta. Toca el micrófono en la barra o cualquier tecla para detenerlo.</item>
         <item>Mantén presionada Espacio|Abre el selector de teclados. Con otro idioma activado en Idiomas, cambia entre ellos.</item>
@@ -625,6 +626,9 @@
     <string name="auto_capitalize_summary">Inicios de oración, y la I sola en inglés</string>
     <string name="neural_predictions_summary">Palabras siguientes y finales, en el teléfono</string>
     <string name="emoji_summary">Un emoji adecuado en el último lugar</string>
+    <string name="emoji_button_title">Botón de emojis</string>
+    <string name="emoji_button_summary">Una cara junto a la flecha de herramientas abre los emojis</string>
+    <string name="emoji_button_body">Pone una cara a la derecha de la barra de sugerencias, junto a la flecha de herramientas, que abre todos los emojis con un toque. Tócala otra vez para volver a las teclas. Desactivado, los emojis están en la fila de herramientas. Los cambios se aplican en el próximo campo.</string>
     <string name="profanity_summary">Groserías comunes; nunca insultos</string>
     <string name="password_manager_summary">Tu gestor de contraseñas sobre las teclas</string>
     <string name="model_on_tap_summary">Solo cuando tocas el destello</string>

@@ -121,13 +121,24 @@ object StripTools {
         else -> true
     }
 
+    /** The emoji face beside the handle ([KeyboardSettings.emojiButton]) is a 48 dp button with no margin. */
+    const val EMOJI_BUTTON_DP = 48
+
     /**
-     * The tools the row shows before More, at a strip [widthDp] wide. Keyboard settings is always the last of them,
-     * whatever the row's order holds, so the gear is one tap from the arrow in every field; the others fill the cells
-     * before it.
+     * The width the row has in a strip [stripDp] wide, after the buttons beside it that the strip is showing: the emoji
+     * face ([EMOJI_BUTTON_DP]) and the mic ([micDp], its 48 dp and margin, when Settings puts it in the strip).
      */
-    fun row(widthDp: Int, field: Field, order: List<StripTool> = ROW_ORDER): List<StripTool> =
-        order.filter { it != StripTool.SETTINGS && offered(it, field) }.take(cells(widthDp) - 2) + StripTool.SETTINGS
+    fun rowWidth(stripDp: Int, emojiButton: Boolean, micDp: Int = 0): Int =
+        stripDp - (if (emojiButton) EMOJI_BUTTON_DP else 0) - micDp
+
+    /**
+     * The tools the row shows before More, at a strip [widthDp] wide ([rowWidth]). Keyboard settings is always the
+     * last of them, whatever the row's order holds, so the gear is one tap from the arrow in every field; the others
+     * fill the cells before it. A tool the strip already shows beside the row ([inStrip], the emoji face) is left out,
+     * so it never shows twice and its cell goes to the next tool.
+     */
+    fun row(widthDp: Int, field: Field, order: List<StripTool> = ROW_ORDER, inStrip: Set<StripTool> = emptySet()): List<StripTool> =
+        order.filter { it != StripTool.SETTINGS && it !in inStrip && offered(it, field) }.take(cells(widthDp) - 2) + StripTool.SETTINGS
 
     /** The Tools panel's sections, in [Group] order, with the tools each offers in this field. */
     fun panel(field: Field): List<Pair<Group, List<StripTool>>> = Group.entries.map { group ->
