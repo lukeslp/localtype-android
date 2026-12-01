@@ -23,15 +23,23 @@ object EditorRangeTransaction {
             if (!select(edit.start, edit.end)) return false
             val selection = selected()
             if (selection == null || selection.start != edit.start || selection.end != edit.end || selection.selected != original) {
-                select(initial.selection.start, initial.selection.end)
+                if (selection == null || selection.start == edit.start && selection.end == edit.end ||
+                    selection.start == initial.selection.start && selection.end == initial.selection.end) {
+                    select(initial.selection.start, initial.selection.end)
+                }
                 return false
             }
             commit(edit.text, cursorPosition)
         }
         val result = read()
-        if (!direct && result?.selection == EditorEditState.Selection(edit.start, edit.end) && result.selected == original &&
-            result.before == initial.before.substring(0, from) && result.after == initial.before.substring(to) + initial.after) {
-            select(initial.selection.start, initial.selection.end)
+        if (!direct && result?.selection == EditorEditState.Selection(edit.start, edit.end) && result.selected == original) {
+            // Moving the selection can expose more text on the left and clip the end on the right.
+            val left = initial.before.substring(0, from)
+            val right = initial.before.substring(to) + initial.after
+            val sameLeft = if (initial.beforeComplete && result.beforeComplete) result.before == left else result.before.endsWith(left)
+            val sameRight = if (initial.afterComplete && result.afterComplete) result.after == right
+                else result.after.length >= initial.after.length && result.after.startsWith(right.take(result.after.length))
+            if (sameLeft && sameRight) select(initial.selection.start, initial.selection.end)
         }
         if (!sent || result == null) return false
         val expected = initial.before.substring(0, from) + edit.text + initial.before.substring(to)

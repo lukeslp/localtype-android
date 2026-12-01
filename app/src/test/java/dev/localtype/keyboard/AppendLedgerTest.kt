@@ -1,11 +1,26 @@
 package dev.localtype.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppendLedgerTest {
     private val editor = "app:7:body:131073:16777220"
+
+    // Second release review of 2026-12-01: a typed Space planned over "x [old]!" went to a selection the app had moved
+    // to "x[ old]!", leaving "x !". Recorded as an append after "x ", it would be sent again by a restart that reads "x ".
+    @Test
+    fun `a key committed over selected text is never recorded for a resend`() {
+        val planned = VerifiedWordTransaction.window("x old!", 0, 2, 5, 280)!!
+        val ledger = AppendLedger(window = 280)
+        ledger.record(editor, planned.before, " ")
+        assertEquals(listOf(" "), ledger.missing(editor, "x "))
+        assertFalse(AppendLedger.records(planned))
+        // At a caret, or with no read at all, an append is recorded as before.
+        assertTrue(AppendLedger.records(VerifiedWordTransaction.window("x ", 0, 2, 2, 280)))
+        assertTrue(AppendLedger.records(null))
+    }
 
     @Test
     fun `an append that raced the restart is sent again`() {

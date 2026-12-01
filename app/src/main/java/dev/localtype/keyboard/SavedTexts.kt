@@ -143,7 +143,12 @@ class SavedTexts(private val store: Store) {
         if (codes.isEmpty()) return null
         val lower = before.lowercase(java.util.Locale.ROOT)
         return codes.entries.filter { (_, code) ->
-            lower.endsWith(code) && (lower.length == code.length || !lower[lower.length - code.length - 1].isLetterOrDigit())
+            if (!lower.endsWith(code)) return@filter false
+            val start = lower.length - code.length
+            start == 0 || lower.codePointBefore(start).let { cp ->
+                !Character.isLetterOrDigit(cp) && cp != 0x200C &&
+                    Character.getType(cp) !in UnicodeType.NON_SPACING_MARK..UnicodeType.COMBINING_SPACING_MARK
+            }
         }.maxByOrNull { it.value.length }?.let { it.key to it.value.length }
     }
 

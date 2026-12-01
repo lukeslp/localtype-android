@@ -33,15 +33,32 @@ object VerifiedWordTransaction {
         val selected: String? = null,
     )
 
+    /**
+     * [literal] marks a typed key (Space, punctuation, a line break) rather than a word planned for a range. Over a
+     * selection that changed since [initial], a planned word is refused; a typed key goes once to the editor's own
+     * selection, as any key would, provided the editor can still be read. It is not verified.
+     */
     fun apply(
         edit: WordEdits.Replacement, initial: Snapshot, direct: Boolean,
         read: () -> Snapshot?, range: (Int, Int, String) -> Boolean,
         select: (Int, Int) -> Boolean, commit: (String) -> Boolean, verified: (Snapshot) -> Unit = {},
-        finishBatch: () -> Unit = {},
+        finishBatch: () -> Unit = {}, literal: Boolean = false,
     ): WordEdits.Replacement? {
         val selected = if (initial.selection.collapsed) "" else initial.selected ?: return null
         if (selected.length != kotlin.math.abs(initial.selection.end - initial.selection.start) ||
             edit.before < 0 || edit.after < 0 || initial.before.length < edit.before || initial.after.length < edit.after) return null
+        // A selection edit may reuse its following space, but never takes part of the word before it.
+        if (selected.isNotEmpty() && edit.before > 0) return null
+        // The service can reuse the plan's receipt for an insertion with no surrounding deletion.
+        // With text selected that command would address a range, so confirm it still belongs to the app.
+        if (selected.isNotEmpty() && edit.before == 0 && edit.after == 0) {
+            val live = read()
+            if (live != initial) {
+                // Nothing has been sent yet, so this is the key's only commit, never a retry.
+                if (literal && live != null) commit(edit.text)
+                return null
+            }
+        }
         val left = initial.before.dropLast(edit.before)
         val right = initial.after.drop(edit.after)
         val start = minOf(initial.selection.start, initial.selection.end) - edit.before
@@ -62,7 +79,10 @@ object VerifiedWordTransaction {
                 val receipt = read()
                 if (!accepted || receipt?.selection != EditorEditState.Selection(start, end.toInt()) ||
                     receipt.selected != original || !anchorsMatch(receipt, left, right, initial)) {
-                    select(initial.selection.start, initial.selection.end)
+                    // A different selection belongs to the app. Leave it where the app put it.
+                    if (receipt == null || receipt.selection == EditorEditState.Selection(start, end.toInt())) {
+                        select(initial.selection.start, initial.selection.end)
+                    }
                     return null
                 }
                 commit(edit.text)

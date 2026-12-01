@@ -4,6 +4,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SwipeGestureTest {
+
+    @Test fun swipeAfterAQuotedAccentedOrSupplementaryLetterStartsANewWord() {
+        for (word in listOf("cafe\u0301", "𐐀")) {
+            val before = "\"$word\""
+            assertEquals("$before next ", swiped(snapshot(before), "next"))
+        }
+    }
+
+    @Test fun undoOfSwipeKeepsLaterTypingEvenWhenItScrollsTheReadWindow() {
+        val left = "a".repeat(279) + " "
+        val id = RecentWordCorrection.Identity(1, 2, "swipe")
+        val anchor = RecentWordCorrection.Word(id, "", "", left.length, left, "", 100, grammar = true)
+        val undo = RecentWordCorrection()
+        undo.applied(anchor, "hello ", 100, "")
+        undo.append("n", 120)
+        val text = left + "hello n"
+        val s = VerifiedWordTransaction.window(text, 0, text.length, text.length, 280)!!
+        assertEquals(RecentWordCorrection.RangeEdit(280, 286, "", 281), undo.undoEdit(id, s, 140))
+    }
+
     private fun snapshot(before: String, after: String = "") = VerifiedWordTransaction.Snapshot(
         before, after, EditorEditState.Selection(before.length, before.length))
 

@@ -9,6 +9,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TypingRulesTest {
+    @Test fun deletingAnIsolatedMarkLeavesTheParagraphBreak() {
+        for (lineBreak in listOf("\n", "\r\n", "\u2029", "\t")) {
+            assertEquals("word$lineBreak", TypingRules.dropLastGrapheme("word$lineBreak\u0301"))
+        }
+    }
+
     @Test fun `the keyboard covers the app only in a short landscape window`() {
         // A phone on its side keeps Android's default.
         assertTrue(TypingRules.fullscreen(landscapeDefault = true, screenHeightDp = 411))

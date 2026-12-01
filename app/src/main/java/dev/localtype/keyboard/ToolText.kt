@@ -34,15 +34,20 @@ object ToolText {
     const val SEARCH_CHARS = 200
     const val SEND_CHARS = 5_000
 
-    private fun wordChar(c: Char) = c.isLetterOrDigit() || c == '\'' || c == '\u2019' || c == '-' || c == '_'
+    private fun wordChar(cp: Int) = Character.isLetterOrDigit(cp) || cp == '\''.code || cp == '’'.code ||
+        cp == 0x200C || Character.getType(cp) in UnicodeType.NON_SPACING_MARK..UnicodeType.COMBINING_SPACING_MARK
 
     /** The word the caret is in or touches, from the text on each side of it; "" between spaces. */
     fun wordAt(before: String, after: String): String {
+        val text = before + after
         var start = before.length
-        while (start > 0 && wordChar(before[start - 1])) start--
-        var end = 0
-        while (end < after.length && wordChar(after[end])) end++
-        return (before.substring(start) + after.substring(0, end)).trim('\'', '\u2019', '-', '_')
+        // An app may put the caret between surrogate halves.
+        if (start > 0 && start < text.length && text[start].isLowSurrogate() && text[start - 1].isHighSurrogate()) start--
+        var end = start
+        fun part(cp: Int) = wordChar(cp) || cp == '-'.code || cp == '_'.code
+        while (start > 0 && part(text.codePointBefore(start))) start -= Character.charCount(text.codePointBefore(start))
+        while (end < text.length && part(text.codePointAt(end))) end += Character.charCount(text.codePointAt(end))
+        return text.substring(start, end).trim('\'', '’', '-', '_')
     }
 
     enum class Case { LOWER, TITLE, UPPER }
@@ -60,9 +65,12 @@ object ToolText {
         Case.UPPER -> text.uppercase()
         Case.TITLE -> buildString {
             var start = true
-            for (c in text) {
-                append(if (start && c.isLetter()) c.titlecaseChar() else c.lowercaseChar())
-                start = !(c.isLetterOrDigit() || c == '\'' || c == '\u2019')
+            var i = 0
+            while (i < text.length) {
+                val cp = text.codePointAt(i)
+                appendCodePoint(if (start) Character.toTitleCase(cp) else Character.toLowerCase(cp))
+                start = !wordChar(cp)
+                i += Character.charCount(cp)
             }
         }
     }

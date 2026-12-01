@@ -53,13 +53,17 @@ object CursorGestures {
     fun caretOffset(before: String, after: String, steps: Int): Int {
         if (steps < 0) {
             var rest = before
-            repeat(-steps) { rest = rest.dropLast(TypingRules.lastGraphemeLength(rest)) }
+            repeat(-steps) {
+                val length = TypingRules.lastGraphemeLength(rest)
+                if (length == rest.length && rest.firstOrNull()?.isLowSurrogate() == true) return rest.length - before.length
+                rest = rest.dropLast(length)
+            }
             return rest.length - before.length
         }
         if (steps == 0 || after.isEmpty()) return 0
         // Clusters are found from the end, so cut the text there and walk forward over their lengths.
         val lengths = ArrayList<Int>()
-        var rest = after
+        var rest = if (after.last().isHighSurrogate()) after.dropLast(1) else after
         while (rest.isNotEmpty()) {
             val length = TypingRules.lastGraphemeLength(rest).coerceAtLeast(1)
             lengths += length
@@ -96,17 +100,30 @@ object CursorGestures {
         var i = before.length
         fun codePoint() = Character.codePointBefore(before, i)
         repeat(words.coerceAtLeast(0)) {
+            val endOfWord = i
             while (i > 0 && Character.isWhitespace(codePoint())) i -= Character.charCount(codePoint())
-            // Punctuation, symbols and emoji attached to the word, or standing alone.
-            while (i > 0 && !Character.isWhitespace(codePoint()) && !inWord(codePoint())) {
-                i -= TypingRules.lastGraphemeLength(before.substring(0, i)).coerceAtLeast(1)
+            // Punctuation, symbols and emoji attached to the word, or standing alone, then the word itself. Both go
+            // by whole characters, so an emoji keeps its variation selector and a letter keeps its joiner.
+            var word = false
+            while (i > 0) {
+                val start = i - TypingRules.lastGraphemeLength(before.substring(0, i)).coerceAtLeast(1)
+                val base = before.codePointAt(start)
+                if (Character.isWhitespace(base)) {
+                    // A mark standing alone on a space goes; the space stays as the boundary of the word before it.
+                    if (!Character.isWhitespace(codePoint())) i = start + Character.charCount(base)
+                    break
+                }
+                if (word && !inWord(base)) break
+                word = word || inWord(base)
+                i = start
             }
-            while (i > 0 && inWord(codePoint())) i -= Character.charCount(codePoint())
+            // A read that starts on the second half of a surrogate pair cannot measure this word.
+            if (i == 0 && before.firstOrNull()?.isLowSurrogate() == true) return before.length - endOfWord
         }
         return before.length - i
     }
 
-    private fun inWord(c: Int): Boolean = Character.isLetterOrDigit(c) || c == '\''.code || c == '’'.code || c == '_'.code ||
+    private fun inWord(c: Int): Boolean = Character.isLetterOrDigit(c) || c == '\''.code || c == '’'.code || c == '_'.code || c == 0x200C ||
         when (Character.getType(c).toByte()) {
             Character.NON_SPACING_MARK, Character.ENCLOSING_MARK, Character.COMBINING_SPACING_MARK -> true
             else -> false

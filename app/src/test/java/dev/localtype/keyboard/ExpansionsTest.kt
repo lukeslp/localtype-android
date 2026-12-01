@@ -7,6 +7,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExpansionsTest {
+
+    @Test fun shortcutDoesNotDetachMarksOrReplaceTheStartOfASupplementaryWord() {
+        for (after in listOf("\u0301", "\u05B0", "𐐀", "‌ر", "-𐐀")) {
+            assertFalse(after, Expansions.wordEndsAt(after))
+        }
+        assertTrue(Expansions.wordEndsAt("🙂"))
+    }
+
+    // Release review of 2026-12-01: a host only appends, so with a selected draft after "exa" its edit asks the
+    // editor to replace the whole draft. The service now refuses any read with text selected before it plans.
+    @Test fun aRememberedHostIsNotTakenOverSelectedText() {
+        val offer = Expansions.domain("exa", listOf(RememberedDomains.Entry("example.com", 4, 90)), Expansions.Field.ADDRESS) { false }!!
+        assertEquals(0, offer.replace)
+        val draft = VerifiedWordTransaction.window("exaMY-DRAFT", 0, 3, 11, 280)!!
+        var sent: Pair<Int, Int>? = null
+        VerifiedWordTransaction.apply(WordEdits.Replacement(offer.replace, 0, offer.text), draft, true, { draft },
+            { start, end, _ -> sent = start to end; true }, { _, _ -> true }, { true })
+        assertEquals(3 to 11, sent)
+        assertFalse(Expansions.takesAt(draft))
+        assertTrue(Expansions.takesAt(VerifiedWordTransaction.window("exa", 0, 3, 3, 280)!!))
+    }
+
     private class Memory : SavedTexts.Store {
         override fun load(): List<SavedTexts.Entry> = emptyList()
         override fun save(entries: List<SavedTexts.Entry>) = Unit

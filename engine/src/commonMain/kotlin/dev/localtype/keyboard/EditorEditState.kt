@@ -87,7 +87,7 @@ class EditorEditState(private val capacity: Int = 64) {
             verifications = 0
             return Acknowledgement.OWN
         }
-        if (received == acknowledged) return Acknowledgement.UNCHANGED
+        if (received == target && received == acknowledged) return Acknowledgement.UNCHANGED
         return unexplained(received, observed, if (observed == null) Cause.READ_MISSING else Cause.UNKNOWN_RECEIPT)
     }
 

@@ -4,6 +4,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EditorRangeTransactionTest {
+
+    @Test fun ignoredUndoInALongFieldLeavesTheCaretReadyForTyping() {
+        val e = Editor("a".repeat(300) + " the next" + "!".repeat(300), 309)
+        fun bounded() = VerifiedWordTransaction.window(e.text, 0, e.start, e.end, 280)!!
+        val undo = RecentWordCorrection.RangeEdit(301, 304, "teh", 309)
+        assertFalse(EditorRangeTransaction.apply(undo, bounded(), false, ::bounded, e::range, e::select, e::selected, { _, _ -> true }))
+        e.commit("x", 1)
+        assertEquals("a".repeat(300) + " the nextx" + "!".repeat(300), e.text)
+    }
+
     private class Editor(var text: String = "say teh next!", var start: Int = 12, var end: Int = start) {
         var commands = 0
         fun read() = VerifiedWordTransaction.Snapshot(text.substring(0, start), text.substring(end), EditorEditState.Selection(start, end),
@@ -23,6 +33,15 @@ class EditorRangeTransactionTest {
             assertTrue(EditorRangeTransaction.apply(edit, e.read(), direct, e::read, e::range, e::select, e::selected, e::commit))
             assertEquals("say there next!", e.text); assertEquals(14, e.start)
         }
+    }
+    @Test fun anAppMoveDuringUndoSelectionIsLeftInPlace() {
+        val e = Editor()
+        assertFalse(EditorRangeTransaction.apply(edit, e.read(), false, e::read, e::range, e::select, {
+            e.select(0, 0)
+            e.selected()
+        }, e::commit))
+        e.commit("X", 1)
+        assertEquals("Xsay teh next!", e.text)
     }
     @Test fun acceptedIgnoredRangeIsNotSuccessAndNotRetried() {
         val e = Editor()

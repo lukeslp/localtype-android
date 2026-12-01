@@ -1,11 +1,21 @@
 package dev.localtype.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class EmojiSuggestionsTest {
+
+    @Test fun aCuedSuffixCutOutOfALongerWordCannotBeReplacedWithEmoji() {
+        val model = EmojiSuggestions.parse(sequenceOf("red heart\t❤️"))
+        val gap = " ".repeat(72)
+        assertNull(model.match("infrared${gap}heart", "heart"))
+        assertNotNull(model.match("a red${gap}heart", "heart"))
+    }
+
     private val emoji = File("src/main/assets/emoji_en.txt").bufferedReader().useLines { EmojiSuggestions.parse(it) }
 
     @Test

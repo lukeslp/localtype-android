@@ -40,6 +40,9 @@ class EmojiSuggestions private constructor(private val byPhrase: Map<String, Lis
             text.substring(offset + words[first - 1].range.last + 1, offset + words[first].range.first).let { gap -> gap.isNotEmpty() && gap.all { it == ' ' } }
         ) first--
         for (start in first..words.lastIndex) {
+            // The bounded search may start inside the first word. Its tail is not a cue.
+            if (offset > 0 && words[start].range.first == 0 &&
+                (isLetterCodePoint(codePointBefore(text, offset)) || text[offset - 1] in "'’-")) continue
             val parts = words.subList(start, words.size).map { it.value }
             // The word as typed first: "rofl" has an emoji of its own, whatever the corrector would make of it
             // (through 0.5.53 only the correction was looked up, so "rofl", offered "of", showed nothing).

@@ -56,7 +56,7 @@ class RecentWordCorrection {
     fun undoEdit(identity: Identity, snapshot: VerifiedWordTransaction.Snapshot, now: Long): RangeEdit? {
         val record = undo ?: return null
         if (now - record.createdAt >= UNDO_MS || undoTail.length >= MAX_APPENDED || identity != record.word.identity ||
-            !matches(record.word, record.replacement, undoTail, snapshot)) {
+            !matches(record.word, record.replacement, undoTail, snapshot, undo = true)) {
             clearUndo(); return null
         }
         return RangeEdit(record.word.start, record.word.start + record.replacement.length, record.word.original,
@@ -71,10 +71,15 @@ class RecentWordCorrection {
     fun clearUndo() { undo = null; undoTail = "" }
     fun cancel() { cancelPending(); clearUndo() }
 
-    private fun matches(word: Word, actual: String, tail: String, s: VerifiedWordTransaction.Snapshot): Boolean {
-        val suffix = word.left + actual + word.delimiter + tail
+    private fun matches(word: Word, actual: String, tail: String, s: VerifiedWordTransaction.Snapshot, undo: Boolean = false): Boolean {
+        val edited = actual + word.delimiter + tail
+        val suffix = word.left + edited
+        // Later typing can scroll a swipe's long left anchor out of the read. Check every visible
+        // unit and retain at least the same 32 units of left context as a correction Undo.
+        val clippedLeft = undo && !s.beforeComplete && suffix.endsWith(s.before) &&
+            s.before.length >= edited.length + minOf(32, word.left.length)
         return s.selection.collapsed && s.selection.end == word.start + actual.length + word.delimiter.length + tail.length &&
-            s.before.endsWith(suffix) && s.after == word.right &&
+            (s.before.endsWith(suffix) || clippedLeft) && s.after == word.right &&
             (word.original.isEmpty() || (!word.original.first().isLowSurrogate() && !word.original.last().isHighSurrogate()))
     }
 

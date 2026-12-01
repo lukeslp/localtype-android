@@ -76,4 +76,13 @@ class AppendLedger(private val window: Int, private val capacity: Int = 32) {
     fun clear() {
         entries.clear()
     }
+
+    companion object {
+        /**
+         * Whether text committed with nothing deleted around it, planned from the editor read [at] (null when there was
+         * none), is a plain append to record. Not over selected text: the commit replaced that text, and the selection
+         * may have moved since [at], so the text before the key is not known and a resend could type the key twice.
+         */
+        fun records(at: VerifiedWordTransaction.Snapshot?): Boolean = at?.selection?.collapsed != false
+    }
 }

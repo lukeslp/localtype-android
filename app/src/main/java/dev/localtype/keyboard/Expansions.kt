@@ -86,14 +86,27 @@ object Expansions {
     fun hostEndsAt(after: CharSequence): Boolean = after.isEmpty() || after[0].isWhitespace() || after[0] in CLOSERS
 
     /**
+     * Whether an offer may be taken at the editor read [at]: only at a caret. A host only appends what is
+     * missing, so with text selected its edit would replace the selection, a draft the person had selected.
+     */
+    fun takesAt(at: VerifiedWordTransaction.Snapshot): Boolean = at.selection.collapsed
+
+    /**
      * Whether a shortcut's word ends at the caret, given the two characters [after] it: a letter or digit is
      * more of the same word, and so is an apostrophe or hyphen with a letter behind it ("can|'t").
      */
     fun wordEndsAt(after: CharSequence): Boolean = when {
         after.isEmpty() -> true
-        after[0].isLetterOrDigit() -> false
-        after[0] in "'’-" -> after.length < 2 || !after[1].isLetterOrDigit()
+        continuesShortcutWord(after, 0) -> false
+        after[0] in "'’-" -> after.length < 2 || !continuesShortcutWord(after, 1)
         else -> true
+    }
+
+    private fun continuesShortcutWord(after: CharSequence, index: Int): Boolean {
+        val cp = Character.codePointAt(after, index)
+        // A two-unit editor read can end on the first half of a letter after a joiner.
+        return Character.isLetterOrDigit(cp) || cp in 0xD800..0xDFFF || cp == 0x200C ||
+            Character.getType(cp) in UnicodeType.NON_SPACING_MARK..UnicodeType.COMBINING_SPACING_MARK
     }
 
     private const val CLOSERS = ")]}>\"'”’,;!?"

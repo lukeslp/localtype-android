@@ -4,11 +4,66 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WordEditsTest {
+
+
+    @Test fun selectionWithOnlyAStandaloneSuffixReadNeedsNoSurroundingDeletion() {
+        val edit = WordEdits.suggestion(null, " next", selected = true, word = "hello", revisited = true,
+            readLimit = limit)!!.replacement
+        assertEquals(WordEdits.Replacement(0, 0, "hello"), edit)
+    }
+
+    @Test fun aSuggestionCannotDetachTheUnselectedPartOfAnEmojiOrAccentedLetter() {
+        for ((text, span) in listOf("👍🏽" to (0 to 2), "👍🏽" to (2 to 4), "e\u0301" to (0 to 1))) {
+            val s = VerifiedWordTransaction.window(text, 0, span.first, span.second, 280)!!
+            assertNull(WordEdits.suggestion(s, "hello", true, limit))
+        }
+    }
+
+    @Test fun aSuggestionCannotSplitAnEmojiFromItsModifierOrJoinedPart() {
+        for ((before, after) in listOf("👍" to "🏽", "👩" to "‍💻", "👩‍" to "💻", "🏴" to "\uDB40\uDC67")) {
+            assertNull(WordEdits.suggestion(before, after, false, "hello", true, limit))
+        }
+    }
+
+    // Release review of 2026-12-01, item 5: 0.5.67 allowed these, and only an emoji's joiner needs protecting.
+    @Test fun aJoinerBetweenLettersDoesNotBlockASuggestion() {
+        for ((before, after) in listOf("a\u200d" to "b", "a" to "\u200db", "\u0915\u094d\u200d" to "\u0937")) {
+            assertNotNull("$before|$after", WordEdits.suggestion(before, after, false, "hello", false, limit))
+        }
+        val selected = VerifiedWordTransaction.window("a\u200db", 0, 2, 3, limit)!!
+        assertNotNull(WordEdits.suggestion(selected, "hello", false, limit))
+        // Still refused beside an emoji's joiner, including after a variation selector.
+        for ((before, after) in listOf("\u2764\ufe0f" to "\u200d\ud83d\udd25", "\u2764\ufe0f\u200d" to "\ud83d\udd25",
+                "a\u200d" to "\ud83d\udc69")) {
+            assertNull("$before|$after", WordEdits.suggestion(before, after, false, "hello", false, limit))
+        }
+    }
+
+    // Release review of 2026-12-01, item 1: the editor has "old" selected in "keep old!" but answers a read
+    // with an older one, the caret inside "keep". Planning from that read would replace "keep ".
+    @Test fun aTapRefusesACaretPlanWhenTheEditorReportsASelectionTheReadDoesNotShow() {
+        val stale = VerifiedWordTransaction.Snapshot("ke", "ep old!", EditorEditState.Selection(2, 2))
+        assertNull(WordEdits.tap(stale, "old", { null }, "new", false, limit))
+        // With no selection reported the same read plans its whole word, as before.
+        assertEquals(WordEdits.Replacement(2, 3, "new ", true), WordEdits.tap(stale, null, { null }, "new", false, limit)!!.replacement)
+        // A caret plan that removes nothing goes in as before, where the editor's selection is.
+        val clear = VerifiedWordTransaction.Snapshot("keep old! ", "", EditorEditState.Selection(10, 10))
+        assertEquals(WordEdits.Replacement(0, 0, "new ", true), WordEdits.tap(clear, "old", { null }, "new", false, limit)!!.replacement)
+    }
+
+    // Item 1, without any read: only text the editor reports selected now can take the word.
+    @Test fun aTapWithoutAReadNeedsSelectedTextReportedNow() {
+        assertNull(WordEdits.tap(null, null, { " !" }, "new", false, limit))
+        assertNull(WordEdits.tap(null, "", { " !" }, "new", false, limit))
+        assertEquals(WordEdits.Replacement(0, 0, "new"), WordEdits.tap(null, "old", { " !" }, "new", false, limit)!!.replacement)
+    }
+
     private val limit = 280
     private val lineBoundaries = listOf("\n", "\r\n", "\r", "\u2028", "\u2029")
 

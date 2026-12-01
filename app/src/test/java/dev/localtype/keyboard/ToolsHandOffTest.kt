@@ -6,6 +6,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolsHandOffTest {
+
+    @Test fun wordAtACaretBetweenTheHalvesOfALetterKeepsTheWordWhole() {
+        assertEquals("a𐐨b", ToolText.wordAt("a\uD801", "\uDC28b"))
+    }
+
+
+    @Test fun titleCaseDoesNotStartANewWordAfterACombiningMark() {
+        assertEquals("E\u0301cole", ToolText.inCase("e\u0301cole", ToolText.Case.TITLE))
+        assertEquals("𐐀abc", ToolText.inCase("𐐨abc", ToolText.Case.TITLE))
+    }
+    @Test fun theWordPassedToAToolIncludesItsSupplementaryLettersAndMarks() {
+        assertEquals("e\u0301cole", ToolText.wordAt("an e\u0301c", "ole here"))
+        assertEquals("𐐨abc", ToolText.wordAt("a 𐐨a", "bc"))
+    }
+
     private val plain = GestureRules.State(enabled = false)
 
     @Test

@@ -1482,7 +1482,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 recentCorrection.cancelPending()
                 correctionOffer = null
                 autoSpaced = false
-                if (undoAutocorrect()) {
+                // A selection the undo's read showed: the text before the caret is the text before that selection.
+                var selectionRead = false
+                if (undoAutocorrect { selectionRead = true }) {
                     revisitTrace(CorrectionDiagnostics.Revisit.UNDO)
                     scheduleRefresh()
                     return
@@ -1495,7 +1497,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 val before = currentContext()
                 // A whole emoji (❤️, 👨‍👩‍👧, a flag) or a letter with its accents goes in one press, held or not.
                 val visible = TypingRules.lastGraphemeLength(before)
-                val plainDelete = selected.isNullOrEmpty() && !selectionActive
+                val plainDelete = selected.isNullOrEmpty() && !selectionActive && !selectionRead
                 markEdit(deletedBefore = if (plainDelete) visible else 0, keepsTypedRun = plainDelete)
                 if (plainDelete) typedRun.deleted(before, visible)
                 expectedContext = if (plainDelete) before.dropLast(visible) else null
@@ -1658,7 +1660,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 // The next letters may be a TLD. Commit the dot exactly now; whitespace can
                 // certify the stored sentence correction later, without reconstructing text.
                 val raw = WordEdits.Replacement(0, 0, value)
-                val applied = applyWordReplacement(raw, fallback = value, precondition = edit.precondition)
+                val applied = applyWordReplacement(raw, fallback = value, precondition = edit.precondition, literal = true)
                 if (applied == raw && edit.learningEligible) {
                     verifiedWordReceipt?.let { receipt ->
                         pendingPeriodPersonalContext = if (fieldLearnsWords && personalWordOwned)
@@ -1684,7 +1686,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             val typedVerified = edit.learningEligible && personalWordOwned && trace.hasTouchesFor(edit.prefix)
             val repairTouches = trace.touchesFor(edit.prefix)
             val touches = trace.touchesFor(edit.prefix).takeIf { learningAllowed && edit.learningEligible && !edit.corrected }
-            val applied = applyWordReplacement(edit.replacement, fallback = value, precondition = edit.precondition) ?: return
+            val applied = applyWordReplacement(edit.replacement, fallback = value, precondition = edit.precondition, literal = true) ?: return
             if (applied == edit.replacement && edit.corrected) lastAutocorrect = AutoCorrection(edit.prefix, edit.replacement.text)
             autoSpaced = false
             trace.finish()
@@ -1814,7 +1816,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             val typedVerified = edit.learningEligible && personalWordOwned && trace.hasTouchesFor(edit.prefix)
             val repairTouches = trace.touchesFor(edit.prefix)
             val touches = trace.touchesFor(edit.prefix).takeIf { learningAllowed && edit.learningEligible && !edit.corrected }
-            val applied = applyWordReplacement(edit.replacement, fallback = " ", precondition = edit.precondition) ?: run { spaceProofread.reset(); return }
+            val applied = applyWordReplacement(edit.replacement, fallback = " ", precondition = edit.precondition, literal = true) ?: run { spaceProofread.reset(); return }
             if (applied == edit.replacement && edit.replacement == WordEdits.Replacement(0, 0, " ") &&
                 edit.precondition?.selection?.collapsed == true) resumeCorrectionAfterBoundary(" ", boundaryGeneration, ic)
             if (tripleSpaceProofread) spaceProofread.committed(now, editorEdits.generation, gestureInitial,
@@ -1850,7 +1852,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val verified = edit.learningEligible && personalWordOwned && trace.hasTouchesFor(edit.prefix)
         val repairTouches = trace.touchesFor(edit.prefix)
         val touches = trace.touchesFor(edit.prefix).takeIf { learningAllowed && edit.learningEligible && !edit.corrected }
-        val applied = if (edit.replacement.text.isEmpty()) edit.replacement.takeIf { edit.precondition != null && editorSnapshot() == edit.precondition } else applyWordReplacement(edit.replacement, precondition = edit.precondition)
+        val applied = if (edit.replacement.text.isEmpty()) edit.replacement.takeIf { edit.precondition != null && editorSnapshot() == edit.precondition } else applyWordReplacement(edit.replacement, precondition = edit.precondition, literal = true)
         if (action == null && applied == edit.replacement && edit.replacement == WordEdits.Replacement(0, 0, "\n") &&
             edit.precondition?.selection?.collapsed == true) resumeCorrectionAfterBoundary("\n", boundaryGeneration, ic)
         if (applied == edit.replacement) {
@@ -4070,6 +4072,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             return insertFromPanel(emoji).also { if (it) rememberEmoji(emoji) }
         }
         val initial = editorSnapshot() ?: return false
+        // A selection the check above missed: the cue edit would be refused, so insert over the selection as above.
+        if (!initial.selection.collapsed) return insertFromPanel(emoji).also { if (it) rememberEmoji(emoji) }
         val prefix = localModel.activePrefix(initial.before)
         val match = emojiSuggestions.match(initial.before, prefix, limit = EMOJI_VARIANTS,
             lookupAs = correctionFor(initial.before, prefix))
@@ -4111,24 +4115,21 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             return
         }
         val ic = currentInputConnection ?: return
-        val selected = hasEditorSelection()
         val initial = measureAddedCorrection { editorSnapshot() }
-        val context = initial?.before ?: ic.getTextBeforeCursor(MAX_CONTEXT_CHARS, 0)?.toString()
+        val context = initial?.before
         if (expectedContext != null && context != expectedContext) {
             personalLearning.reset(PersonalContextTrace.ResetReason.UNVERIFIABLE)
             personalWordOwned = false
         }
-        val edit = WordEdits.suggestion(
-            context, initial?.after ?: ic.getTextAfterCursor(MAX_CONTEXT_CHARS, 0)?.toString(), selected, word,
-            trace.revisited, MAX_CONTEXT_CHARS, capsLocked(), rule = language.wordRule,
-        ) ?: return
+        // A fresh selection report vetoes a caret plan from an older read; without a read, it alone authorizes a tap.
+        val edit = WordEdits.tap(initial, ic.getSelectedText(0), { ic.getTextAfterCursor(MAX_CONTEXT_CHARS, 0)?.toString() },
+            word, trace.revisited, MAX_CONTEXT_CHARS, capsLocked(), language.wordRule) ?: return
         lastAutocorrect = null
         KeyHaptics.perform(keyboardView, android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-        if (!selected && initial == null) return
         // Capture provenance before the editor transaction can invalidate it.
         val ownedPrefix = edit.prefix.isEmpty() || (personalWordOwned && trace.hasTouchesFor(edit.prefix))
         val ownPrevious = if (fieldLearnsWords) personalLearning.context(edit.contextBeforeWord).lastOrNull() else null
-        if (applyWordReplacement(edit.replacement, precondition = initial) == null) return
+        if (applyWordReplacement(edit.replacement, precondition = initial, selectionOnly = initial == null) == null) return
         val wordVerified = edit.learningEligible && verifiedWordReceipt != null && ownedPrefix
         val keepContext = personalLearning.context(edit.contextBeforeWord) + listOfNotNull(localModel.lastCompletedWord(context.orEmpty()))
         if (index == literalSlot) keepWord(edit.word, persist = fieldLearnsWords && wordVerified && mayLearnWord(edit.word, keepContext))
@@ -5120,6 +5121,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val limit = if (link) maxOf(MAX_CONTEXT_CHARS, shown.replace) + shown.text.length
             else MAX_CONTEXT_CHARS + shown.text.length.coerceAtMost(SavedTexts.MAX_CHARS)
         val initial = readEditorSnapshot(limit) ?: return
+        // The check above can miss a selection this read shows; a host's append would replace it.
+        if (!Expansions.takesAt(initial)) return
         // The strip was drawn a moment ago: the offer must still be the one for the text there now.
         val context = initial.before.takeLast(MAX_CONTEXT_CHARS)
         val offer = if (link) linkOffer(context) else expansionFor(context, localModel.activePrefix(context))
@@ -5570,9 +5573,13 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         return sent
     }
 
-    /** Replace a current word without a destructive delete/commit gap. Verify before learning. */
+    /**
+     * Replace a current word without a destructive delete/commit gap. Verify before learning. [selectionOnly]: a tap
+     * planned without a read, for selected text only. [literal]: a typed key ([VerifiedWordTransaction.apply]).
+     */
     private fun applyWordReplacement(edit: WordEdits.Replacement, fallback: String? = null, precondition: VerifiedWordTransaction.Snapshot? = null,
-                                     readLimit: Int = MAX_CONTEXT_CHARS): WordEdits.Replacement? {
+                                     readLimit: Int = MAX_CONTEXT_CHARS, selectionOnly: Boolean = false,
+                                     literal: Boolean = false): WordEdits.Replacement? {
         verifiedWordReceipt = null
         val ic = currentInputConnection ?: return null
         // A plain append replaces nothing, so it needs no second read: the receipt after the commit still verifies
@@ -5589,11 +5596,23 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             correctionDiagnostics.count(CorrectionDiagnostics.Reason.STALE)
             // Preserve the actual key as ordinary text, but certify no planned correction/learning.
             if (fallback != null) {
-                val plain = !hasEditorSelection()
+                val plain = !hasEditorSelection() && AppendLedger.records(initial)
                 markEdit(plainAppend = plain, appendedCharacters = fallback.length)
                 if (ic.commitText(fallback, 1) && plain) recordAppend(initial?.before, fallback, keyContext)
             }
             return null
+        }
+        // A selection-only tap is never written at a caret, where it would go in beside the word there. Without a
+        // read, only text the editor reports selected now counts, not a remembered selection callback.
+        if (selectionOnly) {
+            if (initial?.selection?.collapsed ?: ic.getSelectedText(0).isNullOrEmpty()) return null
+            // Without a read that answer decides: asked again it could come back empty, and the branches below
+            // would send the word as ordinary typing at the caret.
+            if (initial == null) {
+                markEdit()
+                if (edit.before != 0 || edit.after != 0) return null
+                return edit.takeIf { ic.commitText(it.text, 1) }
+            }
         }
         // Selection replacements stay explicit user actions, never automatic correction/learning.
         if (initial == null && hasEditorSelection()) {
@@ -5637,7 +5656,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                     correctionCommand(ic.setSelection(start, end))
                 },
                 commit = { text ->
-                    val plain = planned.before == 0 && planned.after == 0
+                    // A commit over selected text replaced it: never a plain append for the restart ledger to resend.
+                    val plain = planned.before == 0 && planned.after == 0 && AppendLedger.records(initial)
                     markEdit(plainAppend = plain, appendedCharacters = text.length, deletedBefore = 0)
                     val sent = ic.commitText(text, 1)
                     if (sent && plain) recordAppend(initial.before, text, keyContext)
@@ -5645,6 +5665,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 },
                 verified = { receipt = it },
                 finishBatch = { batchOpen = false; ic.endBatchEdit(); Unit },
+                literal = literal,
             )
         } finally { if (batchOpen) ic.endBatchEdit() }
         if (applied == null) {
@@ -5689,12 +5710,16 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             surrounding.selectionStart, surrounding.selectionEnd, limit)
     }
 
-    /** Backspace right after a correction restores exactly what was typed and remembers it. */
-    private fun undoAutocorrect(): Boolean {
+    /**
+     * Backspace right after a correction restores exactly what was typed and remembers it. [selectionRead] is told when
+     * the read shows text selected: the undo edit would be refused, and Backspace must delete that selection.
+     */
+    private fun undoAutocorrect(selectionRead: () -> Unit = {}): Boolean {
         val undo = lastAutocorrect ?: return false
         lastAutocorrect = null
         val ic = currentInputConnection ?: return false
         if (ic.getTextBeforeCursor(undo.committed.length, 0)?.toString() != undo.committed) return false
+        if (editorSnapshot()?.selection?.collapsed == false) { selectionRead(); return false }
         val record = recentCorrection.undo
         if (applyWordReplacement(WordEdits.Replacement(undo.committed.length, 0, undo.original),
                 readLimit = maxOf(MAX_CONTEXT_CHARS, undo.committed.length, undo.original.length)) == null) { cancelRecentCorrection(); return true }
@@ -5768,7 +5793,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             ownedSpacing.closing(correctionIdentity(), initial, SystemClock.uptimeMillis(), ::ordinarySpacingWord) else null
         ownedSpacing.reset()
         val raw = WordEdits.Replacement(0, 0, ")")
-        if (applyWordReplacement(raw, fallback = ")", precondition = initial) == raw) {
+        if (applyWordReplacement(raw, fallback = ")", precondition = initial, literal = true) == raw) {
             appendRecentCorrection(")", boundary = true)
             verifiedWordReceipt?.let { s -> if (offer != null) offerSmallAccommodation(offer, s) }
         }

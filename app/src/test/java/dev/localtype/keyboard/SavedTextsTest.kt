@@ -7,6 +7,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SavedTextsTest {
+
+    @Test fun aPhraseShortcutCannotStartInsideAnAccentedOrSupplementaryWord() {
+        val saved = SavedTexts(object : SavedTexts.Store {
+            override fun load() = listOf(SavedTexts.Entry("expanded", "my way"))
+            override fun save(entries: List<SavedTexts.Entry>) = Unit
+        })
+        for (before in listOf("e\u0301my way", "𐐨my way", "می‌my way")) {
+            assertNull(Expansions.shortcut(before, "way", saved))
+        }
+    }
+
     /** Keeps what the list writes as the file's text, so every test also goes through the codec. */
     private class FileStore(var file: String = "") : SavedTexts.Store {
         var writes = 0

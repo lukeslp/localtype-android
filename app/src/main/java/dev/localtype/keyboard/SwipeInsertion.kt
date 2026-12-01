@@ -37,8 +37,15 @@ object SwipeInsertion {
      */
     fun closingQuote(before: String): Boolean {
         if (before.lastOrNull() != '"') return false
-        val previous = before.getOrNull(before.length - 2) ?: return false
-        return previous.isLetterOrDigit() || previous in ".,!?…)"
+        var end = before.length - 1
+        while (end > 0) {
+            val cp = before.codePointBefore(end)
+            if (Character.getType(cp) !in UnicodeType.NON_SPACING_MARK..UnicodeType.COMBINING_SPACING_MARK) {
+                return Character.isLetterOrDigit(cp) || (cp <= Char.MAX_VALUE.code && cp.toChar() in ".,!?…)")
+            }
+            end -= Character.charCount(cp)
+        }
+        return false
     }
 
     /** What a swipe replaces before the caret, and the text it puts ahead of the word. */

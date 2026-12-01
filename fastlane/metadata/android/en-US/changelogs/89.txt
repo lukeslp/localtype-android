@@ -1,0 +1,1 @@
+Editing selected text is safer: a tapped suggestion, a typed space or punctuation, and Backspace act on the selection, never on the word beside it. Delete previous word takes whole characters, so an accent or an emoji is never cut in half.

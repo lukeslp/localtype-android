@@ -75,6 +75,39 @@ object WordEdits {
         return if (TextRules.attachesToPreviousWord(value[0])) Replacement(1, 0, "$value ", autoSpaced = true) else null
     }
 
+    /** Use the selection and both word fragments from the same editor read. */
+    fun suggestion(
+        snapshot: VerifiedWordTransaction.Snapshot, word: String, revisited: Boolean, readLimit: Int,
+        capsLock: Boolean = false, rule: WordRule = WordRule.DEFAULT,
+    ): Suggestion? {
+        if (!snapshot.selection.collapsed) {
+            val selected = snapshot.selected ?: return null
+            if (splitsCharacter(snapshot.before, selected) || splitsCharacter(selected, snapshot.after)) return null
+        }
+        return suggestion(snapshot.before, snapshot.after, !snapshot.selection.collapsed, word, revisited,
+            readLimit, capsLock, rule)
+    }
+
+    /**
+     * A tap on a strip word. [liveSelected] is the selected text the editor reports when asked just now, null or
+     * empty for none. With a [snapshot] the plan comes from that one read, but a snapshot showing a caret while the
+     * editor reports selected text is older than the selection: a plan that would remove text around that caret is
+     * refused, because it would replace a word other than the selected one. Without a snapshot only text reported
+     * selected now can take a selection-only replacement, placed by [after], a separate read of the text after it.
+     * A remembered selection callback is not enough: if the selection has collapsed since, the word would go in
+     * beside the one at the caret.
+     */
+    fun tap(
+        snapshot: VerifiedWordTransaction.Snapshot?, liveSelected: CharSequence?, after: () -> String?, word: String,
+        revisited: Boolean, readLimit: Int, capsLock: Boolean = false, rule: WordRule = WordRule.DEFAULT,
+    ): Suggestion? {
+        val reported = !liveSelected.isNullOrEmpty()
+        if (snapshot == null) return if (reported) suggestion(null, after(), true, word, revisited, readLimit, capsLock, rule) else null
+        val plan = suggestion(snapshot, word, revisited, readLimit, capsLock, rule) ?: return null
+        val removes = plan.replacement.before > 0 || plan.replacement.after > 0
+        return plan.takeUnless { reported && removes && snapshot.selection.collapsed }
+    }
+
     /**
      * A collapsed cursor replaces its whole word, on both sides. A selection replaces only itself.
      * Missing reads or a word continuing beyond the read limit cannot establish the whole word.
@@ -87,7 +120,7 @@ object WordEdits {
         if (word.isBlank()) return null
         if (selected) {
             val space = needsSpace(after)
-            val reuseSpace = after?.startsWith(" ") == true
+            val reuseSpace = before != null && after?.startsWith(" ") == true
             return Suggestion(Replacement(0, if (reuseSpace) 1 else 0,
                 word + if (space || reuseSpace) " " else "", space || reuseSpace), word, "", "", false)
         }
@@ -165,9 +198,27 @@ object WordEdits {
     private fun clippedPrefix(before: String, prefix: String, limit: Int): Boolean = before.length >= limit &&
         (prefix.length == before.length || (before.first().isLowSurrogate() && prefix.length == before.length - 1))
 
-    private fun splitsCharacter(before: String, after: String): Boolean =
-        before.lastOrNull()?.isHighSurrogate() == true || after.firstOrNull()?.isLowSurrogate() == true ||
-            startsWithMark(after)
+    private fun splitsCharacter(before: String, after: String): Boolean {
+        if (before.lastOrNull()?.isHighSurrogate() == true || after.firstOrNull()?.isLowSurrogate() == true) return true
+        if (after.isEmpty()) return false
+        val next = codePointAt(after, 0)
+        if (startsWithMark(after) || next in 0x1F3FB..0x1F3FF || next in 0xE0020..0xE007F) return true
+        if (next == ZWJ) return joinsEmoji(before.takeIf { it.isNotEmpty() }?.let { codePointBefore(it, it.length) },
+            after.takeIf { it.length > 1 }?.let { codePointAt(it, 1) })
+        if (before.lastOrNull() == '\u200D') return joinsEmoji(
+            before.takeIf { it.length > 1 }?.let { codePointBefore(it, it.length - 1) }, next)
+        return false
+    }
+
+    /**
+     * A joiner with something other than a letter or mark on either side (or nothing, at the edge of a read) is
+     * holding an emoji together. Between letters, as in an Indic half form, it only shapes them.
+     */
+    private fun joinsEmoji(beforeJoiner: Int?, afterJoiner: Int?): Boolean = listOf(beforeJoiner, afterJoiner).any {
+        it == null || !(isLetterCodePoint(it) || codePointType(it) in MARKS)
+    }
+
+    private const val ZWJ = 0x200D
 
     private fun startsWithMark(text: String): Boolean = text.isNotEmpty() && codePointType(codePointAt(text, 0)) in MARKS
 

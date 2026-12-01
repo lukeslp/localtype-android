@@ -6,6 +6,42 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CursorGesturesTest {
+
+    @Test fun deleteWordKeepsPersianHalfSpaceInsideTheWord() {
+        val text = "او می‌رود"
+        assertEquals("او ", text.dropLast(CursorGestures.wordsLength(text, 1)))
+    }
+
+    @Test fun spaceSlideStopsBeforeASurrogateClippedByTheEditorWindow() {
+        val emoji = "🙂"
+        assertEquals(2, CursorGestures.caretOffset("", ("ab" + emoji).take(3), 3))
+        assertEquals(-2, CursorGestures.caretOffset((emoji + "ab").takeLast(3), "", -3))
+    }
+
+    @Test fun deleteWordCannotLeaveHalfASurrogateAtTheEdgeOfTheEditorRead() {
+        val text = "ok 🙂" + "!".repeat(399)
+        val before = text.takeLast(400)
+        assertEquals(0, CursorGestures.wordDeletion(before, selected = false))
+    }
+
+
+    // Release review of 2026-12-01, item 2: one delete-word as in 0.5.67 for the first two, and an emoji's
+    // variation selector is no longer stripped off before a word (0.5.67 stripped it too).
+    @Test fun deleteWordKeepsTheSpaceUnderAStrayMarkAndTakesALetterWithItsJoiner() {
+        for ((text, left) in listOf("keep \u0301" to "keep ", "keep \u0301ok" to "keep ", "keep a\u200D" to "keep ",
+                "keep \u2764\uFE0Fok" to "keep \u2764\uFE0F")) {
+            assertEquals(text, left, text.dropLast(CursorGestures.wordsLength(text, 1)))
+            assertEquals(text, text.length - left.length, CursorGestures.wordDeletion(text, selected = false))
+        }
+    }
+
+    @Test fun wordDeleteTakesTheWholeEmojiWhenItsLastCodePointIsAMark() {
+        for (emoji in listOf("❤️", "#️⃣", "🏳️‍🌈", "✌🏽")) {
+            val text = "keep $emoji"
+            assertEquals("keep ", text.dropLast(CursorGestures.wordsLength(text, 1)))
+        }
+    }
+
     private val key = 100f
 
     @Test fun `a press becomes a slide only after flat travel past the start zone`() {

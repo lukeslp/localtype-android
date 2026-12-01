@@ -71,6 +71,10 @@ object TextRules {
         skipExtends()
         if (i == 0) return text.length
         val base = before()
+        // A control or paragraph break is its own cluster, even before a combining mark.
+        if (i < text.length && (base in 0..0x1F || base in 0x7F..0x9F || base == 0x2028 || base == 0x2029)) {
+            return text.length - i
+        }
         step()
         when {
             base == '\n'.code -> if (i > 0 && before() == '\r'.code) step()

@@ -4,6 +4,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EditorEditStateTest {
+
+    @Test fun anOldAcknowledgedPositionWithoutAFreshReadCannotKeepTheNewWordOwned() {
+        val s = EditorEditState()
+        s.start(3, 3)
+        s.edit(0, 0, 1)
+        assertEquals(own, s.acknowledge(4, 4))
+        s.edit(0, 0, 1)
+        assertEquals(unsafe, s.acknowledge(4, 4, null))
+    }
+
+    // Release review of 2026-12-01, item 4. The service reads the selection whenever a receipt is not the
+    // latest position, so the case above (no read) is an editor that answers none. With a read, the late
+    // receipt stays own, or waits for a later read, exactly as in 0.5.67.
+    @Test fun aLateReceiptForTheLastPositionIsSettledByAFreshRead() {
+        val s = EditorEditState()
+        s.start(3, 3); s.edit(0, 0, 1)
+        assertEquals(own, s.acknowledge(4, 4))
+        s.edit(0, 0, 1)
+        assertEquals(own, s.acknowledge(4, 4, EditorEditState.Selection(5, 5)))
+        assertEquals(EditorEditState.Selection(5, 5), s.expected)
+        val back = EditorEditState()
+        back.start(3, 3); back.edit(0, 0, 1)
+        assertEquals(own, back.acknowledge(4, 4))
+        back.edit(0, 0, 1)
+        assertEquals(delayed, back.acknowledge(4, 4, EditorEditState.Selection(4, 4)))
+    }
+
     private val own = EditorEditState.Acknowledgement.OWN
     private val unsafe = EditorEditState.Acknowledgement.UNEXPLAINED
     private val delayed = EditorEditState.Acknowledgement.DELAYED
