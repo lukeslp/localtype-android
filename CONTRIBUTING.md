@@ -50,8 +50,8 @@ Local builds alone don't show that F-Droid accepts the app.
 of the five model and statistics files, and `--require-cleared` also fails on
 unresolved asset rights. `python3 scripts/build-tlds.py --check` rebuilds the TLD
 list from the included MPL-2.0 Public Suffix List source and checks that it
-recognizes exactly the shipped set. The recipe's prebuild runs both, and the
-recipe lists the five `.bin` files as exact-path exceptions to F-Droid's binary
+recognizes exactly the shipped set. I run both before signing a catalog release.
+The recipe lists the five `.bin` files as exact-path exceptions to F-Droid's binary
 scan, which F-Droid's maintainers still have to review. No native library or
 directory is exempted, and the audit checks formats without retraining anything.
 

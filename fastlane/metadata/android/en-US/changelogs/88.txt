@@ -1,0 +1,1 @@
+Forget learned words now removes every copy LocalType kept of what it learned, in every language, and says cleared only once they are gone. If a copy can't be removed, it tells you. Clear log reports the same way.

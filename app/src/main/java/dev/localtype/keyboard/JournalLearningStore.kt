@@ -32,6 +32,7 @@ class JournalLearningStore private constructor(
     private val forgetLock = Any()
     private var forgetsRequested = 0
     private var forgetsFinished = 0
+    private val forgetWatchers = ArrayList<(Boolean) -> Unit>()
 
     init {
         worker.post { load() }
@@ -56,6 +57,12 @@ class JournalLearningStore private constructor(
             }
         }
         buffer.clear()
+    }
+
+    /** [clear], then [onDone] on the main thread once the worker has tried the deletes: true when the files are gone. */
+    fun forget(onDone: (Boolean) -> Unit) {
+        synchronized(forgetLock) { forgetWatchers += onDone }
+        clear()
     }
 
     /**
@@ -118,6 +125,11 @@ class JournalLearningStore private constructor(
                 write(mutation)
                 publish(LearnedPairState(), LearnedPairState())
             } else if (journal == null) pendingWrites += mutation else write(mutation)
+            if (mutation == LearnedPairBuffer.Mutation.Clear) {
+                val gone = journal?.forgetting == false
+                val watchers = synchronized(forgetLock) { forgetWatchers.toList().also { forgetWatchers.clear() } }
+                watchers.forEach { main.post { it(gone) } }
+            }
         }
     }
 

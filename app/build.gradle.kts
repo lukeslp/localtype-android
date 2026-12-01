@@ -24,8 +24,8 @@ android {
         minSdk = 26
         // Google Play accepts new apps and updates only at API 36.
         targetSdk = 36
-        versionCode = 87
-        versionName = "0.5.66"
+        versionCode = 88
+        versionName = "0.5.67"
         // A device check names its own runner: -Plocaltype.runner=dev.localtype.keyboard.SpellCheckerDeviceChecks
         testInstrumentationRunner = (findProperty("localtype.runner") as String?) ?: "dev.localtype.keyboard.ToolsReflowChecks"
         // Phones only. The x86_64 copy of the model runtime's native library was 26 MB that only emulators loaded.
@@ -110,6 +110,12 @@ android {
     androidResources {
         noCompress += "txt"
         noCompress += "bin"
+    }
+
+    // No dependency list in an APK's signing block: F-Droid's APK check rejects that block, and no build here
+    // reads it. An app bundle for Google Play keeps its own copy, which only Play reads.
+    dependenciesInfo {
+        includeInApk = false
     }
 
     buildFeatures {

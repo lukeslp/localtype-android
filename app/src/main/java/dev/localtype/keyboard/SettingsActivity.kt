@@ -1688,14 +1688,24 @@ class SettingsActivity : CoveredActivity() {
         val hadLog = PredictionLog.status(this).bytes > 0
         // Every language's learning goes, whichever languages are on now. A language never used has no store to
         // clear, and opening one would leave an empty file behind.
+        val personal = LanguageProfile.WITH_WORDS.filter { PersonalLearningStore.exists(this, it) }
+        // The files are deleted on the stores' workers. The message waits for them, and says so when one failed.
+        val deletes = DeleteTally(personal.size + LanguageProfile.WITH_WORDS.size + 1) { gone ->
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                refreshLogStatus()
+                val message = if (!gone) R.string.forget_incomplete else if (hadLog) R.string.learned_words_and_log_cleared else R.string.learned_words_cleared
+                Toast.makeText(this, message, if (gone) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
+            }
+        }
         try {
-            LanguageProfile.WITH_WORDS.filter { PersonalLearningStore.exists(this, it) }.forEach { PersonalLearningStore.get(this, it).clear() }
+            personal.forEach { PersonalLearningStore.get(this, it).clear(deletes::report) }
         } catch (_: IllegalStateException) {
             Toast.makeText(this, R.string.personal_learning_forget_failed, Toast.LENGTH_LONG).show()
             return
         }
         LanguageProfile.WITH_WORDS.forEach {
-            JournalLearningStore.get(this, it).clear()
+            JournalLearningStore.get(this, it).forget(deletes::report)
             TouchOffsetStore(this, it).clear()
             WordSpellingStore.get(this, it).clear()
         }
@@ -1705,10 +1715,9 @@ class SettingsActivity : CoveredActivity() {
         // So are the sites typed. The keyboard shares this list, so an open one stops offering them at once.
         DomainStore.forget(this) { if (!isDestroyed) refreshSites() }
         KeyboardSettings.bumpLearnedGeneration(this)
-        PredictionLog.clear(this) { runOnUiThread { refreshLogStatus() } }
+        PredictionLog.clear(this, deletes::report)
         refreshAddedWords()
         refreshLearnedSummary()
-        Toast.makeText(this, if (hadLog) R.string.learned_words_and_log_cleared else R.string.learned_words_cleared, Toast.LENGTH_SHORT).show()
     }
 
     /**
@@ -2023,10 +2032,10 @@ class SettingsActivity : CoveredActivity() {
         logActions.addView(button(getString(R.string.prediction_log_clear), primary = false).apply {
             setOnClickListener {
                 confirmLosingLog(R.string.prediction_log_confirm_title, R.string.prediction_log_confirm_body, R.string.prediction_log_clear) {
-                    PredictionLog.clear(this@SettingsActivity) {
+                    PredictionLog.clear(this@SettingsActivity) { gone ->
                         runOnUiThread {
                             refreshLogStatus()
-                            Toast.makeText(this@SettingsActivity, R.string.prediction_log_cleared, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@SettingsActivity, if (gone) R.string.prediction_log_cleared else R.string.forget_incomplete, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

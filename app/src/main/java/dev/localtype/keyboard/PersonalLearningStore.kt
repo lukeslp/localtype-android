@@ -91,8 +91,11 @@ class PersonalLearningStore private constructor(
         return cache.followers(context, maxContext)
     }
 
-    /** Failure to durably mark Forget throws before any in-memory evidence is removed. */
-    fun clear() {
+    /**
+     * Failure to durably mark Forget throws before any in-memory evidence is removed. [onDone] runs on the main
+     * thread once the worker has tried the deletes: true when no copy of the words is left on disk.
+     */
+    fun clear(onDone: ((Boolean) -> Unit)? = null) {
         checkMain()
         val generation = synchronized(forgetLock) {
             try {
@@ -107,7 +110,7 @@ class PersonalLearningStore private constructor(
         }
         val action = Action.Clear(generation)
         apply(cache, cacheReceipts, action)
-        enqueue(action)
+        enqueue(action, onDone)
     }
 
     fun removePair(previous: String, next: String) {
@@ -138,7 +141,7 @@ class PersonalLearningStore private constructor(
         return cache.entries()
     }
 
-    private fun enqueue(action: Action) {
+    private fun enqueue(action: Action, onForgotten: ((Boolean) -> Unit)? = null) {
         if (!ready) beforeReady += action
         worker.post {
             apply(saved, savedReceipts, action)
@@ -149,6 +152,10 @@ class PersonalLearningStore private constructor(
             dirty = true
             failures = 0
             flush()
+            if (onForgotten != null) {
+                val gone = !emptyPersistencePending
+                main.post { onForgotten(gone) }
+            }
         }
     }
 
@@ -198,13 +205,9 @@ class PersonalLearningStore private constructor(
                 }
             } catch (_: Exception) {
                 // AtomicFile resolves any backup before decoding. Keep a damaged source privately
-                // for diagnosis; never log its contents or replace it if quarantine fails.
-                val sources = listOf(base, File(base.path + ".bak"), File(base.path + ".new")).filter { it.exists() }
-                if (sources.isNotEmpty()) {
-                    for (source in sources) {
-                        val diagnostic = File(base.parentFile, "${source.name}.damaged-${System.nanoTime()}")
-                        if (!source.renameTo(diagnostic)) writesAllowed = false
-                    }
+                // for diagnosis, only the newest; never log its contents or replace it if quarantine fails.
+                if (PersonalLearningFiles.sources(base).any { it.exists() }) {
+                    if (!PersonalLearningFiles.quarantine(base, System.nanoTime())) writesAllowed = false
                     Log.w(TAG, "Could not load personal learning snapshot")
                 }
                 saved.clear()
@@ -226,6 +229,9 @@ class PersonalLearningStore private constructor(
     private fun flush() {
         try {
             if (emptyPersistencePending) {
+                // Quarantined copies and unfinished writes hold the words too. While one is left the
+                // marker stays, so a retry or the next load finishes the forget.
+                if (!PersonalLearningFiles.deleteLeftovers(base)) throw IOException()
                 write(emptyList())
                 // Clear may safely replace even a source that could not be quarantined.
                 writesAllowed = true
@@ -286,9 +292,9 @@ class PersonalLearningStore private constructor(
 
         private fun fileName(language: LanguageProfile) = if (language.english) "personal_learning.bin" else "personal_learning_${language.code}.bin"
 
-        /** Whether this language has a store open or a file here, without opening one. */
+        /** Whether this language has a store open or any copy of its file here, without opening one. */
         fun exists(context: Context, language: LanguageProfile): Boolean =
-            language.code in shared || File(context.noBackupFilesDir, fileName(language)).exists()
+            language.code in shared || PersonalLearningFiles.held(File(context.noBackupFilesDir, fileName(language)))
 
         fun get(context: Context, language: LanguageProfile = LanguageProfile.ENGLISH): PersonalLearningStore {
             check(Looper.myLooper() == Looper.getMainLooper())

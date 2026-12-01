@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0a6ec856069fe7c536e04562bad3a0bb6b40ce99",
+  "sourceCommit": "a3d006b01bea5139a998068ce6be70522659d275",
   "files": [
     {
       "path": "LICENSE",
@@ -15,8 +15,8 @@
     },
     {
       "path": "app/build.gradle.kts",
-      "sourceSha256": "df481a86018bc306fef3b2345be2d4f81671b7a77d24eed3d2e63ee16b6c4995",
-      "sha256": "7a5a176c07ee16a2507f0cda31dc3c947c8c103968093b3e224cd9095c42be14",
+      "sourceSha256": "bfbc882e46e0918dbc324e8790ed117095fa406d30021562c812ed197b450b3d",
+      "sha256": "86ec9058634b864b97bd276191ab3acc6c596fc8b564192639cb51e71a233d90",
       "transformed": true
     },
     {
@@ -638,6 +638,12 @@
       "transformed": false
     },
     {
+      "path": "app/src/main/java/dev/localtype/keyboard/DeleteTally.kt",
+      "sourceSha256": "04bf77628e5bab3a9b13e1d9753ef08129565ce4e9e4b90fcbf6ac62916be5a3",
+      "sha256": "04bf77628e5bab3a9b13e1d9753ef08129565ce4e9e4b90fcbf6ac62916be5a3",
+      "transformed": false
+    },
+    {
       "path": "app/src/main/java/dev/localtype/keyboard/DomainStore.kt",
       "sourceSha256": "a1f9f2ca066b67a974eb12faf379cb79a79b6912a24ea7396ed222900792f79a",
       "sha256": "a1f9f2ca066b67a974eb12faf379cb79a79b6912a24ea7396ed222900792f79a",
@@ -741,8 +747,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/JournalLearningStore.kt",
-      "sourceSha256": "cdf5c9643cdacb0bf1c12e79c99fede11148aeea11147e588314212649ae615d",
-      "sha256": "cdf5c9643cdacb0bf1c12e79c99fede11148aeea11147e588314212649ae615d",
+      "sourceSha256": "80911fa08c3c5b58f5ef7bccb6d10111e2f3a9e56325bdeabbfd7b40508bed3d",
+      "sha256": "80911fa08c3c5b58f5ef7bccb6d10111e2f3a9e56325bdeabbfd7b40508bed3d",
       "transformed": false
     },
     {
@@ -950,9 +956,15 @@
       "transformed": false
     },
     {
+      "path": "app/src/main/java/dev/localtype/keyboard/PersonalLearningFiles.kt",
+      "sourceSha256": "4e787291ffe1ebb93b1fd823c72bfb682c859be706db734d77f49d143e4c8c5b",
+      "sha256": "4e787291ffe1ebb93b1fd823c72bfb682c859be706db734d77f49d143e4c8c5b",
+      "transformed": false
+    },
+    {
       "path": "app/src/main/java/dev/localtype/keyboard/PersonalLearningStore.kt",
-      "sourceSha256": "efe6b0d8f54ae35b4dbb8576dbf14538d0684a91a23a829f9d61a37f9924ff39",
-      "sha256": "efe6b0d8f54ae35b4dbb8576dbf14538d0684a91a23a829f9d61a37f9924ff39",
+      "sourceSha256": "d8157d3658f0eff066912df558fdeadbdc51fe118179048c5cc73447f031e64d",
+      "sha256": "d8157d3658f0eff066912df558fdeadbdc51fe118179048c5cc73447f031e64d",
       "transformed": false
     },
     {
@@ -969,8 +981,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/PredictionLog.kt",
-      "sourceSha256": "0dda1f4c12dcde497fc9c2e1cd73e88016812b05d62dd0330afd70ba9a7324d4",
-      "sha256": "0dda1f4c12dcde497fc9c2e1cd73e88016812b05d62dd0330afd70ba9a7324d4",
+      "sourceSha256": "dc22957870c7ed67c7ab71e65b31a31f8078ee5a3220c591dd925418ff0a862b",
+      "sha256": "dc22957870c7ed67c7ab71e65b31a31f8078ee5a3220c591dd925418ff0a862b",
       "transformed": false
     },
     {
@@ -1065,8 +1077,8 @@
     },
     {
       "path": "app/src/main/java/dev/localtype/keyboard/SettingsActivity.kt",
-      "sourceSha256": "bfcb4f219f99dc1b7ddbb9be9361235ac5e022cab6e9df73b175ba88d3545ebc",
-      "sha256": "bfcb4f219f99dc1b7ddbb9be9361235ac5e022cab6e9df73b175ba88d3545ebc",
+      "sourceSha256": "fb65db004dbb3ad90a247eaf4776bbbd47e4ccfa6b70d8d651f37956cbdae330",
+      "sha256": "fb65db004dbb3ad90a247eaf4776bbbd47e4ccfa6b70d8d651f37956cbdae330",
       "transformed": false
     },
     {
@@ -1629,8 +1641,8 @@
     },
     {
       "path": "app/src/main/res/values-es/strings.xml",
-      "sourceSha256": "21926d0a88673dbff0cf88f06e3a105c3821c5b00069d80110e8556e83876130",
-      "sha256": "21926d0a88673dbff0cf88f06e3a105c3821c5b00069d80110e8556e83876130",
+      "sourceSha256": "7ef6353abb2ff4b54a7ce7ffe2766c52c7f7a40ce4966860ed4516adbfe118ae",
+      "sha256": "7ef6353abb2ff4b54a7ce7ffe2766c52c7f7a40ce4966860ed4516adbfe118ae",
       "transformed": false
     },
     {
@@ -1653,8 +1665,8 @@
     },
     {
       "path": "app/src/main/res/values-pt/strings.xml",
-      "sourceSha256": "8ff1abeed107420bac46faf471bda44143d69292d27c1bae877d7cea073e183d",
-      "sha256": "8ff1abeed107420bac46faf471bda44143d69292d27c1bae877d7cea073e183d",
+      "sourceSha256": "d9338d8477b288c4f25249fcf63c032fe5f2daf8e1a0c771674e1e9b6df7e662",
+      "sha256": "d9338d8477b288c4f25249fcf63c032fe5f2daf8e1a0c771674e1e9b6df7e662",
       "transformed": false
     },
     {
@@ -1695,8 +1707,8 @@
     },
     {
       "path": "app/src/main/res/values/strings.xml",
-      "sourceSha256": "6fbc4c0c3b88353ecb3c280f98cfe319054c604588abfce00ef357b430c24be4",
-      "sha256": "6fbc4c0c3b88353ecb3c280f98cfe319054c604588abfce00ef357b430c24be4",
+      "sourceSha256": "62b420b969d3318a0ba416e674c73ede9a7937b85355f10137bd3cf43dbcd5fb",
+      "sha256": "62b420b969d3318a0ba416e674c73ede9a7937b85355f10137bd3cf43dbcd5fb",
       "transformed": false
     },
     {
@@ -2096,6 +2108,12 @@
       "transformed": false
     },
     {
+      "path": "app/src/test/java/dev/localtype/keyboard/DeleteTallyTest.kt",
+      "sourceSha256": "3eba00a8b62d9b11a98ce79c1c72d61bbe32eafd182829984a9d8a1ab80fe235",
+      "sha256": "3eba00a8b62d9b11a98ce79c1c72d61bbe32eafd182829984a9d8a1ab80fe235",
+      "transformed": false
+    },
+    {
       "path": "app/src/test/java/dev/localtype/keyboard/DomainHostsTest.kt",
       "sourceSha256": "8c61348519fe6b4aa66ab7a148a326a8eba89854b111638ea4ef3946cbb2da0d",
       "sha256": "8c61348519fe6b4aa66ab7a148a326a8eba89854b111638ea4ef3946cbb2da0d",
@@ -2453,6 +2471,12 @@
       "path": "app/src/test/java/dev/localtype/keyboard/PersonalLearningCoordinatorTest.kt",
       "sourceSha256": "7911c01f09abd5b08dac8ad2275a7a8365be10565d988123c5f1154744a8ee83",
       "sha256": "7911c01f09abd5b08dac8ad2275a7a8365be10565d988123c5f1154744a8ee83",
+      "transformed": false
+    },
+    {
+      "path": "app/src/test/java/dev/localtype/keyboard/PersonalLearningFilesTest.kt",
+      "sourceSha256": "671f4aec6e356281b998321767b06af770c08ec2ace768d0615f6e4f1348722e",
+      "sha256": "671f4aec6e356281b998321767b06af770c08ec2ace768d0615f6e4f1348722e",
       "transformed": false
     },
     {
@@ -3452,9 +3476,15 @@
       "transformed": false
     },
     {
+      "path": "fastlane/metadata/android/en-US/changelogs/88.txt",
+      "sourceSha256": "c1f937b21279dd4862533ecf4672c3ee9a2d25cc626c3fb612102bb3376491a2",
+      "sha256": "c1f937b21279dd4862533ecf4672c3ee9a2d25cc626c3fb612102bb3376491a2",
+      "transformed": false
+    },
+    {
       "path": "fastlane/metadata/android/en-US/full_description.txt",
-      "sourceSha256": "ea8ac3d718d9332f68ccecb8254d49ff4a8cd8e465cfc6109d16145268ce8c76",
-      "sha256": "ea8ac3d718d9332f68ccecb8254d49ff4a8cd8e465cfc6109d16145268ce8c76",
+      "sourceSha256": "f171ba32822925237f8cea573b5af1fe7975da9fc751f78da01aa5f2cf82a2f0",
+      "sha256": "f171ba32822925237f8cea573b5af1fe7975da9fc751f78da01aa5f2cf82a2f0",
       "transformed": false
     },
     {
@@ -3608,7 +3638,7 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "140cae7854e8845eebead2427ff16abb4506e4688d48dbde79af19c26b6963dd",
+      "sha256": "b1800a223fd0bd5ee57ab2c37baa9aa3872052f62a4a8a347999d5c1a07e00ea",
       "template": "CONTRIBUTING.public.md"
     },
     {

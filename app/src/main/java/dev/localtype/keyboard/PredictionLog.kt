@@ -201,15 +201,17 @@ object PredictionLog {
 
     /**
      * Deletes the file. The generation and snapshot flags change on the caller's thread, so a
-     * keyboard open right now reopens with fresh tables before its next row; [onDone] runs on the worker.
+     * keyboard open right now reopens with fresh tables before its next row; [onDone] runs on the worker
+     * with whether the file is gone.
      */
-    fun clear(context: Context, onDone: () -> Unit = {}) {
+    fun clear(context: Context, onDone: (Boolean) -> Unit = {}) {
         val app = context.applicationContext
         logGeneration++
         snapshotPending = true
         worker.post {
             session.reset()
-            file(app).delete()
+            val log = file(app)
+            val gone = log.delete() || !log.exists()
             prefs(app).edit().remove(KEY_STARTED).remove(KEY_FIELD).remove(KEY_STALE).apply()
             snapWritten = false
             droppedBlocks = 0
@@ -217,7 +219,7 @@ object PredictionLog {
             full = false
             stale = false
             headerChecked = false
-            onDone()
+            onDone(gone)
         }
     }
 

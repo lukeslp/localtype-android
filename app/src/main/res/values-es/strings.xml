@@ -411,6 +411,7 @@
     <string name="bottom_clearance_medium">Más espacio (32 dp)</string>
     <string name="bottom_clearance_large">El máximo espacio (48 dp)</string>
     <string name="personal_learning_forget_failed">No se pudieron borrar las palabras aprendidas de forma segura. Siguen guardadas. Inténtalo de nuevo.</string>
+    <string name="forget_incomplete">No se pudo borrar todo. Puede que una parte siga en este teléfono. Inténtalo de nuevo.</string>
     <string name="key_cursor_left">Mover cursor a la izquierda</string>
     <string name="key_cursor_right">Mover cursor a la derecha</string>
     <string name="key_delete_word">Borrar palabra anterior</string>

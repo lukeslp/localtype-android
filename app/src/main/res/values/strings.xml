@@ -403,6 +403,7 @@
     <string name="bottom_clearance_medium">More room (32 dp)</string>
     <string name="bottom_clearance_large">Most room (48 dp)</string>
     <string name="personal_learning_forget_failed">Couldn’t clear learned words safely. They are still saved. Try again.</string>
+    <string name="forget_incomplete">Couldn’t delete everything. Some of it may still be on this phone. Try again.</string>
     <string name="key_cursor_left">Move cursor left</string>
     <string name="key_cursor_right">Move cursor right</string>
     <string name="key_delete_word">Delete previous word</string>
