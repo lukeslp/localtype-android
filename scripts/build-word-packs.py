@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build LocalType's opt-in word packs from pinned public-domain and CC0 sources. Luke Steuber.
+"""Build LocalType's opt-in word packs from pinned public-domain and CC0 sources.
 
 Two steps, both with the Python standard library only.
 
 ``--extract DIR`` reads the raw downloads under DIR (laid out as ``distribution/source/packs/sources.json`` names
 them, each checked against its SHA-256) and writes the small extracts beside that file: ``medical.tsv`` and
 ``politics.tsv``, one candidate word per line with its kind, a weight and where it came from. The raw downloads are
-kept on Galactus, not in the repository.
+supplied separately and are not in the repository.
 
 The default step builds ``app/src/main/assets/pack_medical_en.txt`` and ``pack_politics_en.txt`` from the extracts and
 ``offices.txt`` (a short hand-written list of office and procedure words). It leaves out everyday words (the

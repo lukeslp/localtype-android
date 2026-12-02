@@ -42,13 +42,13 @@ object TypoCorpus {
         typed to meant
     }
 
-    /** Real words, names and slang that are in neither list and must not be changed on space. */
+    /** Words, names, slang and synthetic tokens that must not be changed on space when in neither list. */
     val guard: List<String> = """
         lol lmao idk tbh ngl imo smh fr rn tho bc omw irl wfh brb ttyl jk nvm pls plz thx ty np bday
         yeet vibe vibes vibing sus lowkey highkey bestie stan simp rizz cringe mood slay periodt bussin
         doomscroll zoomer boomer millennial selfie hashtag unfollow retweet livestream podcasting
         kubernetes javascript typescript kotlin github gradle webpack figma notion airtable jira
-        steuber luka kiosk drummer geepers localtype craigslist venmo zelle doordash grubhub ubereats
+        steuber luka kiosk painter zorbles localtype craigslist venmo zelle doordash grubhub ubereats
         anyhoo gotcha kinda sorta dunno lemme gimme ya yall y'all ain't innit whatevs totes obvi
         """.trim().split(Regex("\\s+"))
 

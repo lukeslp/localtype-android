@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the MPL-2.0 TLD asset without changing recognized hosts. Luke Steuber."""
+"""Rebuild the MPL-2.0 TLD asset without changing recognized hosts."""
 import argparse
 import hashlib
 import json

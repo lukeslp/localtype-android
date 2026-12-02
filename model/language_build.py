@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build candidate word data for a language other than English, offline (languages route A).
+"""Build candidate word data for a language other than English, offline.
 
-Route A keeps one engine: other languages run on LocalType's own dictionary, corrector and
-n-gram ranker with their data dropped in (docs/languages-route-a-2026-10-17.md). This builds
-that data for one language from downloads already on Galactus, and bundles nothing:
+Other languages run on LocalType's own dictionary, corrector and n-gram ranker with
+language-specific data. This builds that data for one language from separately supplied
+downloads and bundles nothing. DATA-SOURCES.md describes the sources and included notices.
+The outputs are:
 
     words_<lang>.txt          candidate suggestion list, ``word<TAB>count`` like words_en.txt
     words_known_<lang>.txt    candidate recognized words (not suggestions), like words_known.txt
@@ -12,7 +13,7 @@ that data for one language from downloads already on Galactus, and bundles nothi
     corpus/                   the corpus sentences as the prior counts them: train, dev and test
                               (one line in ten held out, SPLIT_RULE), with per-line sources
     corpus_prior_<lang>.bin   candidate corpus prior, model/prior.py's format and smoothing
-    report.json               sizes, coverage, hashes and licences
+    report.json               sizes, coverage, hashes and licenses
 
 Everything goes to ``<root>/languages/<lang>/<name>/``, which must not exist. The inputs are
 read in place from ``<root>/downloads/languages/<lang>/``; the corpus archives are never
@@ -24,7 +25,7 @@ differs only by accents is ``--dominance`` times as common ("tambien" beside "ta
 the corrector can repair it. Subtitles hold misspellings too, so below that ratio the edited
 corpus text decides (``dominated``): "miercoles" goes, "papa" (potato, pope) stays. Pairs where
 both spellings are common ("esta", "está") keep both. The recognized-words set is the full list above ``--known-floor``, filtered the same
-way, standing in for a lexicon (Spanish Hunspell lexicons mix licences).
+way, standing in for a lexicon (Spanish Hunspell lexicons mix licenses).
 
 Subtitles also carry three kinds of entry that are not words of the language, each listed in
 ``dropped.tsv`` with its evidence:
@@ -49,7 +50,8 @@ Nothing here reviews the lists for slurs. A native reader does that before anyth
 and BundledWordListsTest then gets this language's digests (the English ones misfire on
 ordinary words in other languages).
 
-Usage, from the repository root with Galactus mounted:
+Usage, from the repository root with the inputs under ``<root>/downloads/languages/es/``.
+``<root>`` is ``LOCALTYPE_MODEL_DATA`` or, by default, ``~/.local/share/localtype-model``:
 
     python -m model.language_build es --name es-candidate-1
     python -m model.language_build es --name es-words-only --no-prior

@@ -10,7 +10,7 @@ import org.junit.Test
 class FdroidBoundaryTest {
     @Test fun `catalog build is its own app, never the full distribution's package`() {
         // A repository client updates by package and signer. Sharing the full build's package would let a
-        // client swap one build for the other; docs/catalog-application-id-2026-11-10.md has the reasons.
+        // client swap one build for the other. README.md, "Two builds", explains the separate package IDs.
         assertEquals("dev.localtype.keyboard.fdroid", BuildConfig.APPLICATION_ID)
     }
 

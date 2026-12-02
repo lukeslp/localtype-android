@@ -5,7 +5,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "Chime 2, run chime-s7-g1-c4-filtered-full (corpus-v3 plus Tatoeba English plus 1,000,000 filtered C4 sentences); see DATA-SOURCES.md",
     "notice": "licenses/cifg-NOTICE.txt",
-    "review": "Tatoeba CC BY 2.0 FR read on its downloads page 2026-11-13; contributor list in licenses/cifg-tatoeba-contributors.txt; C4 (allenai/c4) ODC-BY 1.0 and the Common Crawl terms of use read on its card 2026-11-13 and 2026-11-14, accepted as a source by Luke 2026-11-14; earlier sources as in model/licenses.md",
+    "review": "Tatoeba CC BY 2.0 FR read on its downloads page 2026-11-13; contributor list in licenses/cifg-tatoeba-contributors.txt; C4 (allenai/c4) ODC-BY 1.0 and the Common Crawl terms of use read on its card 2026-11-13 and 2026-11-14, accepted as a source 2026-11-14; earlier sources are listed in app/src/main/assets/licenses/cifg-NOTICE.txt and DATA-SOURCES.md",
     "sourceSha256": "55795f14a9cb11ee419e8b33bec749199811fc6fbefa1efbb89bdd6e22c39b53"
   },
   "corpus_prior.bin": {
@@ -21,7 +21,7 @@
     "license": "CC-BY-4.0",
     "source": "Leipzig Corpora Collection spa_web_2016_1M and spa_news_2024_1M; model/language_build.py and model/prior.py",
     "notice": "licenses/corpus-prior-es-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/corpus-prior-es-NOTICE.txt and DATA-SOURCES.md; Spanish terms reviewed 2026-10-17/18",
     "sourceSha256": "fc267ff44fc9657eebc75eb1a3f61804712a3fa3837640dc5e4f45a82fb02f3d"
   },
   "corpus_prior_pt.bin": {
@@ -30,7 +30,7 @@
     "license": "CC-BY-4.0",
     "source": "Leipzig Corpora Collection por_news_2024_1M and por-br_newscrawl_2011_1M; model/language_build.py and model/prior.py",
     "notice": "licenses/corpus-prior-pt-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/corpus-prior-pt-NOTICE.txt and DATA-SOURCES.md; Portuguese terms reviewed 2026-10-18",
     "sourceSha256": "024814ee3c8ac34cd5d8b027878c5a9fa9b90d971d59ad0519fac5db625522a7"
   },
   "current_words.txt": {
@@ -153,7 +153,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/es/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Spanish terms reviewed 2026-10-17/18",
     "sourceSha256": "56e1f1adc00b492756d2aaa8e289c6f84dbbdced92d48d52074257237e9a3bad"
   },
   "words_es_profanity.txt": {
@@ -162,7 +162,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/es/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Spanish terms reviewed 2026-10-17/18",
     "sourceSha256": "aee4c6d0ce1edcd581948c2794bfc4a3de9ff591add9f1897e6e36de18673b99"
   },
   "words_fa.txt": {
@@ -306,7 +306,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/es/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Spanish terms reviewed 2026-10-17/18",
     "sourceSha256": "263add83c09f7f8e3dd1c34e20cc329da07df89805d319cafe88fd432c4d506a"
   },
   "words_known_fa.txt": {
@@ -387,7 +387,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/pt_br/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Portuguese terms reviewed 2026-10-18",
     "sourceSha256": "c69bc1ab0249a6bd9ffe51cdbcc6f1154e5f1e253e3505a2e77db355b71b53dc"
   },
   "words_mi.txt": {
@@ -432,7 +432,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/pt_br/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Portuguese terms reviewed 2026-10-18",
     "sourceSha256": "fe9053c61aa38bbde1905a31710ca25b85b11706bbe0492669b87e813ce13ef9"
   },
   "words_pt_profanity.txt": {
@@ -441,7 +441,7 @@
     "license": "CC-BY-SA-4.0",
     "source": "hermitdave/FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/pt_br/ (OpenSubtitles 2018); model/language_bundle.py",
     "notice": "licenses/wordlists-NOTICE.txt",
-    "review": "Sources, versions and licence pages recorded in model/licenses.md (Spanish 2026-10-17/18, Portuguese 2026-10-18)",
+    "review": "Sources and license terms are in app/src/main/assets/licenses/wordlists-NOTICE.txt and DATA-SOURCES.md; Portuguese terms reviewed 2026-10-18",
     "sourceSha256": "093b0bb1b4a15d414d90557ec6c5ecf258196369086f335218cd75941620fb0d"
   },
   "pack_medical_en.txt": {

@@ -37,7 +37,7 @@ android {
     // Nano/Gemma integration or network use. Bundled Chime remains. F-Droid clients own updates.
     // The two are different apps to Android: full keeps the issued identity, and the catalog build has
     // its own application ID, so no repository client can replace one with the other in either direction.
-    // Both are signed with the same key. See docs/catalog-application-id-2026-11-10.md.
+    // Both are signed with the same key. See README.md, "Two builds", for package and update behavior.
     flavorDimensions += "distribution"
     productFlavors {
         create("full") {
@@ -148,7 +148,7 @@ kotlin {
     }
 }
 
-// R8 for fdroidRelease only (docs/fdroid-r8-trial-2026-11-20.md). The DSL sets minification per build type, so the
+// R8 for fdroidRelease only. The DSL sets minification per build type, so the
 // variant API sets it for this one variant; full, play and every other build type stay unshrunk.
 androidComponents {
     beforeVariants(selector().withFlavor("distribution" to "fdroid").withBuildType("release")) { variant ->

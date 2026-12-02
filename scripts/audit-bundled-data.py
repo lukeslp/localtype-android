@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the exact data files proposed for narrow F-Droid scan exceptions. Luke Steuber."""
+"""Check the exact data files proposed for narrow F-Droid scan exceptions."""
 import argparse
 import hashlib
 import json
