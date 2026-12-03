@@ -1,0 +1,1 @@
+New Expand tool: type the first letter of each word, tap Expand among the tools and pick a sentence. It works in English on your phone and never guesses names. Where the sparkle doesn't show, arrows at the start of the suggestion strip show more suggestions, three at a time.

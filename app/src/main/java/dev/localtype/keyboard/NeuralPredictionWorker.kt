@@ -44,18 +44,7 @@ class NeuralPredictionWorker(context: Context, private val main: Handler) {
     fun load(publish: (Boolean) -> Unit) {
         if (closed) return
         handler().post {
-            val loaded = synchronized(LOAD_LOCK) {
-                if (!processSettled) {
-                    processModel = try {
-                        assets.open(NeuralAsset.FILE_NAME).use(NeuralAsset::load)
-                    } catch (_: Exception) {
-                        Log.w("LocalType", "Neural prediction asset unavailable; disabled for this process")
-                        null
-                    }
-                    processSettled = true
-                }
-                processModel
-            }
+            val loaded = sharedModel(assets)
             model = loaded
             main.post { if (!closed) publish(loaded != null) }
         }
@@ -193,5 +182,22 @@ class NeuralPredictionWorker(context: Context, private val main: Handler) {
         @Volatile private var processModel: CifgModel? = null
         @Volatile private var processSettled = false
         val unavailable: Boolean get() = processSettled && processModel == null
+
+        /**
+         * The process's one copy of the bundled model, read and verified on the calling thread the first time any
+         * worker asks (this one, or Expand's). The model is immutable; each worker runs its own sessions.
+         */
+        fun sharedModel(assets: android.content.res.AssetManager): CifgModel? = synchronized(LOAD_LOCK) {
+            if (!processSettled) {
+                processModel = try {
+                    assets.open(NeuralAsset.FILE_NAME).use(NeuralAsset::load)
+                } catch (_: Exception) {
+                    Log.w("LocalType", "Neural prediction asset unavailable; disabled for this process")
+                    null
+                }
+                processSettled = true
+            }
+            processModel
+        }
     }
 }

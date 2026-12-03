@@ -1067,4 +1067,21 @@
     <string name="strip_image_details_title">Remove details from pasted images</string>
     <string name="strip_image_details_summary">Removes location, camera and date</string>
     <string name="strip_image_details_body">Before an image goes in with the keyboard\'s paste button, LocalType makes a cleaned copy and pastes that instead. From JPEG, PNG, WebP and GIF images it removes where the photo was taken, the camera or phone, the date and time, comments, and editing details (Exif, XMP, IPTC and text notes). The picture itself is copied exactly, with its color profile, which way up it goes, and a GIF\'s or WebP\'s animation.\n\nOther kinds of images, such as HEIC, and any image that can\'t be read are not pasted while this is on. The cleaned copy is deleted when you paste the next image, and after an hour at most. The clipboard keeps what was copied. With this off, the image is pasted exactly as copied.</string>
+    <string name="more_words">More suggestions</string>
+    <string name="more_words_first">Back to the first suggestions</string>
+    <string name="more_words_button_title">More suggestions button</string>
+    <string name="more_words_button_summary">Arrows in the strip show more words</string>
+    <string name="more_words_button_body">The arrows at the start of the suggestion strip show the next three words ranked for this spot, then the next three, then the first ones again. They come from Chime, your learned words and the word lists on this phone; no model is asked. Where Gemini Nano or Gemma is set up, the sparkle takes this place instead.</string>
+    <string name="tool_expand">Expand</string>
+    <string name="expand_working">Expanding…</string>
+    <string name="expand_dismiss">Keep what I typed</string>
+    <string name="expand_slot_spoken">%1$s blank</string>
+    <string name="expand_nothing">Type first letters, then tap Expand</string>
+    <string name="expand_not_at_end">Put the cursor after the letters first</string>
+    <string name="expand_too_long">Too many letters to expand at once</string>
+    <string name="expand_none">No sentences found for those letters</string>
+    <string name="expand_slow">Expand took too long. Try fewer letters.</string>
+    <string name="expand_unavailable">Expand isn\'t available right now</string>
+    <string name="expand_changed">The text changed. Tap Expand again.</string>
+    <string name="expand_not_ready">Couldn\'t read the field. Tap Expand again.</string>
 </resources>

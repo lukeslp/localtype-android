@@ -28,4 +28,23 @@ kotlin {
     simulator.binaries.executable("EngineSelfCheck") {
         entryPoint = "dev.localtype.keyboard.selfcheck.main"
     }
+    sourceSets.named("jvmTest") {
+        dependencies {
+            implementation("junit:junit:4.13.2")
+            implementation("com.google.code.gson:gson:2.10.1")
+        }
+    }
+}
+
+// Standalone JVM/ART benchmark. Only the benchmark main goes in from the test compilation.
+val engineJvm = kotlin.targets.getByName<org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget>("jvm")
+tasks.register<Jar>("initialsBenchJar") {
+    archiveFileName.set("initials-bench.jar")
+    from(engineJvm.compilations["main"].output.allOutputs)
+    from(engineJvm.compilations["test"].output.allOutputs) {
+        include("dev/localtype/keyboard/InitialsBench*.class")
+    }
+    from({ configurations["jvmRuntimeClasspath"].map { zipTree(it) } }) {
+        include("kotlin/**/*.class")
+    }
 }

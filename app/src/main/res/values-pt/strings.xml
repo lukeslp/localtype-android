@@ -1075,4 +1075,21 @@
     <string name="strip_image_details_title">Remover dados das imagens coladas</string>
     <string name="strip_image_details_summary">Remove localização, câmera e data</string>
     <string name="strip_image_details_body">Antes de colar uma imagem com o botão de colar do teclado, o LocalType faz uma cópia limpa e cola essa cópia. Das imagens JPEG, PNG, WebP e GIF ele remove onde a foto foi tirada, a câmera ou o celular, a data e a hora, os comentários e os dados de edição (Exif, XMP, IPTC e notas de texto). A imagem em si é copiada exatamente, com o perfil de cor, a orientação e a animação de um GIF ou WebP.\n\nOutros tipos de imagem, como HEIC, e qualquer imagem que não possa ser lida não são colados enquanto isto estiver ativado. A cópia limpa é apagada quando você cola a próxima imagem e, no máximo, depois de uma hora. A área de transferência mantém o que foi copiado. Com isto desativado, a imagem é colada exatamente como foi copiada.</string>
+    <string name="more_words">Mais sugestões</string>
+    <string name="more_words_first">Voltar às primeiras sugestões</string>
+    <string name="more_words_button_title">Botão de mais sugestões</string>
+    <string name="more_words_button_summary">Setas na barra mostram mais palavras</string>
+    <string name="more_words_button_body">As setas no início da barra de sugestões mostram as três palavras seguintes para este ponto, depois as três seguintes e então as primeiras de novo. Elas vêm do Chime, das suas palavras aprendidas e das listas de palavras do telefone; nenhum modelo é consultado. Onde o Gemini Nano ou o Gemma está configurado, o brilho ocupa esse lugar.</string>
+    <string name="tool_expand">Expandir</string>
+    <string name="expand_working">Expandindo…</string>
+    <string name="expand_dismiss">Manter o que digitei</string>
+    <string name="expand_slot_spoken">%1$s em branco</string>
+    <string name="expand_nothing">Digite as primeiras letras e toque em Expandir</string>
+    <string name="expand_not_at_end">Ponha o cursor depois das letras</string>
+    <string name="expand_too_long">Letras demais para expandir de uma vez</string>
+    <string name="expand_none">Nenhuma frase para essas letras</string>
+    <string name="expand_slow">Expandir demorou demais. Use menos letras.</string>
+    <string name="expand_unavailable">Expandir não está disponível agora</string>
+    <string name="expand_changed">O texto mudou. Toque em Expandir de novo.</string>
+    <string name="expand_not_ready">Não deu para ler o campo. Toque em Expandir de novo.</string>
 </resources>

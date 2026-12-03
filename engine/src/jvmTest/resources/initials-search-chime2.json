@@ -1,0 +1,4466 @@
+{
+ "reference": "model.expand.chime_search.expand_scored",
+ "generator": "model.expand.kotlin_fixture",
+ "export_run": "chime-s7-g1-c4-filtered-full",
+ "sha256": {
+  "weights_f32.npz": "ba9622c64043bfaa0e7a9bd6373f694bd1bc1b91b7281838ebc34a34343923c1",
+  "weights_int8.npz": "a0ab303649e120113bfe105eaf8123f3cc8348a62935aa5fcbf9fc549c5a63bd",
+  "cifg_int8.bin": "55795f14a9cb11ee419e8b33bec749199811fc6fbefa1efbb89bdd6e22c39b53",
+  "vocab.txt": "f947a7a9b8c490dfa6577e54eca7ae9bd427e39a1bfe087a3667f75398a262a1"
+ },
+ "mode": "initials",
+ "n": 5,
+ "beam": 32,
+ "alpha": 0.0,
+ "fixture_notes": {
+  "source": "The Chime 2 export of run chime-s7-g1-c4-filtered-full; the SHA-256 values above are of its files.",
+  "method": "Handwritten inputs, run through expand_scored in initials mode. A case without 'options' is plain initials mode (default Options apart from beam and alpha). A case with 'options' turns those Options switches on: 'fixes' (decoder corrections), 'as_typed' (spelled words shown as typed) and 'name_slots' (a capital initial is a name left open). Beam and alpha are the file's unless the case names its own. Typo repair, name blocking and keyword mode are not covered. It returns the first score per distinct surface, best first.",
+  "float32": "Stock Chime 2 Python search. Plain cases only.",
+  "dequantized_int8": "Same Python search with each exported int8 matrix multiplied by its per-row float32 scale (in float32) and the exported float32 bias. Use this column to test the engine against the same weights.",
+  "grammar": "grammar.matches(short, phrase, 'initials') for each pair; the Kotlin grammar port must give the same answer.",
+  "verification": "The first 33 cases were made on 2026-11-30 from the search before the audit (b0626199) and regenerated on 2026-12-01 from the audited search (PR 436, merge 16dab7e6), identical in text and score bits. On 2026-12-03 this script regenerated them identically again (--check) and added the option and grammar cases.",
+  "limits": "The Kotlin test targets the bundled int8 weights, requires exact rank and text, and allows 0.001 absolute error per score. Desktop JVM timing and phone timing are separate measurements."
+ },
+ "cases": [
+  {
+   "short": "wdywtg",
+   "context": "",
+   "float32": [
+    {"text": "Where do you want to go?", "score": -12.46673434972763},
+    {"text": "Why do you want to go?", "score": -13.886309623718262},
+    {"text": "When do you want to go?", "score": -14.573758602142334},
+    {"text": "Who do you want to go?", "score": -14.865716397762299},
+    {"text": "Where did you want to go?", "score": -16.099731743335724}
+   ],
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -12.395229518413544},
+    {"text": "Why do you want to go?", "score": -13.830790996551514},
+    {"text": "When do you want to go?", "score": -14.598312735557556},
+    {"text": "Who do you want to go?", "score": -14.839906692504883},
+    {"text": "Where did you want to go?", "score": -16.065858125686646}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "",
+   "float32": [
+    {"text": "Where do you want to go?", "score": -12.46673434972763},
+    {"text": "Why do you want to go?", "score": -13.886309623718262},
+    {"text": "When do you want to go?", "score": -14.573758602142334},
+    {"text": "Who do you want to go?", "score": -14.865716397762299},
+    {"text": "Where did you want to go?", "score": -16.099731743335724}
+   ],
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -12.395229518413544},
+    {"text": "Why do you want to go?", "score": -13.830790996551514},
+    {"text": "When do you want to go?", "score": -14.598312735557556},
+    {"text": "Who do you want to go?", "score": -14.839906692504883},
+    {"text": "Where did you want to go?", "score": -16.065858125686646}
+   ]
+  },
+  {
+   "short": "w d y want t g",
+   "context": "",
+   "float32": [
+    {"text": "Where do you want to go?", "score": -12.46673434972763},
+    {"text": "Why do you want to go?", "score": -13.886309623718262},
+    {"text": "When do you want to go?", "score": -14.573758602142334},
+    {"text": "Who do you want to go?", "score": -14.865716397762299},
+    {"text": "Where did you want to go?", "score": -16.099731743335724}
+   ],
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -12.395229518413544},
+    {"text": "Why do you want to go?", "score": -13.830790996551514},
+    {"text": "When do you want to go?", "score": -14.598312735557556},
+    {"text": "Who do you want to go?", "score": -14.839906692504883},
+    {"text": "Where did you want to go?", "score": -16.065858125686646}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "",
+   "float32": [
+    {"text": "Thank you.", "score": -6.353457093238831},
+    {"text": "To you?", "score": -11.905555486679077},
+    {"text": "That's you?", "score": -13.097344994544983},
+    {"text": "Ty!", "score": -13.168343782424927},
+    {"text": "Thank yourself.", "score": -13.363785743713379}
+   ],
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -6.364303708076477},
+    {"text": "To you?", "score": -11.912560820579529},
+    {"text": "That's you?", "score": -13.091350674629211},
+    {"text": "Ty!", "score": -13.170169830322266},
+    {"text": "This year.", "score": -13.413266897201538}
+   ]
+  },
+  {
+   "short": "syl",
+   "context": "",
+   "float32": [
+    {"text": "See you later!", "score": -11.030158281326294},
+    {"text": "See ya later.", "score": -13.3444162607193},
+    {"text": "So you're leaving?", "score": -15.768434166908264},
+    {"text": "Start your life.", "score": -15.901184439659119},
+    {"text": "So you're lucky?", "score": -16.183923959732056}
+   ],
+   "dequantized_int8": [
+    {"text": "See you later!", "score": -11.046572804450989},
+    {"text": "See ya later.", "score": -13.317801833152771},
+    {"text": "So you're leaving?", "score": -15.63778269290924},
+    {"text": "Start your life.", "score": -15.944226503372192},
+    {"text": "So you're lucky?", "score": -16.212384462356567}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "",
+   "float32": [
+    {"text": "On my way.", "score": -13.825359344482422},
+    {"text": "Omw.", "score": -14.83240294456482},
+    {"text": "One more way.", "score": -15.35488772392273},
+    {"text": "Oh my way!", "score": -16.12624502182007},
+    {"text": "Oh my wife.", "score": -16.619704961776733}
+   ],
+   "dequantized_int8": [
+    {"text": "On my way.", "score": -13.78739595413208},
+    {"text": "Omw.", "score": -14.884730339050293},
+    {"text": "One more way.", "score": -15.386393308639526},
+    {"text": "Oh my way!", "score": -16.07693111896515},
+    {"text": "Oh my wife.", "score": -16.61745572090149}
+   ]
+  },
+  {
+   "short": "i",
+   "context": "",
+   "float32": [
+    {"text": "Interesting.", "score": -8.875968426465988},
+    {"text": "I.", "score": -10.279911041259766},
+    {"text": "Indeed.", "score": -11.696778535842896},
+    {"text": "Imax.", "score": -11.724439978599548},
+    {"text": "Inside.", "score": -11.790881037712097}
+   ],
+   "dequantized_int8": [
+    {"text": "Interesting.", "score": -8.89551329612732},
+    {"text": "I.", "score": -10.252099990844727},
+    {"text": "Indeed.", "score": -11.66244888305664},
+    {"text": "Imax.", "score": -11.723614692687988},
+    {"text": "Inside.", "score": -11.776864290237427}
+   ]
+  },
+  {
+   "short": "a",
+   "context": "",
+   "float32": [
+    {"text": "Absolutely.", "score": -5.224620342254639},
+    {"text": "Alright.", "score": -7.826289415359497},
+    {"text": "Awesome!", "score": -7.835645079612732},
+    {"text": "Anytime.", "score": -8.992379903793335},
+    {"text": "Ah?", "score": -10.221614837646484}
+   ],
+   "dequantized_int8": [
+    {"text": "Absolutely.", "score": -5.232737243175507},
+    {"text": "Alright.", "score": -7.808359146118164},
+    {"text": "Awesome!", "score": -7.840756833553314},
+    {"text": "Anytime.", "score": -8.991319179534912},
+    {"text": "Ah?", "score": -10.212490558624268}
+   ]
+  },
+  {
+   "short": "hi",
+   "context": "",
+   "float32": [
+    {"text": "Hi!", "score": -6.737145662307739},
+    {"text": "He is.", "score": -11.626298427581787},
+    {"text": "How important?", "score": -13.315514326095581},
+    {"text": "Have it?", "score": -14.255419731140137},
+    {"text": "Haha I!", "score": -14.503328800201416}
+   ],
+   "dequantized_int8": [
+    {"text": "Hi!", "score": -6.768018960952759},
+    {"text": "He is.", "score": -11.57275104522705},
+    {"text": "How important?", "score": -13.261669754981995},
+    {"text": "Have it?", "score": -14.35619306564331},
+    {"text": "Haha I!", "score": -14.521713733673096}
+   ]
+  },
+  {
+   "short": "dont",
+   "context": "",
+   "float32": [
+    {"text": "Don't!", "score": -11.925564765930176},
+    {"text": "Dont.", "score": -14.92301607131958},
+    {"text": "Don't only need to.", "score": -21.679451942443848},
+    {"text": "Does one need to?", "score": -22.050930500030518},
+    {"text": "Darn ok no thanks.", "score": -22.09774136543274}
+   ],
+   "dequantized_int8": [
+    {"text": "Don't!", "score": -11.90395450592041},
+    {"text": "Dont.", "score": -14.897375106811523},
+    {"text": "Don't only need to.", "score": -21.85648012161255},
+    {"text": "Does one need to?", "score": -21.968765258789062},
+    {"text": "Darn ok no thanks.", "score": -22.08306759595871}
+   ]
+  },
+  {
+   "short": "I’m",
+   "context": "",
+   "float32": [
+    {"text": "I mean!", "score": -11.405798196792603},
+    {"text": "It's me.", "score": -12.099323987960815},
+    {"text": "I'm.", "score": -12.109422206878662},
+    {"text": "I'm moving.", "score": -13.30003833770752},
+    {"text": "It may.", "score": -13.376383781433105}
+   ],
+   "dequantized_int8": [
+    {"text": "I mean!", "score": -11.404205799102783},
+    {"text": "I'm.", "score": -12.092159271240234},
+    {"text": "It's me.", "score": -12.136204242706299},
+    {"text": "I'm moving.", "score": -13.260809659957886},
+    {"text": "I must.", "score": -13.358464241027832}
+   ]
+  },
+  {
+   "short": "café",
+   "context": "",
+   "float32": [
+    {"text": "Cafe.", "score": -13.991530895233154},
+    {"text": "Carlos asked for everything.", "score": -21.39214962720871},
+    {"text": "Create a few examples.", "score": -21.528883457183838},
+    {"text": "Can anyone find everything?", "score": -21.63626801967621},
+    {"text": "Can anyone find evidence?", "score": -22.151246428489685}
+   ],
+   "dequantized_int8": [
+    {"text": "Cafe.", "score": -14.005496740341187},
+    {"text": "Carlos asked for everything.", "score": -21.3058003783226},
+    {"text": "Create a few examples.", "score": -21.449060916900635},
+    {"text": "Can anyone find everything?", "score": -21.590014576911926},
+    {"text": "Can anyone find evidence?", "score": -22.076983213424683}
+   ]
+  },
+  {
+   "short": "t well-known",
+   "context": "",
+   "float32": [
+    {"text": "They're well-known.", "score": -17.90405386686325},
+    {"text": "That's well-known.", "score": -18.856179118156433},
+    {"text": "They well-known.", "score": -21.771507263183594},
+    {"text": "The well-known.", "score": -21.82178544998169},
+    {"text": "Totally well-known.", "score": -22.75799870491028}
+   ],
+   "dequantized_int8": [
+    {"text": "They're well-known.", "score": -17.868749380111694},
+    {"text": "That's well-known.", "score": -18.874947130680084},
+    {"text": "They well-known.", "score": -21.727595806121826},
+    {"text": "The well-known.", "score": -21.795074462890625},
+    {"text": "Totally well-known.", "score": -22.749666690826416}
+   ]
+  },
+  {
+   "short": "m Zorvella",
+   "context": "",
+   "float32": [
+    {"text": "My zorvella.", "score": -11.580752849578857},
+    {"text": "M zorvella.", "score": -12.144309163093567},
+    {"text": "Mostly zorvella.", "score": -12.4741450548172},
+    {"text": "Many zorvella.", "score": -12.69568157196045},
+    {"text": "Me zorvella.", "score": -12.810610890388489}
+   ],
+   "dequantized_int8": [
+    {"text": "My zorvella.", "score": -11.526817798614502},
+    {"text": "M zorvella.", "score": -12.154845356941223},
+    {"text": "Mostly zorvella.", "score": -12.52710473537445},
+    {"text": "Many zorvella.", "score": -12.72801661491394},
+    {"text": "Me zorvella.", "score": -12.829800605773926}
+   ]
+  },
+  {
+   "short": "Zorvella",
+   "context": "",
+   "float32": [
+    {"text": "Zhu oh r v en la la ah?", "score": -45.474420845508575},
+    {"text": "Zhu oh r v en la la ar?", "score": -46.39001005887985},
+    {"text": "Zhu oh r very easy la la ah.", "score": -46.837409138679504},
+    {"text": "Zhu oh r v ex la la ah?", "score": -47.12379229068756},
+    {"text": "Zhu oh r v easy la la ah.", "score": -47.314040541648865}
+   ],
+   "dequantized_int8": [
+    {"text": "Zhu oh r v en la la ah?", "score": -45.4426543712616},
+    {"text": "Zhu oh r v en la la ar?", "score": -46.37861156463623},
+    {"text": "Zhu oh r very easy la la ah.", "score": -46.95910507440567},
+    {"text": "Zhu oh r v ex la la ah?", "score": -47.12230807542801},
+    {"text": "Zhu oh r v easy la la ah?", "score": -47.355262994766235}
+   ]
+  },
+  {
+   "short": "ma5",
+   "context": "",
+   "float32": [
+    {"text": "Meet at 5?", "score": -14.342937469482422},
+    {"text": "Monday at 5.", "score": -15.66754961013794},
+    {"text": "M at 5.", "score": -15.846609354019165},
+    {"text": "Maybe a 5.", "score": -16.250308752059937},
+    {"text": "Me about 5.", "score": -16.376978397369385}
+   ],
+   "dequantized_int8": [
+    {"text": "Meet at 5?", "score": -14.195090413093567},
+    {"text": "Monday at 5.", "score": -15.66084885597229},
+    {"text": "M at 5.", "score": -15.844137191772461},
+    {"text": "Maybe a 5.", "score": -16.238431215286255},
+    {"text": "Me about 5.", "score": -16.381372213363647}
+   ]
+  },
+  {
+   "short": "a7:30",
+   "context": "",
+   "float32": [
+    {"text": "Around 7:30.", "score": -11.615962982177734},
+    {"text": "At 7:30.", "score": -12.02725601196289},
+    {"text": "Amc 7:30.", "score": -12.569817125797272},
+    {"text": "A 7:30.", "score": -12.688294649124146},
+    {"text": "After 7:30.", "score": -12.813029050827026}
+   ],
+   "dequantized_int8": [
+    {"text": "Around 7:30.", "score": -11.577781915664673},
+    {"text": "At 7:30.", "score": -11.948678493499756},
+    {"text": "Amc 7:30.", "score": -12.574551343917847},
+    {"text": "A 7:30.", "score": -12.77639889717102},
+    {"text": "After 7:30.", "score": -12.795698881149292}
+   ]
+  },
+  {
+   "short": "b4",
+   "context": "",
+   "float32": [
+    {"text": "Book 4.", "score": -12.900007724761963},
+    {"text": "By 4.", "score": -13.837687969207764},
+    {"text": "Before 4.", "score": -14.346330881118774},
+    {"text": "Buy 4.", "score": -15.401434421539307},
+    {"text": "Back 4.", "score": -15.666377067565918}
+   ],
+   "dequantized_int8": [
+    {"text": "Book 4.", "score": -12.887972116470337},
+    {"text": "By 4.", "score": -13.784093856811523},
+    {"text": "Before 4.", "score": -14.36622929573059},
+    {"text": "Buy 4.", "score": -15.433561325073242},
+    {"text": "Back 4.", "score": -15.640788078308105}
+   ]
+  },
+  {
+   "short": "5pm",
+   "context": "",
+   "float32": [
+    {"text": "5 percent milk.", "score": -14.699574947357178},
+    {"text": "5 pm myself.", "score": -15.525428175926208},
+    {"text": "5 pm morning.", "score": -15.903438091278076},
+    {"text": "5 pm me.", "score": -16.15280246734619},
+    {"text": "5 pm monday.", "score": -16.29933536052704}
+   ],
+   "dequantized_int8": [
+    {"text": "5 percent milk.", "score": -14.64123147726059},
+    {"text": "5 pm myself.", "score": -15.5824134349823},
+    {"text": "5 pm morning.", "score": -15.88857650756836},
+    {"text": "5 pm me.", "score": -16.24154019355774},
+    {"text": "5 pm monday.", "score": -16.31793612241745}
+   ]
+  },
+  {
+   "short": "p 1,000",
+   "context": "",
+   "float32": [
+    {"text": "Probably 1,000.", "score": -14.067717790603638},
+    {"text": "Ps 1,000.", "score": -14.460245132446289},
+    {"text": "Preferably 1,000.", "score": -15.173653602600098},
+    {"text": "P 1,000.", "score": -15.435118198394775},
+    {"text": "Phone 1,000.", "score": -15.839508414268494}
+   ],
+   "dequantized_int8": [
+    {"text": "Probably 1,000.", "score": -14.037353754043579},
+    {"text": "Ps 1,000.", "score": -14.443991899490356},
+    {"text": "Preferably 1,000.", "score": -15.111551284790039},
+    {"text": "Phone 1,000.", "score": -15.878150820732117},
+    {"text": "Perhaps 1,000.", "score": -16.157736778259277}
+   ]
+  },
+  {
+   "short": "a3.5",
+   "context": "",
+   "float32": [
+    {"text": "Around 3.5.", "score": -11.615962982177734},
+    {"text": "At 3.5.", "score": -12.02725601196289},
+    {"text": "Amc 3.5.", "score": -12.569817125797272},
+    {"text": "A 3.5.", "score": -12.688294649124146},
+    {"text": "After 3.5.", "score": -12.813029050827026}
+   ],
+   "dequantized_int8": [
+    {"text": "Around 3.5.", "score": -11.577781915664673},
+    {"text": "At 3.5.", "score": -11.948678493499756},
+    {"text": "Amc 3.5.", "score": -12.574551343917847},
+    {"text": "A 3.5.", "score": -12.77639889717102},
+    {"text": "After 3.5.", "score": -12.795698881149292}
+   ]
+  },
+  {
+   "short": "m 11/30",
+   "context": "",
+   "float32": [
+    {"text": "M 11/30.", "score": -12.447349071502686},
+    {"text": "Me 11/30.", "score": -14.181589365005493},
+    {"text": "May 11/30.", "score": -14.369283199310303},
+    {"text": "Maybe 11/30.", "score": -14.539616823196411},
+    {"text": "My 11/30.", "score": -15.377652645111084}
+   ],
+   "dequantized_int8": [
+    {"text": "M 11/30.", "score": -12.449710249900818},
+    {"text": "Me 11/30.", "score": -14.234600067138672},
+    {"text": "May 11/30.", "score": -14.273969650268555},
+    {"text": "Maybe 11/30.", "score": -14.523192167282104},
+    {"text": "My 11/30.", "score": -15.350895404815674}
+   ]
+  },
+  {
+   "short": "w---d!",
+   "context": "",
+   "float32": [
+    {"text": "Will do.", "score": -8.700507253408432},
+    {"text": "We do.", "score": -10.409668445587158},
+    {"text": "Well done!", "score": -11.140327215194702},
+    {"text": "We did.", "score": -11.388056755065918},
+    {"text": "What day?", "score": -12.44491958618164}
+   ],
+   "dequantized_int8": [
+    {"text": "Will do.", "score": -8.707507938146591},
+    {"text": "We do.", "score": -10.39929211139679},
+    {"text": "Well done!", "score": -11.12929093837738},
+    {"text": "We did.", "score": -11.442814826965332},
+    {"text": "What day?", "score": -12.41846752166748}
+   ]
+  },
+  {
+   "short": "t 😊 y",
+   "context": "",
+   "float32": [
+    {"text": "Thank you.", "score": -6.353457093238831},
+    {"text": "To you?", "score": -11.905555486679077},
+    {"text": "That's you?", "score": -13.097344994544983},
+    {"text": "Thank yourself.", "score": -13.363785743713379},
+    {"text": "This year.", "score": -13.458263397216797}
+   ],
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -6.364303708076477},
+    {"text": "To you?", "score": -11.912560820579529},
+    {"text": "That's you?", "score": -13.091350674629211},
+    {"text": "This year.", "score": -13.413266897201538},
+    {"text": "Thank yourself.", "score": -13.423915386199951}
+   ]
+  },
+  {
+   "short": "42",
+   "context": "",
+   "float32": [
+    {"text": "42.", "score": -9.169126033782959}
+   ],
+   "dequantized_int8": [
+    {"text": "42.", "score": -9.166975021362305}
+   ]
+  },
+  {
+   "short": "…",
+   "context": "",
+   "float32": [],
+   "dequantized_int8": []
+  },
+  {
+   "short": "ty",
+   "context": "I sent the file.",
+   "float32": [
+    {"text": "Thank you.", "score": -7.873153567314148},
+    {"text": "To you.", "score": -13.522117614746094},
+    {"text": "Tell you.", "score": -13.584733963012695},
+    {"text": "Text you.", "score": -13.819246172904968},
+    {"text": "Told you.", "score": -14.1163170337677}
+   ],
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -7.872713983058929},
+    {"text": "To you.", "score": -13.559600353240967},
+    {"text": "Tell you.", "score": -13.601590633392334},
+    {"text": "Text you.", "score": -13.748606204986572},
+    {"text": "Told you.", "score": -14.06885051727295}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "Are you nearby?",
+   "float32": [
+    {"text": "On my way?", "score": -12.313598990440369},
+    {"text": "Or my wife?", "score": -15.792594909667969},
+    {"text": "Oh my wife?", "score": -16.04319116473198},
+    {"text": "Or maybe what?", "score": -16.44064199924469},
+    {"text": "Or maybe watch?", "score": -16.54454803466797}
+   ],
+   "dequantized_int8": [
+    {"text": "On my way?", "score": -12.269633919000626},
+    {"text": "Or my wife?", "score": -15.857872277498245},
+    {"text": "Oh my wife?", "score": -15.95142936706543},
+    {"text": "Or maybe what?", "score": -16.373133063316345},
+    {"text": "Or maybe watch?", "score": -16.457844734191895}
+   ]
+  },
+  {
+   "short": "wdy",
+   "context": "Let's make a plan.",
+   "float32": [
+    {"text": "Why don't you?", "score": -13.620476722717285},
+    {"text": "Why do you?", "score": -14.14949655532837},
+    {"text": "Where do you?", "score": -14.888280391693115},
+    {"text": "When do you?", "score": -15.006585121154785},
+    {"text": "Why didn't you?", "score": -15.371334314346313}
+   ],
+   "dequantized_int8": [
+    {"text": "Why don't you?", "score": -13.451934337615967},
+    {"text": "Why do you?", "score": -13.918426036834717},
+    {"text": "Where do you?", "score": -14.899917125701904},
+    {"text": "When do you?", "score": -14.997835159301758},
+    {"text": "Why didn't you?", "score": -15.210321426391602}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. ",
+   "float32": [
+    {"text": "Thank you.", "score": -6.925261735916138},
+    {"text": "Tell you.", "score": -11.474336385726929},
+    {"text": "Ty.", "score": -12.009253859519958},
+    {"text": "Thanks yourself.", "score": -12.065634489059448},
+    {"text": "Thanks you.", "score": -12.086537718772888}
+   ],
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -6.84322327375412},
+    {"text": "Tell you.", "score": -11.544816017150879},
+    {"text": "Ty.", "score": -11.955665528774261},
+    {"text": "Thanks yourself.", "score": -12.086207866668701},
+    {"text": "Thanks you.", "score": -12.130126357078552}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "What time works?",
+   "beam": 8,
+   "alpha": 0.7,
+   "float32": [
+    {"text": "Where do you want to go?", "score": -4.056461494024108},
+    {"text": "When do you want to go?", "score": -4.686128683315364},
+    {"text": "What do you want to get?", "score": -5.025548217243147},
+    {"text": "Where did you want to go?", "score": -5.221073029573232},
+    {"text": "Where do you want to get?", "score": -5.305763964507765}
+   ],
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -4.016067394755827},
+    {"text": "When do you want to go?", "score": -4.663700130916395},
+    {"text": "What do you want to get?", "score": -5.022491177319623},
+    {"text": "Where did you want to go?", "score": -5.200310571074644},
+    {"text": "Where do you want to get?", "score": -5.267054881348719}
+   ]
+  },
+  {
+   "short": "aःb",
+   "context": "",
+   "beam": 16,
+   "float32": [
+    {"text": "A booth?", "score": -12.459560513496399},
+    {"text": "A book?", "score": -12.793997764587402},
+    {"text": "A baby?", "score": -12.959237813949585},
+    {"text": "A bit.", "score": -12.972607135772705},
+    {"text": "A bike?", "score": -13.27213442325592}
+   ],
+   "dequantized_int8": [
+    {"text": "A booth?", "score": -12.464605331420898},
+    {"text": "A book?", "score": -12.81147301197052},
+    {"text": "A baby?", "score": -12.97514271736145},
+    {"text": "A bit.", "score": -13.040415525436401},
+    {"text": "A bike?", "score": -13.21533739566803}
+   ]
+  },
+  {
+   "short": "𐐀yo t",
+   "context": "",
+   "beam": 8,
+   "float32": [
+    {"text": "𐐀yo t.", "score": -11.937709271907806},
+    {"text": "𐐀yo today?", "score": -12.181767165660858},
+    {"text": "𐐀yo that?", "score": -14.146063566207886},
+    {"text": "𐐀yo to.", "score": -14.893961429595947},
+    {"text": "𐐀yo tried.", "score": -15.020578861236572}
+   ],
+   "dequantized_int8": [
+    {"text": "𐐀yo t.", "score": -12.003476679325104},
+    {"text": "𐐀yo today?", "score": -12.183821856975555},
+    {"text": "𐐀yo that?", "score": -14.190455913543701},
+    {"text": "𐐀yo to.", "score": -14.93974781036377},
+    {"text": "𐐀yo tried.", "score": -15.035947799682617}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201},
+    {"text": "Why do you want to grow?", "score": -6.745941929793022},
+    {"text": "Why do you want to get?", "score": -7.564504521723619}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201},
+    {"text": "Why do you want to grow?", "score": -6.745941929793022},
+    {"text": "Why do you want to get?", "score": -7.564504521723619}
+   ]
+  },
+  {
+   "short": "w d y want t g",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201},
+    {"text": "Why do you want to grow?", "score": -6.745941929793022},
+    {"text": "Why do you want to get?", "score": -7.564504521723619}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "That you?", "score": -11.995580781856077},
+    {"text": "The young.", "score": -12.231873210522341}
+   ]
+  },
+  {
+   "short": "syl",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "So you're lucky?", "score": -9.360224533547271},
+    {"text": "So you like?", "score": -10.133831172887444},
+    {"text": "So you're looking?", "score": -10.154057890658796},
+    {"text": "So you're like?", "score": -10.158150255805197},
+    {"text": "So you left?", "score": -10.452402321913848}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way.", "score": -7.960156765542114},
+    {"text": "One more way.", "score": -8.883338318600488},
+    {"text": "Oh my way!", "score": -9.2820205092776},
+    {"text": "Oh my wife.", "score": -9.594092533709162},
+    {"text": "Or maybe we?", "score": -11.267343638696065}
+   ]
+  },
+  {
+   "short": "i",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I.", "score": -10.252099990844727},
+    {"text": "It's.", "score": -11.899284839630127},
+    {"text": "I'm.", "score": -12.092159271240234},
+    {"text": "It?", "score": -12.284463882446289},
+    {"text": "Is?", "score": -15.529332160949707}
+   ]
+  },
+  {
+   "short": "a",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Absolutely.", "score": -5.232737243175507},
+    {"text": "Alright.", "score": -7.808359146118164},
+    {"text": "And?", "score": -10.957804679870605},
+    {"text": "A.", "score": -11.754366397857666},
+    {"text": "All.", "score": -11.973448753356934}
+   ]
+  },
+  {
+   "short": "hi",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi!", "score": -6.768018960952759},
+    {"text": "He is.", "score": -8.183170741063753},
+    {"text": "Haha I!", "score": -10.268402255530063},
+    {"text": "He isn't.", "score": -10.288675226838592},
+    {"text": "He's in.", "score": -10.600917625220639}
+   ]
+  },
+  {
+   "short": "dont",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't only need to.", "score": -10.928240060806274},
+    {"text": "Does one need to?", "score": -10.984382629394531},
+    {"text": "Don't only need two.", "score": -11.2769136428833},
+    {"text": "Does one need two?", "score": -11.497133255004883},
+    {"text": "Do olives not taste.", "score": -11.5747811794281}
+   ]
+  },
+  {
+   "short": "I’m",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I___ m.", "score": -7.5760783892467085},
+    {"text": "I___ me.", "score": -8.673353846404611},
+    {"text": "I___ met.", "score": -10.329370875061558},
+    {"text": "I___ may.", "score": -10.939417173050186},
+    {"text": "I___ might.", "score": -10.975699203297092}
+   ]
+  },
+  {
+   "short": "café",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Can anyone find everything?", "score": -10.795007288455963},
+    {"text": "Can anyone find evidence?", "score": -11.038491606712341},
+    {"text": "Congratulations again for everything.", "score": -11.147222638130188},
+    {"text": "Call a friend everywhere.", "score": -11.58433735370636},
+    {"text": "Can anyone find extra?", "score": -12.236640691757202}
+   ]
+  },
+  {
+   "short": "t well-known",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "That's well-known.", "score": -13.346603110641455},
+    {"text": "They well-known.", "score": -15.363730333389134},
+    {"text": "The well-known.", "score": -15.41144494917571},
+    {"text": "That's what everyone looks like k no one will notice.", "score": -16.05817165089226},
+    {"text": "That's what everyone looks like k no one will need.", "score": -16.094274399507523}
+   ]
+  },
+  {
+   "short": "m Zorvella",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "My Zorvella.", "score": -8.150691030902106},
+    {"text": "M Zorvella.", "score": -8.59477357616696},
+    {"text": "Many Zorvella.", "score": -9.000066859460693},
+    {"text": "Me Zorvella.", "score": -9.072039009614018},
+    {"text": "Maybe Zorvella.", "score": -9.153874871018044}
+   ]
+  },
+  {
+   "short": "Zorvella",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ or r very expensive lol lol also.", "score": -16.765018637435695},
+    {"text": "Z___ or r very expensive leh la also.", "score": -16.854894094486873},
+    {"text": "Z___ or r very expensive leh lol also.", "score": -17.102406098520433},
+    {"text": "Z___ or r very expensive lol lol and!", "score": -17.71878445473564},
+    {"text": "Z___ or r very expensive leh lol and.", "score": -17.91581271074176}
+   ]
+  },
+  {
+   "short": "ma5",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "M at 5.", "score": -9.147616872747193},
+    {"text": "Maybe a 5.", "score": -9.375262633362741},
+    {"text": "Maybe at 5.", "score": -10.135757736714856},
+    {"text": "Me and 5.", "score": -10.368940097092214},
+    {"text": "Make a 5.", "score": -10.37216980322844}
+   ]
+  },
+  {
+   "short": "a7:30",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "At 7:30.", "score": -8.448991588971538},
+    {"text": "A 7:30.", "score": -9.034278299333955},
+    {"text": "All 7:30.", "score": -10.416837218251851},
+    {"text": "And 7:30?", "score": -10.556221398137017},
+    {"text": "Absolutely 7:30.", "score": -12.030880959120072}
+   ]
+  },
+  {
+   "short": "b4",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "By 4.", "score": -9.746826238663258},
+    {"text": "Both 4.", "score": -11.637371681788895},
+    {"text": "But 4.", "score": -11.825210407533095},
+    {"text": "Bring 4.", "score": -12.025070425996967},
+    {"text": "Be 4.", "score": -12.031749858548974}
+   ]
+  },
+  {
+   "short": "5pm",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "5 percent milk.", "score": -8.453118934664024},
+    {"text": "5 pm myself.", "score": -8.996510591311072},
+    {"text": "5 pm morning.", "score": -9.173273923684556},
+    {"text": "5 pm me.", "score": -9.377057602804689},
+    {"text": "5 pm monday.", "score": -9.421164812896833}
+   ]
+  },
+  {
+   "short": "p 1,000",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Probably 1,000.", "score": -9.925908029398654},
+    {"text": "Perhaps 1,000.", "score": -11.425245244534413},
+    {"text": "Put 1,000.", "score": -11.967570829272706},
+    {"text": "Perfect 1,000.", "score": -12.097406387746638},
+    {"text": "Please 1,000.", "score": -12.95434588973899}
+   ]
+  },
+  {
+   "short": "a3.5",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "At 3.5.", "score": -8.448991588971538},
+    {"text": "A 3.5.", "score": -9.034278299333955},
+    {"text": "All 3.5.", "score": -10.416837218251851},
+    {"text": "And 3.5?", "score": -10.556221398137017},
+    {"text": "Absolutely 3.5.", "score": -12.030880959120072}
+   ]
+  },
+  {
+   "short": "m 11/30",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "M 11/30.", "score": -8.803274541512534},
+    {"text": "Me 11/30.", "score": -10.065382234952239},
+    {"text": "Maybe 11/30.", "score": -10.269447665960527},
+    {"text": "My 11/30.", "score": -10.854722238030574},
+    {"text": "Many 11/30.", "score": -12.552517498861338}
+   ]
+  },
+  {
+   "short": "w---d!",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why don't?", "score": -8.916478363508189},
+    {"text": "We don't.", "score": -9.191752243774785},
+    {"text": "What did?", "score": -9.646568664124697},
+    {"text": "What does?", "score": -10.086546022050893},
+    {"text": "What do?", "score": -10.383707603686167}
+   ]
+  },
+  {
+   "short": "t 😊 y",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "That you?", "score": -11.995580781856077},
+    {"text": "The young.", "score": -12.231873210522341}
+   ]
+  },
+  {
+   "short": "42",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "42.", "score": -9.166975021362305}
+   ]
+  },
+  {
+   "short": "…",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "ty",
+   "context": "I sent the file.",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -5.566849443763123},
+    {"text": "Then you?", "score": -10.801607768012781},
+    {"text": "Thanks you.", "score": -10.84346751219162},
+    {"text": "T y.", "score": -11.301029884015712},
+    {"text": "T you?", "score": -11.318700708897177}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "Are you nearby?",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way?", "score": -7.083876445993175},
+    {"text": "Oh my wife?", "score": -9.209562039034529},
+    {"text": "Or maybe what?", "score": -9.453032781583254},
+    {"text": "Or maybe watch?", "score": -9.501941087566756},
+    {"text": "Or maybe we?", "score": -10.771050555517515}
+   ]
+  },
+  {
+   "short": "wdy",
+   "context": "Let's make a plan.",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why don't you?", "score": -7.766477910943749},
+    {"text": "Why do you?", "score": -8.035807019062421},
+    {"text": "Where do you?", "score": -8.60247116342711},
+    {"text": "When do you?", "score": -8.659004166484504},
+    {"text": "What do you?", "score": -9.192440453216504}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. ",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.838889582045144},
+    {"text": "Tell you.", "score": -8.163417693278456},
+    {"text": "Thanks you.", "score": -8.577294603739917},
+    {"text": "This year.", "score": -9.184372836362709},
+    {"text": "Then you?", "score": -10.084068461708029}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "What time works?",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.746868269530522},
+    {"text": "When do you want to go?", "score": -6.673610690887893},
+    {"text": "What do you want to get?", "score": -7.187029584868313},
+    {"text": "Where did you want to go?", "score": -7.441483639352629},
+    {"text": "Where do you want to get?", "score": -7.536992683694527}
+   ]
+  },
+  {
+   "short": "aःb",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A booth?", "score": -8.813806954661711},
+    {"text": "A book?", "score": -9.059079443752797},
+    {"text": "A baby?", "score": -9.174811402309528},
+    {"text": "A bit.", "score": -9.220966247526414},
+    {"text": "A black.", "score": -9.90535672030256}
+   ]
+  },
+  {
+   "short": "𐐀yo t",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "𐐀yo t.", "score": -8.487739420590573},
+    {"text": "𐐀yo today?", "score": -8.61526330871738},
+    {"text": "𐐀yo that?", "score": -10.034166761658524},
+    {"text": "𐐀yo to.", "score": -10.563996648750308},
+    {"text": "𐐀yo tried.", "score": -10.632020650722527}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so much W___!", "score": -4.856634868761508},
+    {"text": "Tysm W___.", "score": -5.88057865652009},
+    {"text": "Thank you so many W___!", "score": -6.3068396828251165},
+    {"text": "Thank you so mr W___!", "score": -8.192876883491078},
+    {"text": "Thank you so man W___.", "score": -8.881777566819112}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful S___.", "score": -7.35432289665664},
+    {"text": "Thanks for the help S___.", "score": -7.569327507570771},
+    {"text": "Thanks for the hug S___.", "score": -8.521501473535213},
+    {"text": "Thanks for the happy S___.", "score": -8.766641447294608},
+    {"text": "Thanks for the heads S___.", "score": -9.226818938809389}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "This year Z___ on earth.", "score": -11.414190802178661},
+    {"text": "That's your Z___ or easy.", "score": -11.779238960548971}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë!.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "This year Z___ on earth.", "score": -11.414190802178661},
+    {"text": "That's your Z___ or easy.", "score": -11.779238960548971}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -8.029587394885665},
+    {"text": "Wdyw going out.", "score": -9.110010060521926},
+    {"text": "Wdyw got off.", "score": -9.1555305681603},
+    {"text": "Wdyw got one.", "score": -9.192670812216589},
+    {"text": "Wdyw got over.", "score": -9.483646646140595}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ is still here.", "score": -7.908583579645608},
+    {"text": "The S___ is so hard.", "score": -8.147298602605625},
+    {"text": "The S___ is so hot.", "score": -8.214193852623673},
+    {"text": "The S___ is so heavy.", "score": -8.323566916670995},
+    {"text": "The S___ is so high.", "score": -8.411553492718165}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "W___.", "score": -5.828279495239258},
+    {"text": "W.", "score": -12.825064420700073}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -7.747032362772321},
+    {"text": "I like u.", "score": -8.613368995537453},
+    {"text": "It looks up.", "score": -9.468589068704262},
+    {"text": "I live up.", "score": -10.66830121886093},
+    {"text": "I'm looking up.", "score": -10.858091431838515}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "One minute was S___.", "score": -9.617578238248825},
+    {"text": "Or maybe we S___.", "score": -9.923582553863525},
+    {"text": "On my way S___.", "score": -10.042201101779938},
+    {"text": "Oh my wife S___.", "score": -10.263992965221405},
+    {"text": "Oh my way S___!", "score": -10.976376384496689}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -8.207862973213196},
+    {"text": "Can u at 5?", "score": -9.294065058231354},
+    {"text": "Call us at 5.", "score": -9.37397015094757},
+    {"text": "Call up at 5.", "score": -9.728584289550781},
+    {"text": "Call u at the 5.", "score": -10.602878002175338}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -9.967092414484753},
+    {"text": "Don't thank goodness.", "score": -10.93186398764735},
+    {"text": "Don't tell grace.", "score": -11.077499810641974},
+    {"text": "Don't tell god.", "score": -11.109741192162264},
+    {"text": "Don't tell guys!", "score": -11.322666069762876}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Re-sign the car.", "score": -9.636609151727377},
+    {"text": "Re-sign the cat.", "score": -9.741218222635911},
+    {"text": "Re-sign to come.", "score": -9.806448430773864},
+    {"text": "Re-sign the city.", "score": -9.81656344147191},
+    {"text": "Re-sign the capital.", "score": -10.56009016460331}
+   ]
+  },
+  {
+   "short": "e-mail m",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "E-mail me.", "score": -11.583682497344808},
+    {"text": "E-mail mail.", "score": -14.182422531817057},
+    {"text": "E-mail mr.", "score": -14.272287410009259},
+    {"text": "E-mail messages.", "score": -14.34355094519857},
+    {"text": "E-mail message.", "score": -14.69402845878752}
+   ]
+  },
+  {
+   "short": "Zoë",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ on earth.", "score": -9.800581881491171},
+    {"text": "Z___ or else?", "score": -10.36216477570402},
+    {"text": "Z___ of everything.", "score": -10.419844480673694},
+    {"text": "Z___ on elm.", "score": -10.6757288684842},
+    {"text": "Z___ on e.", "score": -11.16782634824323}
+   ]
+  },
+  {
+   "short": "hbu",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "He became upset.", "score": -9.757630527104856},
+    {"text": "He brought up.", "score": -10.035985791854998},
+    {"text": "He's been upset.", "score": -10.160175171294135},
+    {"text": "He brought us.", "score": -10.39991584620959},
+    {"text": "He bought us.", "score": -10.63738342082753}
+   ]
+  },
+  {
+   "short": "lmk",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Let me know.", "score": -7.001373287522427},
+    {"text": "Let me knw.", "score": -8.841306438687319},
+    {"text": "Let me kno.", "score": -9.180369696672509},
+    {"text": "Let me kiss.", "score": -11.329254116923634},
+    {"text": "Lol my kids.", "score": -11.620833275315743}
+   ]
+  },
+  {
+   "short": "wdy WANT tg",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why do you WANT to go?", "score": -5.646396780105144},
+    {"text": "Why did you WANT to go?", "score": -6.60321167743379},
+    {"text": "Why don't you WANT to go?", "score": -6.672430638080201},
+    {"text": "Why do you WANT to grow?", "score": -6.745941929793022},
+    {"text": "Why do you WANT to get?", "score": -7.564504521723619}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___ and mr.", "score": -9.473453581549244},
+    {"text": "Thank you Sam.", "score": -9.57817491263224},
+    {"text": "Thank you S___ and m.", "score": -10.075376458777884},
+    {"text": "Thank you S___ and merry.", "score": -10.6707363070883},
+    {"text": "Thank you S___ are meant.", "score": -10.721174697852932}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you sam.", "score": -9.57817491263224},
+    {"text": "Thank you so absolutely much!", "score": -9.68998387570856},
+    {"text": "Thank you so absolutely many!", "score": -9.76429098854761},
+    {"text": "Thank you so appreciate me.", "score": -9.904123872363469},
+    {"text": "Thank you so again mr.", "score": -9.974130811416854}
+   ]
+  },
+  {
+   "short": "cu Zorvella tmrw",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Can u Zorvella tmrw?", "score": -12.252667874097824},
+    {"text": "Can u Zorvella the movie real well?", "score": -13.014975689954387},
+    {"text": "Can u Zorvella to my room when?", "score": -13.410495448393117},
+    {"text": "Can u Zorvella the movie real world?", "score": -13.412123803902702},
+    {"text": "Can ü Zorvella tmrw?", "score": -13.467911124229431}
+   ]
+  },
+  {
+   "short": "iPhone ia",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "IPhone is awesome!", "score": -11.06689737764378},
+    {"text": "IPhone is amazing!", "score": -11.110057548643855},
+    {"text": "IPhone is a.", "score": -12.304934258976978},
+    {"text": "IPhone is all.", "score": -12.61521840299468},
+    {"text": "IPhone is already.", "score": -13.464605926683411}
+   ]
+  },
+  {
+   "short": "ÉCOLE",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "É___ C___ O___ L___ E___.", "score": -5.71980407916036}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "I'm free tonight.",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -4.8209786033153135},
+    {"text": "When do you want to go?", "score": -5.681597905009569},
+    {"text": "What do you want to get?", "score": -6.3071248817409575},
+    {"text": "What do you want to go?", "score": -6.388224184325695},
+    {"text": "What do you want to grab?", "score": -6.989661585671022}
+   ]
+  },
+  {
+   "short": "ty S",
+   "context": "Here is the file you asked for.",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___.", "score": -6.634260362794847},
+    {"text": "Then you S___.", "score": -9.37332629631214},
+    {"text": "Tell you S___.", "score": -9.511613928741038},
+    {"text": "Then you're S___.", "score": -10.221546539259482},
+    {"text": "There you S___.", "score": -11.049966851456539}
+   ]
+  },
+  {
+   "short": "ma 7:30 S",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "M at 7:30 S___.", "score": -8.90114837884903},
+    {"text": "Make a 7:30 S___.", "score": -9.32504940032959},
+    {"text": "Me and 7:30 S___.", "score": -9.32756221294403},
+    {"text": "Maybe a 7:30 S___.", "score": -9.714021444320679},
+    {"text": "Maybe at 7:30 S___.", "score": -10.324712693691254}
+   ]
+  },
+  {
+   "short": "Ab",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A___ bien.", "score": -8.252422944348428},
+    {"text": "A___ back.", "score": -10.018534664133227},
+    {"text": "A___ be.", "score": -10.196357949972088},
+    {"text": "A___ began.", "score": -10.776322019129761},
+    {"text": "A___ but!", "score": -11.435408366996937}
+   ]
+  },
+  {
+   "short": "iwgh",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I was getting hungry.", "score": -7.779029428958893},
+    {"text": "I will go home.", "score": -7.8081501722335815},
+    {"text": "I was going home.", "score": -8.398881494998932},
+    {"text": "It was great hearing.", "score": -8.996654391288757},
+    {"text": "I will give him.", "score": -9.221137046813965}
+   ]
+  },
+  {
+   "short": "ttyl",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "They told you later.", "score": -10.730091512203217},
+    {"text": "They told you lol!", "score": -10.759112879633904},
+    {"text": "That's the young lady.", "score": -11.038437187671661},
+    {"text": "They told you leave.", "score": -11.160273164510727},
+    {"text": "They told you lucky.", "score": -11.170577108860016}
+   ]
+  },
+  {
+   "short": "tS ፩",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ ፩.", "score": -7.731349230226409},
+    {"text": "This S___ ፩.", "score": -9.34681828670222},
+    {"text": "That S___ ፩.", "score": -9.570589308451101},
+    {"text": "Thanks S___ ፩.", "score": -10.015365873914094},
+    {"text": "That's S___ ፩.", "score": -10.216530260394189}
+   ]
+  },
+  {
+   "short": "tS 𐄇",
+   "context": "",
+   "beam": 8,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "wdywtg",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201}
+   ]
+  },
+  {
+   "short": "w d y want t g",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Where did you want to go?", "score": -6.558859114646536},
+    {"text": "Why did you want to go?", "score": -6.60321167743379}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "To you?", "score": -8.423452537528968},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "Thanks you.", "score": -10.629083689730892}
+   ]
+  },
+  {
+   "short": "syl",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "See you later!", "score": -6.377741782272578},
+    {"text": "See ya later.", "score": -7.689036473384844},
+    {"text": "So you're leaving?", "score": -9.028478047280021},
+    {"text": "So you're lucky?", "score": -9.360224533547271},
+    {"text": "So you lost?", "score": -10.073476426610249}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way.", "score": -7.960156765542114},
+    {"text": "One more way.", "score": -8.883338318600488},
+    {"text": "Oh my way!", "score": -9.2820205092776},
+    {"text": "Oh my wife.", "score": -9.594092533709162},
+    {"text": "One more week.", "score": -10.173100534263002}
+   ]
+  },
+  {
+   "short": "i",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Interesting.", "score": -8.89551329612732},
+    {"text": "I.", "score": -10.252099990844727},
+    {"text": "It's.", "score": -11.899284839630127},
+    {"text": "I'm.", "score": -12.092159271240234},
+    {"text": "It?", "score": -12.284463882446289}
+   ]
+  },
+  {
+   "short": "a",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Absolutely.", "score": -5.232737243175507},
+    {"text": "Alright.", "score": -7.808359146118164},
+    {"text": "Awesome!", "score": -7.840756833553314},
+    {"text": "Anytime.", "score": -8.991319179534912},
+    {"text": "Aww.", "score": -10.657505512237549}
+   ]
+  },
+  {
+   "short": "hi",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi!", "score": -6.768018960952759},
+    {"text": "He is.", "score": -8.183170741063753},
+    {"text": "Haha I!", "score": -10.268402255530063},
+    {"text": "He isn't.", "score": -10.288675226838592},
+    {"text": "Hello I.", "score": -10.29428952423503}
+   ]
+  },
+  {
+   "short": "dont",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't only need to.", "score": -10.928240060806274},
+    {"text": "Does one need to?", "score": -10.984382629394531},
+    {"text": "Don't only need two.", "score": -11.2769136428833},
+    {"text": "Do only need to.", "score": -11.286691188812256},
+    {"text": "Do only need two.", "score": -11.454314947128296}
+   ]
+  },
+  {
+   "short": "I’m",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I___ m.", "score": -7.5760783892467085},
+    {"text": "I___ me.", "score": -8.673353846404611},
+    {"text": "I___ mall.", "score": -8.72475015799601},
+    {"text": "I___ main.", "score": -9.690526225541316},
+    {"text": "I___ man.", "score": -9.704412853482383}
+   ]
+  },
+  {
+   "short": "café",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Can anyone find everything?", "score": -10.795007288455963},
+    {"text": "Can anyone find evidence?", "score": -11.038491606712341},
+    {"text": "Congratulations again for everything.", "score": -11.147222638130188},
+    {"text": "Call a friend everywhere.", "score": -11.58433735370636},
+    {"text": "Come a few examples.", "score": -11.629492819309235}
+   ]
+  },
+  {
+   "short": "t well-known",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "They're well-known.", "score": -12.635113857999896},
+    {"text": "That's well-known.", "score": -13.346603110641455},
+    {"text": "They well-known.", "score": -15.363730333389134},
+    {"text": "The well-known.", "score": -15.41144494917571},
+    {"text": "That's what everyone looks like kissing no one will notice.", "score": -15.728062952040023}
+   ]
+  },
+  {
+   "short": "m Zorvella",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "My Zorvella.", "score": -8.150691030902106},
+    {"text": "M Zorvella.", "score": -8.59477357616696},
+    {"text": "Mostly Zorvella.", "score": -8.858000707017384},
+    {"text": "Many Zorvella.", "score": -9.000066859460693},
+    {"text": "Me Zorvella.", "score": -9.072039009614018}
+   ]
+  },
+  {
+   "short": "Zorvella",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ only reply via email later last afternoon.", "score": -15.782841576870995},
+    {"text": "Z___ only reply via email link later at.", "score": -16.20051875275885},
+    {"text": "Z___ only reply via email later later at.", "score": -16.321061352604616},
+    {"text": "Z___ only reply via email link later and.", "score": -16.52028588088664},
+    {"text": "Z___ only reply via email lens later at.", "score": -16.556310646770235}
+   ]
+  },
+  {
+   "short": "ma5",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Meet at 5?", "score": -8.195539271170647},
+    {"text": "M at 5.", "score": -9.147616872747193},
+    {"text": "Maybe a 5.", "score": -9.375262633362741},
+    {"text": "Maybe at 5.", "score": -10.135757736714856},
+    {"text": "Me and 5.", "score": -10.368940097092214}
+   ]
+  },
+  {
+   "short": "a7:30",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "At 7:30.", "score": -8.448991588971538},
+    {"text": "A 7:30.", "score": -9.034278299333955},
+    {"text": "After 7:30.", "score": -9.047925448881783},
+    {"text": "All 7:30.", "score": -10.416837218251851},
+    {"text": "And 7:30?", "score": -10.556221398137017}
+   ]
+  },
+  {
+   "short": "b4",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Book 4.", "score": -9.113172479299315},
+    {"text": "By 4.", "score": -9.746826238663258},
+    {"text": "Before 4.", "score": -10.158458155091939},
+    {"text": "Bye 4.", "score": -11.45258228053446},
+    {"text": "Both 4.", "score": -11.637371681788895}
+   ]
+  },
+  {
+   "short": "5pm",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "5 percent milk.", "score": -8.453118934664024},
+    {"text": "5 pm myself.", "score": -8.996510591311072},
+    {"text": "5 pm morning.", "score": -9.173273923684556},
+    {"text": "5 pm me.", "score": -9.377057602804689},
+    {"text": "5 pm monday.", "score": -9.421164812896833}
+   ]
+  },
+  {
+   "short": "p 1,000",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Probably 1,000.", "score": -9.925908029398654},
+    {"text": "Ps 1,000.", "score": -10.213444619533192},
+    {"text": "Perhaps 1,000.", "score": -11.425245244534413},
+    {"text": "Post 1,000!", "score": -11.54802660067938},
+    {"text": "Put 1,000.", "score": -11.967570829272706}
+   ]
+  },
+  {
+   "short": "a3.5",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "At 3.5.", "score": -8.448991588971538},
+    {"text": "A 3.5.", "score": -9.034278299333955},
+    {"text": "After 3.5.", "score": -9.047925448881783},
+    {"text": "All 3.5.", "score": -10.416837218251851},
+    {"text": "And 3.5?", "score": -10.556221398137017}
+   ]
+  },
+  {
+   "short": "m 11/30",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "M 11/30.", "score": -8.803274541512534},
+    {"text": "Me 11/30.", "score": -10.065382234952239},
+    {"text": "May 11/30.", "score": -10.093220734155867},
+    {"text": "Maybe 11/30.", "score": -10.269447665960527},
+    {"text": "My 11/30.", "score": -10.854722238030574}
+   ]
+  },
+  {
+   "short": "w---d!",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Will do.", "score": -6.157137910299147},
+    {"text": "We do.", "score": -7.353409971508439},
+    {"text": "Why don't?", "score": -8.916478363508189},
+    {"text": "We don't.", "score": -9.191752243774785},
+    {"text": "We didn't.", "score": -9.610723612403152}
+   ]
+  },
+  {
+   "short": "t 😊 y",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "To you?", "score": -8.423452537528968},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "Thanks you.", "score": -10.629083689730892}
+   ]
+  },
+  {
+   "short": "42",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "42.", "score": -9.166975021362305}
+   ]
+  },
+  {
+   "short": "…",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "ty",
+   "context": "I sent the file.",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -5.566849443763123},
+    {"text": "Tell you.", "score": -9.617776971795147},
+    {"text": "Then you?", "score": -10.801607768012781},
+    {"text": "Thanks you.", "score": -10.84346751219162},
+    {"text": "Txt you.", "score": -10.929608758464731}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "Are you nearby?",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way?", "score": -7.083876445993175},
+    {"text": "Or my wife?", "score": -9.155546828188315},
+    {"text": "Oh my wife?", "score": -9.209562039034529},
+    {"text": "Or maybe what?", "score": -9.453032781583254},
+    {"text": "Or maybe watch?", "score": -9.501941087566756}
+   ]
+  },
+  {
+   "short": "wdy",
+   "context": "Let's make a plan.",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why don't you?", "score": -7.766477910943749},
+    {"text": "Why do you?", "score": -8.035807019062421},
+    {"text": "Where do you?", "score": -8.60247116342711},
+    {"text": "When do you?", "score": -8.659004166484504},
+    {"text": "What do you?", "score": -9.192440453216504}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. ",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.838889582045144},
+    {"text": "Tell you.", "score": -8.163417693278456},
+    {"text": "Thanks yourself.", "score": -8.546239541351634},
+    {"text": "Thanks you.", "score": -8.577294603739917},
+    {"text": "This year.", "score": -9.184372836362709}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "What time works?",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.746868269530522},
+    {"text": "When do you want to go?", "score": -6.673610690887893},
+    {"text": "What do you want to get?", "score": -7.187029584868313},
+    {"text": "Where did you want to go?", "score": -7.441483639352629},
+    {"text": "Why do you want to go?", "score": -7.501622051668577}
+   ]
+  },
+  {
+   "short": "aःb",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A booth?", "score": -8.813806954661711},
+    {"text": "A book?", "score": -9.059079443752797},
+    {"text": "A baby?", "score": -9.174811402309528},
+    {"text": "A bit.", "score": -9.220966247526414},
+    {"text": "A bike?", "score": -9.344654688145031}
+   ]
+  },
+  {
+   "short": "𐐀yo t",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "𐐀yo t.", "score": -8.487739420590573},
+    {"text": "𐐀yo today?", "score": -8.61526330871738},
+    {"text": "𐐀yo too!", "score": -9.412507573912297},
+    {"text": "𐐀yo there.", "score": -9.64345013450968},
+    {"text": "𐐀yo then.", "score": -9.730944378913687}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so much W___!", "score": -4.856634868761508},
+    {"text": "Tysm W___.", "score": -5.88057865652009},
+    {"text": "Thank you so many W___!", "score": -6.3068396828251165},
+    {"text": "Thank you so mr W___!", "score": -8.192876883491078},
+    {"text": "Thank you so man W___.", "score": -8.881777566819112}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful S___.", "score": -7.35432289665664},
+    {"text": "Thanks for the help S___.", "score": -7.569327507570771},
+    {"text": "Thanks for the honest S___.", "score": -8.463715434271641},
+    {"text": "Thanks for the hug S___.", "score": -8.521501473535213},
+    {"text": "Thanks for the honey S___.", "score": -8.683245542202823}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "That's your Z___ on everything.", "score": -11.321126909775211},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "That's your Z___ on earth.", "score": -11.355725627820044}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë!.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "That's your Z___ on everything.", "score": -11.321126909775211},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "That's your Z___ on earth.", "score": -11.355725627820044}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -8.029587394885665},
+    {"text": "Wdyw going out.", "score": -9.110010060521926},
+    {"text": "Wdyw got off.", "score": -9.1555305681603},
+    {"text": "Wdyw got one.", "score": -9.192670812216589},
+    {"text": "Where do you want go?", "score": -9.207130771686986}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ is still here.", "score": -7.908583579645608},
+    {"text": "The S___ is so hard.", "score": -8.147298602605625},
+    {"text": "The S___ is so hot.", "score": -8.214193852623673},
+    {"text": "The S___ is so heavy.", "score": -8.323566916670995},
+    {"text": "The S___ is so high.", "score": -8.411553492718165}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "W___.", "score": -5.828279495239258},
+    {"text": "W.", "score": -12.825064420700073}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -7.747032362772321},
+    {"text": "I like u.", "score": -8.613368995537453},
+    {"text": "I'd like uberxl.", "score": -8.762532091784188},
+    {"text": "I'd like uber.", "score": -9.163163386645012},
+    {"text": "I love us!", "score": -9.211044953589596}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Our meeting was S___.", "score": -9.050152361392975},
+    {"text": "Our mother was S___.", "score": -9.44275587797165},
+    {"text": "Oh my will S___.", "score": -9.593549877405167},
+    {"text": "One minute was S___.", "score": -9.617578238248825},
+    {"text": "Or maybe we S___.", "score": -9.923582553863525}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -8.207862973213196},
+    {"text": "Can u at 5?", "score": -9.294065058231354},
+    {"text": "Call us at 5.", "score": -9.37397015094757},
+    {"text": "Call up at 5.", "score": -9.728584289550781},
+    {"text": "Coming up at 5.", "score": -10.247862577438354}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -9.967092414484753},
+    {"text": "Don't taste good.", "score": -10.329730820391609},
+    {"text": "Don't they go?", "score": -10.871345298992445},
+    {"text": "Don't taste great.", "score": -10.883240619297656},
+    {"text": "Don't thank goodness.", "score": -10.93186398764735}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Re-sign take care.", "score": -9.449200645710627},
+    {"text": "Re-sign the car.", "score": -9.636609151727377},
+    {"text": "Re-sign the cat.", "score": -9.741218222635911},
+    {"text": "Re-sign too cool.", "score": -9.771908173800538},
+    {"text": "Re-sign to come.", "score": -9.806448430773864}
+   ]
+  },
+  {
+   "short": "e-mail m",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "E-mail me.", "score": -11.583682497344808},
+    {"text": "E-mail mail.", "score": -14.182422531817057},
+    {"text": "E-mail mr.", "score": -14.272287410009259},
+    {"text": "E-mail messages.", "score": -14.34355094519857},
+    {"text": "E-mail message.", "score": -14.69402845878752}
+   ]
+  },
+  {
+   "short": "Zoë",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ on earth.", "score": -9.800581881491171},
+    {"text": "Z___ ok eh.", "score": -9.917905021036256},
+    {"text": "Z___ okay eh.", "score": -9.996955908860315},
+    {"text": "Z___ or else?", "score": -10.36216477570402},
+    {"text": "Z___ of everything.", "score": -10.419844480673694}
+   ]
+  },
+  {
+   "short": "hbu",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "He broke up.", "score": -8.578289318587087},
+    {"text": "He became upset.", "score": -9.757630527104856},
+    {"text": "He brought up.", "score": -10.035985791854998},
+    {"text": "He believes us.", "score": -10.150369049509258},
+    {"text": "He's been upset.", "score": -10.160175171294135}
+   ]
+  },
+  {
+   "short": "lmk",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Let me know.", "score": -7.001373287522427},
+    {"text": "Let me knw.", "score": -8.841306438687319},
+    {"text": "Let me kno.", "score": -9.180369696672509},
+    {"text": "Like my kids.", "score": -11.152652868638944},
+    {"text": "Lol my keys.", "score": -11.218802860964864}
+   ]
+  },
+  {
+   "short": "wdy WANT tg",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you WANT to go?", "score": -5.060331260799542},
+    {"text": "Why do you WANT to go?", "score": -5.646396780105144},
+    {"text": "When do you WANT to go?", "score": -5.959736217948213},
+    {"text": "Why did you WANT to go?", "score": -6.60321167743379},
+    {"text": "Why don't you WANT to go?", "score": -6.672430638080201}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___ and mr.", "score": -9.473453581549244},
+    {"text": "Thank you Sam.", "score": -9.57817491263224},
+    {"text": "Thank you S___ and mercy.", "score": -9.990206623043079},
+    {"text": "Thank you S___ and mrs.", "score": -10.013025018454035},
+    {"text": "Thank you S___ and m.", "score": -10.075376458777884}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you should ask me.", "score": -9.246560098074701},
+    {"text": "Then you'll see a movie.", "score": -9.511160316764382},
+    {"text": "Thank you sam.", "score": -9.57817491263224},
+    {"text": "Then you'll see a mistake.", "score": -9.601946666575147},
+    {"text": "Then you'll see a man.", "score": -9.640756280772532}
+   ]
+  },
+  {
+   "short": "cu Zorvella tmrw",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Can u Zorvella tmrw?", "score": -12.252667874097824},
+    {"text": "Can u Zorvella the movie real well?", "score": -13.014975689954387},
+    {"text": "Can u Zorvella to my room where?", "score": -13.351622511768246},
+    {"text": "Can u Zorvella to my room when?", "score": -13.410495448393117},
+    {"text": "Can u Zorvella the movie real world?", "score": -13.412123803902702}
+   ]
+  },
+  {
+   "short": "iPhone ia",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "IPhone is awesome!", "score": -11.06689737764378},
+    {"text": "IPhone is amazing!", "score": -11.110057548643855},
+    {"text": "IPhone is a.", "score": -12.304934258976978},
+    {"text": "IPhone is all.", "score": -12.61521840299468},
+    {"text": "IPhone is available.", "score": -12.767916515364007}
+   ]
+  },
+  {
+   "short": "ÉCOLE",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "É___ C___ O___ L___ E___.", "score": -5.71980407916036}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "I'm free tonight.",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -4.8209786033153135},
+    {"text": "When do you want to go?", "score": -5.681597905009569},
+    {"text": "What do you want to get?", "score": -6.3071248817409575},
+    {"text": "What do you want to go?", "score": -6.388224184325695},
+    {"text": "Where did you want to go?", "score": -6.799329762361158}
+   ]
+  },
+  {
+   "short": "ty S",
+   "context": "Here is the file you asked for.",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___.", "score": -6.634260362794847},
+    {"text": "Then you S___.", "score": -9.37332629631214},
+    {"text": "Tell you S___.", "score": -9.511613928741038},
+    {"text": "That's your S___.", "score": -9.575209462062439},
+    {"text": "Then you're S___.", "score": -10.221546539259482}
+   ]
+  },
+  {
+   "short": "ma 7:30 S",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Meet at 7:30 S___.", "score": -8.656315386295319},
+    {"text": "M at 7:30 S___.", "score": -8.90114837884903},
+    {"text": "Make a 7:30 S___.", "score": -9.32504940032959},
+    {"text": "Me and 7:30 S___.", "score": -9.32756221294403},
+    {"text": "Maybe a 7:30 S___.", "score": -9.714021444320679}
+   ]
+  },
+  {
+   "short": "Ab",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A___ bien.", "score": -8.252422944348428},
+    {"text": "A___ b.", "score": -9.093062953469312},
+    {"text": "A___ back.", "score": -10.018534664133227},
+    {"text": "A___ birthday.", "score": -10.027755720237835},
+    {"text": "A___ be.", "score": -10.196357949972088}
+   ]
+  },
+  {
+   "short": "iwgh",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I won't go home.", "score": -7.7721156775951385},
+    {"text": "I was getting hungry.", "score": -7.779029428958893},
+    {"text": "I will go home.", "score": -7.8081501722335815},
+    {"text": "I won't get hurt.", "score": -8.033529251813889},
+    {"text": "I was going home.", "score": -8.398881494998932}
+   ]
+  },
+  {
+   "short": "ttyl",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "This time you left?", "score": -9.974509477615356},
+    {"text": "This time you leave.", "score": -9.999851286411285},
+    {"text": "Tell them you're leaving.", "score": -10.202861487865448},
+    {"text": "This time you laugh.", "score": -10.445965230464935},
+    {"text": "This time you lied.", "score": -10.552852869033813}
+   ]
+  },
+  {
+   "short": "tS ፩",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ ፩.", "score": -7.731349230226409},
+    {"text": "This S___ ፩.", "score": -9.34681828670222},
+    {"text": "That S___ ፩.", "score": -9.570589308451101},
+    {"text": "Try S___ ፩.", "score": -9.695140021846152},
+    {"text": "Thanks S___ ፩.", "score": -10.015365873914094}
+   ]
+  },
+  {
+   "short": "tS 𐄇",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "wdywtg",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Who do you want to go?", "score": -6.058366537858358},
+    {"text": "Where did you want to go?", "score": -6.558859114646536}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Who do you want to go?", "score": -6.058366537858358},
+    {"text": "Where did you want to go?", "score": -6.558859114646536}
+   ]
+  },
+  {
+   "short": "w d y want t g",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Who do you want to go?", "score": -6.058366537858358},
+    {"text": "Where did you want to go?", "score": -6.558859114646536}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "To you?", "score": -8.423452537528968},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "Thank yourself.", "score": -9.492141599656417}
+   ]
+  },
+  {
+   "short": "syl",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "See you later!", "score": -6.377741782272578},
+    {"text": "See ya later.", "score": -7.689036473384844},
+    {"text": "So you're leaving?", "score": -9.028478047280021},
+    {"text": "Start your life.", "score": -9.205403463742302},
+    {"text": "So you're lucky?", "score": -9.360224533547271}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way.", "score": -7.960156765542114},
+    {"text": "One more way.", "score": -8.883338318600488},
+    {"text": "Oh my way!", "score": -9.2820205092776},
+    {"text": "Oh my wife.", "score": -9.594092533709162},
+    {"text": "Oh my wallet!", "score": -9.781163657049362}
+   ]
+  },
+  {
+   "short": "i",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Interesting.", "score": -8.89551329612732},
+    {"text": "I.", "score": -10.252099990844727},
+    {"text": "Indeed.", "score": -11.66244888305664},
+    {"text": "Imax.", "score": -11.723614692687988},
+    {"text": "Inside.", "score": -11.776864290237427}
+   ]
+  },
+  {
+   "short": "a",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Absolutely.", "score": -5.232737243175507},
+    {"text": "Alright.", "score": -7.808359146118164},
+    {"text": "Awesome!", "score": -7.840756833553314},
+    {"text": "Anytime.", "score": -8.991319179534912},
+    {"text": "Ah?", "score": -10.212490558624268}
+   ]
+  },
+  {
+   "short": "hi",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi!", "score": -6.768018960952759},
+    {"text": "He is.", "score": -8.183170741063753},
+    {"text": "How important?", "score": -9.377416613604307},
+    {"text": "Have it?", "score": -10.151361468739674},
+    {"text": "Haha I!", "score": -10.268402255530063}
+   ]
+  },
+  {
+   "short": "dont",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't only need to.", "score": -10.928240060806274},
+    {"text": "Does one need to?", "score": -10.984382629394531},
+    {"text": "Darn ok no thanks.", "score": -11.041533797979355},
+    {"text": "Dear oh no thanks.", "score": -11.115233987569809},
+    {"text": "Don't only need two.", "score": -11.2769136428833}
+   ]
+  },
+  {
+   "short": "I’m",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I___ m.", "score": -7.5760783892467085},
+    {"text": "I___ me.", "score": -8.673353846404611},
+    {"text": "I___ mall.", "score": -8.72475015799601},
+    {"text": "I___ main.", "score": -9.690526225541316},
+    {"text": "I___ man.", "score": -9.704412853482383}
+   ]
+  },
+  {
+   "short": "café",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Carlos asked for everything.", "score": -10.6529001891613},
+    {"text": "Create a few examples.", "score": -10.724530458450317},
+    {"text": "Can anyone find everything?", "score": -10.795007288455963},
+    {"text": "Can anyone find evidence?", "score": -11.038491606712341},
+    {"text": "Congratulations again for everything.", "score": -11.147222638130188}
+   ]
+  },
+  {
+   "short": "t well-known",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "They're well-known.", "score": -12.635113857999896},
+    {"text": "That's well-known.", "score": -13.346603110641455},
+    {"text": "They won't even look like kids no one will notice.", "score": -15.36117316073579},
+    {"text": "They well-known.", "score": -15.363730333389134},
+    {"text": "The well-known.", "score": -15.41144494917571}
+   ]
+  },
+  {
+   "short": "m Zorvella",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "My Zorvella.", "score": -8.150691030902106},
+    {"text": "M Zorvella.", "score": -8.59477357616696},
+    {"text": "Mostly Zorvella.", "score": -8.858000707017384},
+    {"text": "Many Zorvella.", "score": -9.000066859460693},
+    {"text": "Me Zorvella.", "score": -9.072039009614018}
+   ]
+  },
+  {
+   "short": "Zorvella",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ only reply via email later last afternoon.", "score": -15.782841576870995},
+    {"text": "Z___ only reply via email last line again.", "score": -16.038468355992737},
+    {"text": "Z___ only reply via email link later at.", "score": -16.20051875275885},
+    {"text": "Z___ only reply via email later later at.", "score": -16.321061352604616},
+    {"text": "Z___ only reply via email link later and.", "score": -16.52028588088664}
+   ]
+  },
+  {
+   "short": "ma5",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Meet at 5?", "score": -8.195539271170647},
+    {"text": "Monday at 5.", "score": -9.041795302733645},
+    {"text": "M at 5.", "score": -9.147616872747193},
+    {"text": "Maybe a 5.", "score": -9.375262633362741},
+    {"text": "Me about 5.", "score": -9.457789657080959}
+   ]
+  },
+  {
+   "short": "a7:30",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Around 7:30.", "score": -8.186728103665466},
+    {"text": "At 7:30.", "score": -8.448991588971538},
+    {"text": "Amc 7:30.", "score": -8.891550525662723},
+    {"text": "A 7:30.", "score": -9.034278299333955},
+    {"text": "After 7:30.", "score": -9.047925448881783}
+   ]
+  },
+  {
+   "short": "b4",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Book 4.", "score": -9.113172479299315},
+    {"text": "By 4.", "score": -9.746826238663258},
+    {"text": "Before 4.", "score": -10.158458155091939},
+    {"text": "Buy 4.", "score": -10.913175870817726},
+    {"text": "Back 4.", "score": -11.05970731327337}
+   ]
+  },
+  {
+   "short": "5pm",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "5 percent milk.", "score": -8.453118934664024},
+    {"text": "5 pm myself.", "score": -8.996510591311072},
+    {"text": "5 pm morning.", "score": -9.173273923684556},
+    {"text": "5 pm me.", "score": -9.377057602804689},
+    {"text": "5 pm monday.", "score": -9.421164812896833}
+   ]
+  },
+  {
+   "short": "p 1,000",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Probably 1,000.", "score": -9.925908029398654},
+    {"text": "Ps 1,000.", "score": -10.213444619533192},
+    {"text": "Preferably 1,000.", "score": -10.68548038772332},
+    {"text": "Phone 1,000.", "score": -11.227548118042424},
+    {"text": "Perhaps 1,000.", "score": -11.425245244534413}
+   ]
+  },
+  {
+   "short": "a3.5",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Around 3.5.", "score": -8.186728103665466},
+    {"text": "At 3.5.", "score": -8.448991588971538},
+    {"text": "Amc 3.5.", "score": -8.891550525662723},
+    {"text": "A 3.5.", "score": -9.034278299333955},
+    {"text": "After 3.5.", "score": -9.047925448881783}
+   ]
+  },
+  {
+   "short": "m 11/30",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "M 11/30.", "score": -8.803274541512534},
+    {"text": "Me 11/30.", "score": -10.065382234952239},
+    {"text": "May 11/30.", "score": -10.093220734155867},
+    {"text": "Maybe 11/30.", "score": -10.269447665960527},
+    {"text": "My 11/30.", "score": -10.854722238030574}
+   ]
+  },
+  {
+   "short": "w---d!",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Will do.", "score": -6.157137910299147},
+    {"text": "We do.", "score": -7.353409971508439},
+    {"text": "Well done!", "score": -7.86959709232464},
+    {"text": "We did.", "score": -8.091291960009157},
+    {"text": "What day?", "score": -8.781182596515974}
+   ]
+  },
+  {
+   "short": "t 😊 y",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.500242309511566},
+    {"text": "To you?", "score": -8.423452537528968},
+    {"text": "That's you?", "score": -9.256982836921399},
+    {"text": "This year.", "score": -9.484611980876249},
+    {"text": "Thank yourself.", "score": -9.492141599656417}
+   ]
+  },
+  {
+   "short": "42",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "42.", "score": -9.166975021362305}
+   ]
+  },
+  {
+   "short": "…",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "ty",
+   "context": "I sent the file.",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -5.566849443763123},
+    {"text": "To you.", "score": -9.588085359956192},
+    {"text": "Tell you.", "score": -9.617776971795147},
+    {"text": "Text you.", "score": -9.721732679409449},
+    {"text": "Told you.", "score": -9.948179604263569}
+   ]
+  },
+  {
+   "short": "omw",
+   "context": "Are you nearby?",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "On my way?", "score": -7.083876445993175},
+    {"text": "Or my wife?", "score": -9.155546828188315},
+    {"text": "Oh my wife?", "score": -9.209562039034529},
+    {"text": "Or maybe what?", "score": -9.453032781583254},
+    {"text": "Or maybe watch?", "score": -9.501941087566756}
+   ]
+  },
+  {
+   "short": "wdy",
+   "context": "Let's make a plan.",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Why don't you?", "score": -7.766477910943749},
+    {"text": "Why do you?", "score": -8.035807019062421},
+    {"text": "Where do you?", "score": -8.60247116342711},
+    {"text": "When do you?", "score": -8.659004166484504},
+    {"text": "Why didn't you?", "score": -8.781683169987923}
+   ]
+  },
+  {
+   "short": "ty",
+   "context": "We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. We can wait. ",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you.", "score": -4.838889582045144},
+    {"text": "Tell you.", "score": -8.163417693278456},
+    {"text": "Thanks yourself.", "score": -8.546239541351634},
+    {"text": "Thanks you.", "score": -8.577294603739917},
+    {"text": "This year.", "score": -9.184372836362709}
+   ]
+  },
+  {
+   "short": "wdy want tg",
+   "context": "What time works?",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.746868269530522},
+    {"text": "When do you want to go?", "score": -6.673610690887893},
+    {"text": "Who do you want to go?", "score": -6.807394235218869},
+    {"text": "What do you want to get?", "score": -7.187029584868313},
+    {"text": "Where did you want to go?", "score": -7.441483639352629}
+   ]
+  },
+  {
+   "short": "aःb",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A booth?", "score": -8.813806954661711},
+    {"text": "A book?", "score": -9.059079443752797},
+    {"text": "A baby?", "score": -9.174811402309528},
+    {"text": "A bit.", "score": -9.220966247526414},
+    {"text": "A bmw?", "score": -9.329729604003505}
+   ]
+  },
+  {
+   "short": "𐐀yo t",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "𐐀yo t.", "score": -8.487739420590573},
+    {"text": "𐐀yo today?", "score": -8.61526330871738},
+    {"text": "𐐀yo tonight.", "score": -9.108398716502728},
+    {"text": "𐐀yo thanks!", "score": -9.20224331086557},
+    {"text": "𐐀yo too!", "score": -9.412507573912297}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so much W___!", "score": -4.856634868761508},
+    {"text": "Tysm W___.", "score": -5.88057865652009},
+    {"text": "Thank you so many W___!", "score": -6.3068396828251165},
+    {"text": "Thank you so mr W___!", "score": -8.192876883491078},
+    {"text": "Thank you so man W___.", "score": -8.881777566819112}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful S___.", "score": -7.35432289665664},
+    {"text": "Thanks for the help S___.", "score": -7.569327507570771},
+    {"text": "Thanks for the honest S___.", "score": -8.463715434271641},
+    {"text": "Thanks for the hug S___.", "score": -8.521501473535213},
+    {"text": "Thanks for the honey S___.", "score": -8.683245542202823}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "That's your Z___ on everything.", "score": -11.321126909775211},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "Take your Z___ out eh.", "score": -11.35008883518638}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë!.", "score": -10.799857182484788},
+    {"text": "Thank you Z___ on everything.", "score": -10.935162195488942},
+    {"text": "That's your Z___ on everything.", "score": -11.321126909775211},
+    {"text": "Thank you Z___ of everything.", "score": -11.34000057593249},
+    {"text": "Take your Z___ out eh.", "score": -11.35008883518638}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -8.029587394885665},
+    {"text": "Wdyw going out.", "score": -9.110010060521926},
+    {"text": "Wdyw got off.", "score": -9.1555305681603},
+    {"text": "Wdyw got one.", "score": -9.192670812216589},
+    {"text": "Where do you want go?", "score": -9.207130771686986}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ is still here.", "score": -7.908583579645608},
+    {"text": "The S___ is so hard.", "score": -8.147298602605625},
+    {"text": "The S___ is so hot.", "score": -8.214193852623673},
+    {"text": "The S___ is so heavy.", "score": -8.323566916670995},
+    {"text": "The S___ is so high.", "score": -8.411553492718165}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "W___.", "score": -5.828279495239258},
+    {"text": "W.", "score": -12.825064420700073}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -7.747032362772321},
+    {"text": "I like u.", "score": -8.613368995537453},
+    {"text": "I'd like uberxl.", "score": -8.762532091784188},
+    {"text": "I'd like uberx.", "score": -9.022408084186528},
+    {"text": "It looks ugly.", "score": -9.145491016036713}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Our meeting was S___.", "score": -9.050152361392975},
+    {"text": "Our marriage was S___.", "score": -9.273467749357224},
+    {"text": "Our mother was S___.", "score": -9.44275587797165},
+    {"text": "Oh my will S___.", "score": -9.593549877405167},
+    {"text": "One minute was S___.", "score": -9.617578238248825}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -8.207862973213196},
+    {"text": "C u at 5?", "score": -9.097781240940094},
+    {"text": "Can u at 5?", "score": -9.294065058231354},
+    {"text": "Call us at 5.", "score": -9.37397015094757},
+    {"text": "Call up at 5.", "score": -9.728584289550781}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -9.967092414484753},
+    {"text": "Don't taste good.", "score": -10.329730820391609},
+    {"text": "Don't they go?", "score": -10.871345298992445},
+    {"text": "Don't taste great.", "score": -10.883240619297656},
+    {"text": "Don't thank goodness.", "score": -10.93186398764735}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Re-sign take care.", "score": -9.449200645710627},
+    {"text": "Re-sign the car.", "score": -9.636609151727377},
+    {"text": "Re-sign the cat.", "score": -9.741218222635911},
+    {"text": "Re-sign too cool.", "score": -9.771908173800538},
+    {"text": "Re-sign to come.", "score": -9.806448430773864}
+   ]
+  },
+  {
+   "short": "e-mail m",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "E-mail me.", "score": -11.583682497344808},
+    {"text": "E-mail mail.", "score": -14.182422531817057},
+    {"text": "E-mail mr.", "score": -14.272287410009259},
+    {"text": "E-mail messages.", "score": -14.34355094519857},
+    {"text": "E-mail message.", "score": -14.69402845878752}
+   ]
+  },
+  {
+   "short": "Zoë",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Z___ on earth.", "score": -9.800581881491171},
+    {"text": "Z___ ok eh.", "score": -9.917905021036256},
+    {"text": "Z___ okay eh.", "score": -9.996955908860315},
+    {"text": "Z___ or else?", "score": -10.36216477570402},
+    {"text": "Z___ of everything.", "score": -10.419844480673694}
+   ]
+  },
+  {
+   "short": "hbu",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "How bout u?", "score": -8.40940368588215},
+    {"text": "He broke up.", "score": -8.578289318587087},
+    {"text": "He's being unreasonable.", "score": -9.51015395889217},
+    {"text": "Happy birthday uncle!", "score": -9.512585865463308},
+    {"text": "He became upset.", "score": -9.757630527104856}
+   ]
+  },
+  {
+   "short": "lmk",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Let me know.", "score": -7.001373287522427},
+    {"text": "Let me knw.", "score": -8.841306438687319},
+    {"text": "Let me kno.", "score": -9.180369696672509},
+    {"text": "Leave my keys.", "score": -10.522180244808169},
+    {"text": "Ll msg karo?", "score": -10.874909256244269}
+   ]
+  },
+  {
+   "short": "wdy WANT tg",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you WANT to go?", "score": -5.060331260799542},
+    {"text": "Why do you WANT to go?", "score": -5.646396780105144},
+    {"text": "When do you WANT to go?", "score": -5.959736217948213},
+    {"text": "Who do you WANT to go?", "score": -6.058366537858358},
+    {"text": "Where did you WANT to go?", "score": -6.558859114646536}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you S___ at me.", "score": -9.40306503509251},
+    {"text": "Thank you S___ and mr.", "score": -9.473453581549244},
+    {"text": "Thank you Sam.", "score": -9.57817491263224},
+    {"text": "Thank you S___ and mercy.", "score": -9.990206623043079},
+    {"text": "Thank you S___ and mrs.", "score": -10.013025018454035}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you should ask me.", "score": -9.246560098074701},
+    {"text": "Then you'll see a movie.", "score": -9.511160316764382},
+    {"text": "Thank you sam.", "score": -9.57817491263224},
+    {"text": "Then you'll see a mistake.", "score": -9.601946666575147},
+    {"text": "Then you'll see a man.", "score": -9.640756280772532}
+   ]
+  },
+  {
+   "short": "cu Zorvella tmrw",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Can u Zorvella tmrw?", "score": -12.252667874097824},
+    {"text": "C u Zorvella tmrw.", "score": -12.390723884105682},
+    {"text": "Can u Zorvella the movie real well?", "score": -13.014975689954387},
+    {"text": "Can u Zorvella the most recent work?", "score": -13.141003129710786},
+    {"text": "Can u Zorvella the more rest where?", "score": -13.257174332719057}
+   ]
+  },
+  {
+   "short": "iPhone ia",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "IPhone is awesome!", "score": -11.06689737764378},
+    {"text": "IPhone is amazing!", "score": -11.110057548643855},
+    {"text": "IPhone is a.", "score": -12.304934258976978},
+    {"text": "IPhone is all.", "score": -12.61521840299468},
+    {"text": "IPhone is awful.", "score": -12.702591310808407}
+   ]
+  },
+  {
+   "short": "ÉCOLE",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "É___ C___ O___ L___ E___.", "score": -5.71980407916036}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "I'm free tonight.",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -4.8209786033153135},
+    {"text": "When do you want to go?", "score": -5.681597905009569},
+    {"text": "What do you want to get?", "score": -6.3071248817409575},
+    {"text": "What do you want to go?", "score": -6.388224184325695},
+    {"text": "Who do you want to go?", "score": -6.759915913417036}
+   ]
+  },
+  {
+   "short": "ty S",
+   "context": "Here is the file you asked for.",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___.", "score": -6.634260362794847},
+    {"text": "Then you S___.", "score": -9.37332629631214},
+    {"text": "Tell you S___.", "score": -9.511613928741038},
+    {"text": "That's your S___.", "score": -9.575209462062439},
+    {"text": "Take your S___.", "score": -9.822666268749012}
+   ]
+  },
+  {
+   "short": "ma 7:30 S",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Meet at 7:30 S___.", "score": -8.656315386295319},
+    {"text": "M at 7:30 S___.", "score": -8.90114837884903},
+    {"text": "Make a 7:30 S___.", "score": -9.32504940032959},
+    {"text": "Me and 7:30 S___.", "score": -9.32756221294403},
+    {"text": "Maybe a 7:30 S___.", "score": -9.714021444320679}
+   ]
+  },
+  {
+   "short": "Ab",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "A___ bien.", "score": -8.252422944348428},
+    {"text": "A___ b.", "score": -9.093062953469312},
+    {"text": "A___ beach.", "score": -9.906214155788666},
+    {"text": "A___ back.", "score": -10.018534664133227},
+    {"text": "A___ birthday.", "score": -10.027755720237835}
+   ]
+  },
+  {
+   "short": "iwgh",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I won't go home.", "score": -7.7721156775951385},
+    {"text": "I was getting hungry.", "score": -7.779029428958893},
+    {"text": "I will go home.", "score": -7.8081501722335815},
+    {"text": "I won't get hurt.", "score": -8.033529251813889},
+    {"text": "I wanna go home.", "score": -8.319610238075256}
+   ]
+  },
+  {
+   "short": "ttyl",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks to you later.", "score": -9.449306666851044},
+    {"text": "Thanks to your list.", "score": -9.673500150442123},
+    {"text": "Thanks to your love.", "score": -9.677767246961594},
+    {"text": "This time you left?", "score": -9.974509477615356},
+    {"text": "This time you leave.", "score": -9.999851286411285}
+   ]
+  },
+  {
+   "short": "tS ፩",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ ፩.", "score": -7.731349230226409},
+    {"text": "This S___ ፩.", "score": -9.34681828670222},
+    {"text": "That S___ ፩.", "score": -9.570589308451101},
+    {"text": "Try S___ ፩.", "score": -9.695140021846152},
+    {"text": "Two S___ ፩.", "score": -9.708680547271772}
+   ]
+  },
+  {
+   "short": "tS 𐄇",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true
+   },
+   "dequantized_int8": []
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Tysm work.", "score": -12.652801156044006},
+    {"text": "Tysm works.", "score": -12.967618227005005},
+    {"text": "Tysm well.", "score": -13.192136764526367},
+    {"text": "Tysm walked.", "score": -14.571335554122925},
+    {"text": "Tysm will.", "score": -14.577130317687988}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful suggestion.", "score": -18.68898630142212},
+    {"text": "Thanks for the help set.", "score": -18.73773354291916},
+    {"text": "Thanks for the happy story.", "score": -19.05737403035164},
+    {"text": "Thanks for the helpful support.", "score": -19.559288650751114},
+    {"text": "The first time he spoke.", "score": -20.674710631370544}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you zoe.", "score": -18.705901354551315},
+    {"text": "Ty zoe.", "score": -24.25274085998535},
+    {"text": "That's your zoe.", "score": -24.37492871284485},
+    {"text": "Tell you zoe.", "score": -25.936848640441895},
+    {"text": "To you zoe.", "score": -26.825404167175293}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you zoe.", "score": -18.705901354551315},
+    {"text": "Ty zoe.", "score": -24.25274085998535},
+    {"text": "That's your zoe.", "score": -24.37492871284485},
+    {"text": "Tell you zoe.", "score": -25.936848640441895},
+    {"text": "To you zoe.", "score": -26.825404167175293}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -13.907653331756592},
+    {"text": "Wdyw go.", "score": -14.126038551330566},
+    {"text": "Wdyw going out.", "score": -15.779000282287598},
+    {"text": "Wdyw got off.", "score": -15.857844114303589},
+    {"text": "Wdyw got one.", "score": -15.922172904014587}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "The sun is so hot.", "score": -17.398808896541595},
+    {"text": "The sky is so hot.", "score": -17.74148267507553},
+    {"text": "The sun is still hot.", "score": -18.348183393478394},
+    {"text": "The sun is so heavy.", "score": -18.83030652999878},
+    {"text": "The sky is still hot.", "score": -19.15648251771927}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "What?", "score": -6.81408166885376},
+    {"text": "Why?", "score": -7.408364534378052},
+    {"text": "Wow!", "score": -7.424774169921875},
+    {"text": "Whatever.", "score": -8.837234735488892},
+    {"text": "Well.", "score": -9.026184558868408}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -13.418253660202026},
+    {"text": "I like u.", "score": -14.918792724609375},
+    {"text": "I'd like uberxl.", "score": -15.177150785923004},
+    {"text": "I'd like uber.", "score": -15.87106454372406},
+    {"text": "I love us!", "score": -15.95399785041809}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Or maybe we should.", "score": -17.743754863739014},
+    {"text": "Omw soon.", "score": -18.167149126529694},
+    {"text": "Or maybe we'll see.", "score": -19.578092098236084},
+    {"text": "On my way sometimes.", "score": -19.763013124465942},
+    {"text": "Or maybe we shouldn't.", "score": -20.066253423690796}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -16.41572594642639},
+    {"text": "Can u at 5?", "score": -18.588130116462708},
+    {"text": "Call us at 5.", "score": -18.74794030189514},
+    {"text": "Call up at 5.", "score": -19.457168579101562},
+    {"text": "Coming up at 5.", "score": -20.49572515487671}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -17.26351046562195},
+    {"text": "Don't taste good.", "score": -17.891618609428406},
+    {"text": "Don't they go?", "score": -18.82972240447998},
+    {"text": "Don't taste great.", "score": -18.85032570362091},
+    {"text": "Don't thank goodness.", "score": -18.93454384803772}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "fixes": true
+   },
+   "dequantized_int8": [
+    {"text": "Re-sign tc.", "score": -16.23232263326645},
+    {"text": "Re-sign take care.", "score": -16.366495609283447},
+    {"text": "Re-sign the car.", "score": -16.691096663475037},
+    {"text": "Re-sign the cat.", "score": -16.87228488922119},
+    {"text": "Re-sign too cool.", "score": -16.925441443920135}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Tysm work.", "score": -12.652801156044006},
+    {"text": "Tysm works.", "score": -12.967618227005005},
+    {"text": "Tysm well.", "score": -13.192136764526367},
+    {"text": "Tysm walked.", "score": -14.571335554122925},
+    {"text": "Tysm will.", "score": -14.577130317687988}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful suggestion.", "score": -18.68898630142212},
+    {"text": "Thanks for the help set.", "score": -18.73773354291916},
+    {"text": "Thanks for the happy story.", "score": -19.05737403035164},
+    {"text": "Thanks for the helpful support.", "score": -19.559288650751114},
+    {"text": "The first time he spoke.", "score": -20.674710631370544}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë.", "score": -18.705901354551315},
+    {"text": "Ty Zoë.", "score": -24.25274085998535},
+    {"text": "That's your Zoë.", "score": -24.37492871284485},
+    {"text": "Tell you Zoë.", "score": -25.936848640441895},
+    {"text": "To you Zoë.", "score": -26.825404167175293}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you Zoë!.", "score": -18.705901354551315},
+    {"text": "Ty Zoë!.", "score": -24.25274085998535},
+    {"text": "That's your Zoë!.", "score": -24.37492871284485},
+    {"text": "Tell you Zoë!.", "score": -25.936848640441895},
+    {"text": "To you Zoë!.", "score": -26.825404167175293}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -13.907653331756592},
+    {"text": "Wdyw go.", "score": -14.126038551330566},
+    {"text": "Wdyw going out.", "score": -15.779000282287598},
+    {"text": "Wdyw got off.", "score": -15.857844114303589},
+    {"text": "Wdyw got one.", "score": -15.922172904014587}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "The sun is so hot.", "score": -17.398808896541595},
+    {"text": "The sky is so hot.", "score": -17.74148267507553},
+    {"text": "The sun is still hot.", "score": -18.348183393478394},
+    {"text": "The sun is so heavy.", "score": -18.83030652999878},
+    {"text": "The sky is still hot.", "score": -19.15648251771927}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "What?", "score": -6.81408166885376},
+    {"text": "Why?", "score": -7.408364534378052},
+    {"text": "Wow!", "score": -7.424774169921875},
+    {"text": "Whatever.", "score": -8.837234735488892},
+    {"text": "Well.", "score": -9.026184558868408}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -13.418253660202026},
+    {"text": "I like u.", "score": -14.918792724609375},
+    {"text": "I'd like uberxl.", "score": -15.177150785923004},
+    {"text": "I'd like uber.", "score": -15.87106454372406},
+    {"text": "I love us!", "score": -15.95399785041809}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Or maybe we should.", "score": -17.743754863739014},
+    {"text": "Omw soon.", "score": -18.167149126529694},
+    {"text": "Or maybe we'll see.", "score": -19.578092098236084},
+    {"text": "On my way sometimes.", "score": -19.763013124465942},
+    {"text": "Or maybe we shouldn't.", "score": -20.066253423690796}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -16.41572594642639},
+    {"text": "Can u at 5?", "score": -18.588130116462708},
+    {"text": "Call us at 5.", "score": -18.74794030189514},
+    {"text": "Call up at 5.", "score": -19.457168579101562},
+    {"text": "Coming up at 5.", "score": -20.49572515487671}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -17.26351046562195},
+    {"text": "Don't taste good.", "score": -17.891618609428406},
+    {"text": "Don't they go?", "score": -18.82972240447998},
+    {"text": "Don't taste great.", "score": -18.85032570362091},
+    {"text": "Don't thank goodness.", "score": -18.93454384803772}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "as_typed": true
+   },
+   "dequantized_int8": [
+    {"text": "Resign the contract.", "score": -21.54464292526245},
+    {"text": "Resign the company.", "score": -21.59399926662445},
+    {"text": "Resign the car.", "score": -22.83910298347473},
+    {"text": "Resign the card.", "score": -22.95986694097519},
+    {"text": "Resign this contract.", "score": -23.07268598675728}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Tysm W___.", "score": -8.316394090652466},
+    {"text": "Thank you so much W___!", "score": -10.859765708446503},
+    {"text": "Thank you so many W___!", "score": -14.102522253990173},
+    {"text": "Thank you so mr W___!", "score": -18.319829642772675},
+    {"text": "Thank you so man W___.", "score": -19.860258400440216}
+   ]
+  },
+  {
+   "short": "tfthS",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thanks for the helpful S___.", "score": -16.44476592540741},
+    {"text": "Thanks for the help S___.", "score": -16.9255308508873},
+    {"text": "Thanks for the honest S___.", "score": -18.925443053245544},
+    {"text": "Thanks for the hug S___.", "score": -19.05465656518936},
+    {"text": "Thanks for the honey S___.", "score": -19.41632729768753}
+   ]
+  },
+  {
+   "short": "ty Zoë",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you zoe.", "score": -18.705901354551315},
+    {"text": "Ty zoe.", "score": -24.25274085998535},
+    {"text": "That's your zoe.", "score": -24.37492871284485},
+    {"text": "Thank you Z___ on everything.", "score": -24.45176601409912},
+    {"text": "That's your Z___ on everything.", "score": -25.3148093521595}
+   ]
+  },
+  {
+   "short": "ty Zoë!",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you zoe.", "score": -18.705901354551315},
+    {"text": "Ty zoe.", "score": -24.25274085998535},
+    {"text": "That's your zoe.", "score": -24.37492871284485},
+    {"text": "Thank you Z___ on everything.", "score": -24.45176601409912},
+    {"text": "That's your Z___ on everything.", "score": -25.3148093521595}
+   ]
+  },
+  {
+   "short": "wdyw go",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Wdyw got out.", "score": -13.907653331756592},
+    {"text": "Wdyw go.", "score": -14.126038551330566},
+    {"text": "Wdyw going out.", "score": -15.779000282287598},
+    {"text": "Wdyw got off.", "score": -15.857844114303589},
+    {"text": "Wdyw got one.", "score": -15.922172904014587}
+   ]
+  },
+  {
+   "short": "tSish",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "The S___ is still here.", "score": -17.684130489826202},
+    {"text": "The S___ is so hard.", "score": -18.217913508415222},
+    {"text": "The S___ is so hot.", "score": -18.367495834827423},
+    {"text": "The S___ is so heavy.", "score": -18.61206144094467},
+    {"text": "The S___ is so high.", "score": -18.808805406093597}
+   ]
+  },
+  {
+   "short": "W",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "W___.", "score": -5.828279495239258},
+    {"text": "W.", "score": -12.825064420700073}
+   ]
+  },
+  {
+   "short": "ilu",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "I love u!", "score": -13.418253660202026},
+    {"text": "I like u.", "score": -14.918792724609375},
+    {"text": "I'd like uberxl.", "score": -15.177150785923004},
+    {"text": "I'd like uber.", "score": -15.87106454372406},
+    {"text": "I love us!", "score": -15.95399785041809}
+   ]
+  },
+  {
+   "short": "omw S",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Our meeting was S___.", "score": -18.10030472278595},
+    {"text": "Omw S___.", "score": -18.580808460712433},
+    {"text": "Our mother was S___.", "score": -18.8855117559433},
+    {"text": "Oh my will S___.", "score": -19.187099754810333},
+    {"text": "One minute was S___.", "score": -19.23515647649765}
+   ]
+  },
+  {
+   "short": "cu at 5",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Call u at 5.", "score": -16.41572594642639},
+    {"text": "Can u at 5?", "score": -18.588130116462708},
+    {"text": "Call us at 5.", "score": -18.74794030189514},
+    {"text": "Call up at 5.", "score": -19.457168579101562},
+    {"text": "Coming up at 5.", "score": -20.49572515487671}
+   ]
+  },
+  {
+   "short": "dont tg",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Don't thank god.", "score": -17.26351046562195},
+    {"text": "Don't taste good.", "score": -17.891618609428406},
+    {"text": "Don't they go?", "score": -18.82972240447998},
+    {"text": "Don't taste great.", "score": -18.85032570362091},
+    {"text": "Don't thank goodness.", "score": -18.93454384803772}
+   ]
+  },
+  {
+   "short": "re-sign tc",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "name_slots": true
+   },
+   "dequantized_int8": [
+    {"text": "Resign the contract.", "score": -21.54464292526245},
+    {"text": "Resign the company.", "score": -21.59399926662445},
+    {"text": "Resign the car.", "score": -22.83910298347473},
+    {"text": "Resign the card.", "score": -22.95986694097519},
+    {"text": "Resign this contract.", "score": -23.07268598675728}
+   ]
+  }
+ ],
+ "grammar": [
+  {"short": "wdywtg", "phrase": "Where do you want to go?", "matches": true},
+  {"short": "wdywtg", "phrase": "Where do you want to go to?", "matches": false},
+  {"short": "wdy want tg", "phrase": "Where do you want to go?", "matches": true},
+  {"short": "wdy want tg", "phrase": "Where do you wish to go?", "matches": false},
+  {"short": "w d y want t g", "phrase": "Where do you want to go?", "matches": true},
+  {"short": "ma5", "phrase": "Meet at 5.", "matches": true},
+  {"short": "ma5", "phrase": "Meet at 6.", "matches": false},
+  {"short": "a7:30", "phrase": "At 7:30.", "matches": true},
+  {"short": "a7:30", "phrase": "At 7.30.", "matches": false},
+  {"short": "p 1,000", "phrase": "Pay 1,000.", "matches": true},
+  {"short": "dont", "phrase": "Don't.", "matches": true},
+  {"short": "dont", "phrase": "Do.", "matches": false},
+  {"short": "d", "phrase": "Don't.", "matches": true},
+  {"short": "t well-known", "phrase": "The well-known.", "matches": true},
+  {"short": "t well-known", "phrase": "The well known.", "matches": false},
+  {"short": "t wk", "phrase": "The well-known.", "matches": false},
+  {"short": "t wk", "phrase": "The well known.", "matches": true},
+  {"short": "café", "phrase": "Cafe.", "matches": true},
+  {"short": "cafe", "phrase": "Café.", "matches": true},
+  {"short": "I’m", "phrase": "I'm.", "matches": true},
+  {"short": "im", "phrase": "I'm.", "matches": true},
+  {"short": "m Zorvella", "phrase": "Meet Zorvella.", "matches": true},
+  {"short": "Zorvella", "phrase": "Zorvella.", "matches": true},
+  {"short": "b4", "phrase": "Back 4.", "matches": true},
+  {"short": "5pm", "phrase": "5 pm.", "matches": false},
+  {"short": "w---d!", "phrase": "Well done!", "matches": true},
+  {"short": "t 😊 y", "phrase": "Thank you 😊.", "matches": true},
+  {"short": "42", "phrase": "42.", "matches": true},
+  {"short": "…", "phrase": "", "matches": false},
+  {"short": "ty", "phrase": "", "matches": false},
+  {"short": "ty", "phrase": "Thank you so much.", "matches": false},
+  {"short": "tysm", "phrase": "Thank you so much.", "matches": true},
+  {"short": "re-sign tc", "phrase": "Re-sign the contract.", "matches": true},
+  {"short": "re-sign tc", "phrase": "Resign the contract.", "matches": false},
+  {"short": "ty Zoë", "phrase": "Thank you Zoe.", "matches": true},
+  {"short": "ty Zoë!", "phrase": "Thank you Zoë.", "matches": true},
+  {"short": "e-mail m", "phrase": "E-mail me.", "matches": true},
+  {"short": "e-mail m", "phrase": "Email me.", "matches": false},
+  {"short": "𐐀yo t", "phrase": "𐐀 you too.", "matches": false},
+  {"short": "aःb", "phrase": "A b.", "matches": true},
+  {"short": "ÉCOLE", "phrase": "École.", "matches": true},
+  {"short": "m 11/30", "phrase": "Monday 11/30.", "matches": true},
+  {"short": "a3.5", "phrase": "About 3.5.", "matches": true},
+  {"short": "ilu", "phrase": "I love you.", "matches": false},
+  {"short": "ilu", "phrase": "I'll love you.", "matches": false},
+  {"short": "hyphen-ated w", "phrase": "Hyphen-ated word.", "matches": true},
+  {"short": "rock'n'roll", "phrase": "Rock'n'roll.", "matches": true},
+  {"short": "x", "phrase": "X-ray.", "matches": true},
+  {"short": "xr", "phrase": "X-ray.", "matches": false},
+  {"short": "o'clock", "phrase": "O'clock.", "matches": true},
+  {"short": "oc", "phrase": "O'clock.", "matches": false},
+  {"short": "2 b", "phrase": "2b.", "matches": true},
+  {"short": "b2", "phrase": "B 2.", "matches": true}
+ ]
+}

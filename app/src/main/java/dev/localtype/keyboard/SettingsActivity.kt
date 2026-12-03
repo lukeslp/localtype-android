@@ -785,6 +785,10 @@ class SettingsActivity : CoveredActivity() {
             KeyboardSettings.neuralPredictions(this)) {
             KeyboardSettings.setNeuralPredictions(this, it)
         }
+        addSwitch(body, R.string.more_words_button_title, R.string.more_words_button_summary, R.string.more_words_button_body,
+            KeyboardSettings.moreWordsButton(this)) {
+            KeyboardSettings.setMoreWordsButton(this, it)
+        }
         addSwitch(body, R.string.emoji_title, R.string.emoji_summary, R.string.emoji_body, KeyboardSettings.emoji(this)) {
             KeyboardSettings.setEmoji(this, it)
         }

@@ -4,4 +4,5 @@
     <string-array name="tips_suggestions">
         <item>Toca una palabra entre comillas|Conserva tu escritura y evita que se corrija.</item>
     </string-array>
+    <string name="more_words_button_body">Las flechas al inicio de la barra de sugerencias muestran las tres palabras siguientes para este punto, luego las tres siguientes y después otra vez las primeras. Vienen de Chime, de tus palabras aprendidas y de las listas de palabras del teléfono; no se le pregunta a ningún modelo.</string>
 </resources>

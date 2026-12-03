@@ -1075,4 +1075,21 @@
     <string name="strip_image_details_title">Quitar datos de las imágenes pegadas</string>
     <string name="strip_image_details_summary">Quita ubicación, cámara y fecha</string>
     <string name="strip_image_details_body">Antes de pegar una imagen con el botón de pegar del teclado, LocalType hace una copia limpia y pega esa copia. De las imágenes JPEG, PNG, WebP y GIF quita dónde se tomó la foto, la cámara o el teléfono, la fecha y la hora, los comentarios y los datos de edición (Exif, XMP, IPTC y notas de texto). La imagen en sí se copia exactamente, con su perfil de color, su orientación y la animación de un GIF o WebP.\n\nOtros tipos de imagen, como HEIC, y cualquier imagen que no se pueda leer no se pegan mientras esto esté activado. La copia limpia se borra al pegar la siguiente imagen y, como mucho, al cabo de una hora. El portapapeles conserva lo que se copió. Con esto desactivado, la imagen se pega tal como se copió.</string>
+    <string name="more_words">Más sugerencias</string>
+    <string name="more_words_first">Volver a las primeras sugerencias</string>
+    <string name="more_words_button_title">Botón de más sugerencias</string>
+    <string name="more_words_button_summary">Flechas en la barra para más palabras</string>
+    <string name="more_words_button_body">Las flechas al inicio de la barra de sugerencias muestran las tres palabras siguientes para este punto, luego las tres siguientes y después otra vez las primeras. Vienen de Chime, de tus palabras aprendidas y de las listas de palabras del teléfono; no se le pregunta a ningún modelo. Donde Gemini Nano o Gemma está configurado, el destello ocupa ese lugar.</string>
+    <string name="tool_expand">Expandir</string>
+    <string name="expand_working">Expandiendo…</string>
+    <string name="expand_dismiss">Conservar lo que escribí</string>
+    <string name="expand_slot_spoken">%1$s en blanco</string>
+    <string name="expand_nothing">Escribe las primeras letras y toca Expandir</string>
+    <string name="expand_not_at_end">Pon el cursor después de las letras</string>
+    <string name="expand_too_long">Demasiadas letras para expandir de una vez</string>
+    <string name="expand_none">No hay frases para esas letras</string>
+    <string name="expand_slow">Expandir tardó demasiado. Usa menos letras.</string>
+    <string name="expand_unavailable">Expandir no está disponible ahora</string>
+    <string name="expand_changed">El texto cambió. Toca Expandir otra vez.</string>
+    <string name="expand_not_ready">No se pudo leer el campo. Toca Expandir otra vez.</string>
 </resources>

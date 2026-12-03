@@ -18,6 +18,7 @@ object KeyboardSettings {
     private const val MODEL_ON_TAP = "model_on_tap"
     private const val KEEP_MODEL_LOADED = "keep_model_loaded"
     const val SPARKLE_BUTTON = "sparkle_button"
+    const val MORE_WORDS_BUTTON = "more_words_button"
     const val MODEL_SET_UP = "model_set_up"
     private const val NANO_REFUSED_TO_KEYBOARD = "nano_refused_to_keyboard"
     private const val TRIPLE_SPACE_PROOFREAD = "triple_space_proofread"
@@ -131,6 +132,9 @@ object KeyboardSettings {
      */
     fun sparkleButton(context: Context) = prefs(context).getBoolean(SPARKLE_BUTTON, true)
     fun setSparkleButton(context: Context, on: Boolean) = prefs(context).edit().putBoolean(SPARKLE_BUTTON, on).apply()
+    /** The strip's More suggestions arrows, where the sparkle isn't shown ([MoreWordsRules]). On unless turned off. */
+    fun moreWordsButton(context: Context) = prefs(context).getBoolean(MORE_WORDS_BUTTON, true)
+    fun setMoreWordsButton(context: Context, on: Boolean) = prefs(context).edit().putBoolean(MORE_WORDS_BUTTON, on).apply()
 
     /**
      * The last answer to "is a model set up" ([SparkleRules.modelSetUp]), kept so a new keyboard process draws the
@@ -416,7 +420,7 @@ object KeyboardSettings {
      */
     private val PORTABLE_BOOLEANS: Set<String> = setOf(
         AUTOCORRECT, WEB_AUTOCORRECT, AUTO_CAPITALIZE, PROFANITY, EMOJI, NEURAL_PREDICTIONS, NUMBER_ROW, VIBRATE_ON_KEY_PRESS,
-        MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, EMOJI_BUTTON, SLIDE_GESTURES, KEY_SHAPES,
+        MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, MORE_WORDS_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, EMOJI_BUTTON, SLIDE_GESTURES, KEY_SHAPES,
         BRITISH_SPELLING, COMMON_SYMBOL_HOLDS, EXPERIMENTAL_SWIPE, TWO_FINGER_GESTURES, STEADY_KEYS, AIM_FROM_TOUCHES,
         INACTIVE_GAPS, HIDE_FROM_CAPTURE, PASSWORD_MANAGER_SUGGESTIONS, CLEAN_PASTED_LINKS, REMEMBER_DOMAINS, AUTO_UPDATE_CHECK,
         STRIP_IMAGE_DETAILS,

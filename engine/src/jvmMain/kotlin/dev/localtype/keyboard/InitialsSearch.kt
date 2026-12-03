@@ -1,0 +1,406 @@
+package dev.localtype.keyboard
+
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.pow
+
+/**
+ * Chime initials search for the Android/JVM engine: `model/expand/chime_search.py` in initials mode. The default
+ * [Options] are its plain mode; the switches are the free steps its README ships ([Options.KEYBOARD]): the decoder
+ * corrections ([Options.fixes]), spelled words shown as typed ([Options.asTyped]), a capital initial as a name left
+ * open ([Options.nameSlots]) and length normalization for initials ([Options.alpha]). Typo repair, name blocking,
+ * phrase memory and keyword mode stay in Python. Reuse the index and call [expand] on a worker.
+ */
+class InitialsSearch(private val model: CifgModel) {
+    /**
+     * One sentence. [text] is Python's: the first word capitalized and each name slot as its typed capital and "___".
+     * [display] is what a keyboard shows ([text], with the first word left as the model spells it when
+     * [Options.capitalizeFirst] is off), and [inserted] what it puts in the field: [display] with each slot reduced to
+     * its typed capital, for the person to finish. [slots] counts the slots. [expanded] is false for an echo: a sentence
+     * in which no word came from an initial, every chunk read whole, as a number or as a name slot ("Tysm W___." for
+     * "tysm W"); [spelled] marks an echo of words the person spelled out themselves ([Options.dropEchoes]).
+     */
+    data class Result(
+        val text: String, val score: Double, val display: String = text, val inserted: String = text, val slots: Int = 0,
+        val expanded: Boolean = true, val spelled: Boolean = false,
+    )
+
+    data class Options(
+        val beam: Int = 32,
+        /** Divide a sentence's score by its length in words to this power. 0 is no normalization. */
+        val alpha: Double = 0.0,
+        /**
+         * The November 30 audit's corrections: identical histories merge before a beam is cut, every arrival is scored
+         * for its ending before the last cut, a spelled word keeps its hyphen, and a sentence the grammar rejects for
+         * the typed form is never returned.
+         */
+        val fixes: Boolean = false,
+        /** A spelled-out word with a capital or a letter outside ASCII, or outside Chime's words, is shown as typed. */
+        val asTyped: Boolean = false,
+        /** A capital initial is a name the person fills in: shown as "S___", fed to Chime as `<unk>`, never guessed. */
+        val nameSlots: Boolean = false,
+        /**
+         * Not in the Python search, which always capitalizes the first word. Off, the first word keeps the model's
+         * spelling (or the person's), for a short form typed after the start of a sentence. Ranking and [Result.text]
+         * are the same either way.
+         */
+        val capitalizeFirst: Boolean = true,
+        /**
+         * Not in the Python search either. On, an echo (a sentence that only repeats the chunks as typed, nothing
+         * expanded) is left out whenever any sentence expands something, unless every chunk is a word the person spelled
+         * out: one of Chime's words, a number, or a capitalized name ("Zorvella"); a name slot or a run of initials read
+         * as an unknown word ("tysm") is not. It removes results after the search and changes no score.
+         */
+        val dropEchoes: Boolean = false,
+    ) {
+        init {
+            require(beam > 0 && alpha >= 0.0)
+        }
+
+        companion object {
+            /**
+             * What the keyboard's Expand tool runs: every step the README ships. Beam 32: on 1,500 plain-initials dev
+             * rows it put the answer in the top three for 14.1%, against 12.6% at 16 and 9.8% at 8 (2026-12-03), and on
+             * the Pixel 9a it took a median 108 ms and a p95 of 356 ms warm.
+             */
+            val KEYBOARD = Options(beam = 32, alpha = 0.5, fixes = true, asTyped = true, nameSlots = true, dropEchoes = true)
+        }
+    }
+
+    private val byInitial: Map<Int, IntArray>
+    private val bySpelling = HashMap<String, Int>()
+    private val num = model.idOf("<num>")
+    private val marks = listOf(".", "?", "!").map { model.idOf(it) }
+    private val endings = (marks + listOf("…", "</s>").map { model.idOf(it) }).filter { it != model.unkId }
+
+    init {
+        require(model.unkId !in marks) { "initials search requires period, question and exclamation tokens" }
+        val initials = HashMap<Int, MutableList<Int>>()
+        for (id in 0 until model.vocabSize) {
+            val word = model.token(id)
+            if (word.isEmpty() || !Character.isLetter(word.codePointAt(0)) ||
+                word in CifgTokenizer.PUNCT || CifgTokenizer.isEmoji(word)) continue
+            val spelling = ExpandGrammar.fold(word)
+            initials.getOrPut(spelling.codePointAt(0)) { ArrayList() }.add(id)
+            bySpelling.putIfAbsent(spelling.replace("'", ""), id)
+        }
+        byInitial = initials.mapValues { it.value.toIntArray() }
+    }
+
+    /** Plain initials mode, as the November 30 port: full-vocabulary log probabilities, optional length normalization. */
+    fun expand(short: String, context: String = "", n: Int = 5, beam: Int = 32, alpha: Double = 0.0): List<Result> =
+        requireNotNull(expand(short, context, n, Options(beam = beam, alpha = alpha)))
+
+    /**
+     * The [n] best sentences for [short] after [context], best first, or null once [System.nanoTime] passes
+     * [deadlineNanos] or [cancelled] answers true: the search is abandoned between two model steps, and nothing it
+     * found is returned.
+     */
+    fun expand(
+        short: String, context: String, n: Int, options: Options,
+        deadlineNanos: Long = Long.MAX_VALUE, cancelled: () -> Boolean = { false },
+    ): List<Result>? {
+        require(n > 0)
+        fun stop() = System.nanoTime() > deadlineNanos || cancelled()
+        // Far longer than any short form; the regular expressions that read one recurse on very long runs.
+        if (short.length > MAX_SHORT_CHARS) return emptyList()
+        val steps = parse(short, options)
+        if (steps.isEmpty()) return emptyList()
+        val width = options.beam
+        val pool = ArrayDeque<Slot>()
+        val positions = arrayOfNulls<Beam>(steps.size + 1)
+        val root = Slot(model.newSession())
+        fun at(pos: Int): Beam = positions[pos] ?: Beam(width, pool, root.session).also { positions[pos] = it }
+        root.session.append(model.bosId)
+        for (token in CifgTokenizer.tokenize(context).takeLast(62)) root.session.append(model.idOf(token))
+        at(0).slots.add(root)
+
+        val logits = FloatArray(model.vocabSize)
+        for ((pos, step) in steps.withIndex()) {
+            val current = positions[pos] ?: continue
+            positions[pos] = null
+            current.settle(dedupe = options.fixes, cut = true)
+            val next = at(pos + 1)
+            val whole = step.whole
+            val jump = if (whole == null) next else at(whole.end)
+            val matching = byInitial[step.initial] ?: NO_IDS
+            for (slot in current.slots) {
+                // A token contributes log P <= 0. Parents are sorted by score, so once neither
+                // destination can improve, all remaining parents at this position can be skipped.
+                if (next.beats(slot.score) && jump.beats(slot.score)) break
+                if (stop()) return null
+                val base = slot.scoreNext(logits)
+                if (whole != null) {
+                    for (id in whole.ids) {
+                        jump.offer(slot, id, whole.shown(id, model.unkId), base + logits[id],
+                            reading = Reading.WHOLE, spelled = id != model.unkId || whole.nameLike)
+                    }
+                }
+                when {
+                    step.number != null -> next.offer(slot, num, step.number, base + logits[num], reading = Reading.WHOLE, spelled = true)
+                    // A name to fill in: one placeholder, and no guess.
+                    step.slot != null -> next.offer(slot, model.unkId, step.slot, base + logits[model.unkId], reading = Reading.SLOT)
+                    // A per-parent top-k followed by a global top-k gives the same scores
+                    // as offering every matching word directly into the bounded destination.
+                    else -> for (id in matching) next.offer(slot, id, null, base + logits[id])
+                }
+            }
+            next.saveParents()
+            if (jump !== next) jump.saveParents()
+            for (slot in current.slots) current.recycle(slot)
+            current.slots.clear()
+        }
+        val final = positions.last() ?: return emptyList()
+        // With the corrections every arrival is scored for its ending before anything is cut.
+        final.settle(dedupe = options.fixes, cut = !options.fixes)
+        val finished = ArrayList<Result>()
+        var cutoff = Double.NEGATIVE_INFINITY
+        for (slot in final.slots) {
+            // The probability of any allowed ending is at most one. Without a length
+            // penalty, the sorted path score bounds this and every remaining completion.
+            if (slot.score < cutoff) break
+            val path = slot.path ?: continue
+            if (stop()) return null
+            val base = slot.scoreNext(logits)
+            val mark = model.token(marks.maxBy { logits[it] })
+            val peak = endings.maxOf { logits[it] }.toDouble()
+            val end = peak + ln(endings.sumOf { exp(logits[it] - peak) })
+            val lengthPenalty = if (options.alpha == 0.0) 1.0 else path.length.toDouble().pow(options.alpha)
+            val text = path.render(mark, capitalize = true, fill = false)
+            // Never a sentence that is not a reading of what was typed. A slot stands for a name not yet typed.
+            if (options.fixes && "___" !in text && !ExpandGrammar.matches(short, text)) continue
+            val display = if (options.capitalizeFirst) text else path.render(mark, capitalize = false, fill = false)
+            finished.add(Result(text, (base + end) / lengthPenalty, display, path.render(mark, options.capitalizeFirst, fill = true),
+                path.slots, path.expanded, path.spelled))
+            // Dropping echoes can remove results below the cut, so it keeps every ending.
+            if (options.alpha == 0.0 && !options.dropEchoes && finished.size == n && finished.distinctBy { it.text }.size == n) {
+                cutoff = finished.minOf { it.score }
+            }
+        }
+        val ranked = finished.sortedByDescending { it.score }.distinctBy { it.text }
+        return (if (options.dropEchoes) withoutEchoes(ranked) else ranked).take(n)
+    }
+
+    /** How a word was read: from one initial, as a whole chunk (a spelled word or a number), or as a name slot. */
+    private enum class Reading { INITIAL, WHOLE, SLOT }
+
+    private class Path(val parent: Path?, val word: String, reading: Reading, spelledWord: Boolean) {
+        val nameSlot = reading == Reading.SLOT
+        val length: Int = (parent?.length ?: 0) + 1
+        val slots: Int = (parent?.slots ?: 0) + if (nameSlot) 1 else 0
+        /** Some word came from an initial. */
+        val expanded: Boolean = (parent?.expanded ?: false) || reading == Reading.INITIAL
+        /** Every word not from an initial is one the person spelled out (no slot, no unknown run of initials). */
+        val spelled: Boolean = (parent?.spelled ?: true) && (reading == Reading.INITIAL || (reading == Reading.WHOLE && spelledWord))
+        private val hash: Int = (parent?.hash ?: 1) * 31 + word.hashCode()
+
+        /** The same words in the same order: one history, whichever way the short form was read. */
+        fun sameWords(other: Path): Boolean {
+            if (length != other.length || hash != other.hash) return false
+            var a: Path? = this
+            var b: Path? = other
+            while (a != null && b != null) {
+                if (a === b) return true
+                if (a.word != b.word) return false
+                a = a.parent
+                b = b.parent
+            }
+            return a == null && b == null
+        }
+
+        /**
+         * The sentence, ending with [mark]: "i" forms capitalized, and the first word too when [capitalize]. With
+         * [fill] each name slot is its typed capital alone, for the person to finish in the field.
+         */
+        fun render(mark: String, capitalize: Boolean, fill: Boolean): String {
+            val words = ArrayDeque<String>()
+            var path: Path? = this
+            while (path != null) {
+                val w = if (fill && path.nameSlot) path.word.removeSuffix(SLOT_MARK) else path.word
+                words.addFirst(when {
+                    w == "i" || w.startsWith("i'") -> "I" + w.substring(1)
+                    capitalize && path.parent == null && Character.isLetter(w.codePointAt(0)) -> {
+                        val first = Character.charCount(w.codePointAt(0))
+                        w.substring(0, first).uppercase() + w.substring(first)
+                    }
+                    else -> w
+                })
+                path = path.parent
+            }
+            return words.joinToString(" ", postfix = mark)
+        }
+    }
+
+    private class Slot(val session: CifgModel.Session) {
+        var parent: Slot? = null
+        var path: Path? = null
+        var literal: String? = null
+        var reading = Reading.INITIAL
+        var spelled = false
+        var token = -1
+        var score = 0.0
+
+        /** Consume the retained move. Add a token's logit to this base to score its extension. */
+        fun scoreNext(logits: FloatArray): Double {
+            if (token >= 0) session.append(token)
+            token = -1
+            session.logits(logits)
+            return score - logPartition(logits)
+        }
+    }
+
+    /**
+     * The hypotheses waiting at one position. Each position that sends hypotheses here keeps only its own best
+     * [width] (the Python search's per-step cut, duplicates included) in [batch]; [saveParents] files them in
+     * [slots], and [settle] sorts, merges identical histories and cuts when the position's turn comes, as Python does
+     * when it pops the position.
+     */
+    private inner class Beam(val width: Int, val pool: ArrayDeque<Slot>, val scratchOwner: CifgModel.Session) {
+        val slots = ArrayList<Slot>()
+        private val batch = ArrayList<Slot>()
+
+        fun beats(upperBound: Double): Boolean = batch.size == width && batch.last().score > upperBound
+
+        fun offer(parent: Slot, token: Int, literal: String?, score: Double, reading: Reading = Reading.INITIAL, spelled: Boolean = false) {
+            val full = batch.size == width
+            if (full && score <= batch.last().score) return
+            val slot = if (full) batch.removeAt(width - 1) else pool.removeLastOrNull() ?: Slot(scratchOwner.newBeamSlot())
+            slot.parent = parent
+            slot.token = token
+            slot.literal = literal
+            slot.reading = reading
+            slot.spelled = spelled
+            slot.score = score
+            var pos = batch.size
+            while (pos > 0 && batch[pos - 1].score < score) pos--
+            batch.add(pos, slot)
+        }
+
+        /** Copy each kept hypothesis's parent state, before the parents are reused. */
+        fun saveParents() {
+            for (slot in batch) {
+                val parent = slot.parent ?: continue
+                parent.session.copyStateTo(slot.session)
+                slot.path = Path(parent.path, slot.literal ?: model.token(slot.token), slot.reading, slot.spelled)
+                slot.parent = null
+            }
+            slots.addAll(batch)
+            batch.clear()
+        }
+
+        /** Best first (ties keep their arrival order); with [dedupe] one per history; with [cut] at most [width]. */
+        fun settle(dedupe: Boolean, cut: Boolean) {
+            slots.sortWith(compareByDescending { it.score })
+            if (dedupe) {
+                var kept = 0
+                for (i in slots.indices) {
+                    val slot = slots[i]
+                    val path = slot.path
+                    val seen = path != null && (0 until kept).any { slots[it].path?.sameWords(path) == true }
+                    if (seen) recycle(slot) else slots[kept++] = slot
+                }
+                while (slots.size > kept) slots.removeAt(slots.size - 1)
+            }
+            if (cut) while (slots.size > width) recycle(slots.removeAt(slots.size - 1))
+        }
+
+        fun recycle(slot: Slot) {
+            slot.path = null
+            slot.parent = null
+            slot.token = -1
+            pool.addLast(slot)
+        }
+    }
+
+    private class Step(val initial: Int = -1, val number: String? = null, var whole: Whole? = null, val slot: String? = null)
+
+    /** A chunk read as one whole word: these ids, shown as [literal] when [keepTyped] or for `<unk>`. */
+    private class Whole(val ids: IntArray, val literal: String, val keepTyped: Boolean, val end: Int) {
+        fun shown(id: Int, unk: Int): String? = literal.takeIf { keepTyped || id == unk }
+
+        /** Typed like a name: a capital, then two or more letters none of them capitals ("Zorvella", not "tysm" or "OK"). */
+        val nameLike: Boolean = literal.codePointCount(0, literal.length) >= 2 && Character.isUpperCase(literal.codePointAt(0)) &&
+            literal.drop(Character.charCount(literal.codePointAt(0))).none { it.isUpperCase() } &&
+            literal.codePoints().filter { Character.isLetter(it) }.count() >= 3
+    }
+
+    private class Chunk(val raw: String, val pieces: List<String>)
+
+    /**
+     * The short form as Python reads it: split on spaces as typed, each part folded, and the first chunk of letters
+     * and numbers kept from each part, so a character that folds to a space (U+00A8, U+00B4) drops the rest of its part.
+     */
+    private fun chunks(short: String): List<Chunk> = ExpandGrammar.SPACE.split(short).filter { it.isNotEmpty() }.mapNotNull { part ->
+        ExpandGrammar.SPACE.split(ExpandGrammar.fold(part)).asSequence()
+            .map { sub -> ExpandGrammar.PIECE.findAll(sub).map { it.value }.toList() }
+            .firstOrNull { it.isNotEmpty() }
+            ?.let { Chunk(part, it) }
+    }
+
+    private fun parse(short: String, options: Options): List<Step> {
+        val chunks = chunks(short)
+        val steps = ArrayList<Step>()
+        for (chunk in chunks) {
+            val single = chunk.pieces.size == 1
+            val typed = if (options.asTyped && single) chunk.raw else null
+            val keepTyped = typed != null && (typed != typed.lowercase() || typed.any { it.code >= 128 })
+            // A capital typed as an initial is a name slot, when the typed letters line up with the folded ones.
+            val typedLetters = if (options.nameSlots) chunk.raw.codePoints().filter { Character.isLetter(it) }.toArray() else null
+            val folded = chunk.pieces.filterNot(::isNumber).sumOf { letters(it).let { l -> l.codePointCount(0, l.length) } }
+            val capitals = typedLetters?.takeIf { it.size == folded }
+            var before = 0
+            for (piece in chunk.pieces) {
+                if (isNumber(piece)) {
+                    steps.add(Step(number = piece))
+                    continue
+                }
+                val start = steps.size
+                val letters = letters(piece)
+                var offset = 0
+                while (offset < letters.length) {
+                    val cp = letters.codePointAt(offset)
+                    val capital = capitals?.get(before + steps.size - start)?.takeIf { Character.isUpperCase(it) }
+                    steps.add(Step(initial = cp, slot = capital?.let { String(Character.toChars(it)) + SLOT_MARK }))
+                    offset += Character.charCount(cp)
+                }
+                val length = steps.size - start
+                before += length
+                if (!single || (length == 1 && chunks.size > 1)) continue
+                val spelling = if (options.fixes) ExpandGrammar.spelledKey(piece) else letters
+                val exact = model.idOf(piece).takeUnless { it == model.unkId }
+                val ids = listOfNotNull(exact, bySpelling[spelling]).distinct().toIntArray()
+                val literal = typed ?: piece
+                if (ids.isNotEmpty()) steps[start].whole = Whole(ids, literal, keepTyped, steps.size)
+                else if (length > 2 && chunks.size > 1) steps[start].whole = Whole(intArrayOf(model.unkId), literal, keepTyped, steps.size)
+            }
+        }
+        return steps
+    }
+
+    companion object {
+        /**
+         * [results] without echoes while any of them expands something ([Options.dropEchoes]): a caller that filters
+         * results further (the keyboard drops words it would not suggest) runs this after its own filter, so an echo
+         * stands in only when nothing that expands is left.
+         */
+        fun withoutEchoes(results: List<Result>): List<Result> =
+            if (results.any { it.expanded }) results.filter { it.expanded || it.spelled } else results
+
+        private val NO_IDS = IntArray(0)
+        private const val SLOT_MARK = "___"
+
+        /** The longest short form read at all. The keyboard sends at most about 60 characters. */
+        private const val MAX_SHORT_CHARS = 1_000
+
+        private fun isNumber(piece: String) = ExpandGrammar.digitFirst(piece)
+
+        private fun letters(piece: String) = piece.replace("'", "").replace("-", "")
+
+        private fun logPartition(logits: FloatArray): Double {
+            val peak = logits.max().toDouble()
+            var sum = 0.0
+            for (logit in logits) sum += exp(logit - peak)
+            return peak + ln(sum)
+        }
+    }
+}

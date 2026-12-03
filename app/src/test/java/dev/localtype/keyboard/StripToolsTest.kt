@@ -19,7 +19,7 @@ class StripToolsTest {
         assertFalse(StripTools.allowed(StripTool.TEXT_EFFECTS, state.copy(learning = false)))
         assertFalse(StripTools.allowed(StripTool.TEXT_EFFECTS, state.copy(terminal = true)))
     }
-    private val everything = StripTools.Field(voice = true, proofread = true, passwords = true)
+    private val everything = StripTools.Field(voice = true, proofread = true, passwords = true, expand = true)
     /** Android 10 and older: no inline chips, so no Passwords & cards. */
     private val beforeAndroid11 = StripTools.Field(voice = true, proofread = true, passwords = false)
     private val plain = GestureRules.State(enabled = false)
@@ -30,7 +30,7 @@ class StripToolsTest {
         assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.EMOJI, StripTool.VOICE, StripTool.SETTINGS), StripTools.row(360, everything))
         assertEquals(7, StripTools.cells(411))
         assertEquals(
-            listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.EMOJI, StripTool.VOICE, StripTool.UNDO, StripTool.SETTINGS),
+            listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.EMOJI, StripTool.VOICE, StripTool.EXPAND, StripTool.SETTINGS),
             StripTools.row(411, everything),
         )
     }
@@ -50,10 +50,11 @@ class StripToolsTest {
     }
 
     @Test
-    fun `the built-in row begins Clipboard, Passwords and cards, Emoji, Voice, Undo, Proofread`() {
+    fun `the built-in row begins Clipboard, Passwords and cards, Emoji, Voice, Expand, Undo, Proofread`() {
         assertEquals(
-            listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.EMOJI, StripTool.VOICE, StripTool.UNDO, StripTool.PROOFREAD),
-            StripTools.ROW_ORDER.take(6),
+            listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.EMOJI, StripTool.VOICE, StripTool.EXPAND, StripTool.UNDO,
+                StripTool.PROOFREAD),
+            StripTools.ROW_ORDER.take(7),
         )
     }
 
@@ -153,7 +154,7 @@ class StripToolsTest {
         assertEquals(StripTools.rowOrder(saved), StripTools.described(saved, models = true))
         assertEquals(listOf(StripTool.CLIPBOARD, StripTool.EMOJI, StripTool.UNDO), StripTools.described(saved, models = false))
         // Those are exactly the tools a field offers only where proofreading is.
-        val noModel = StripTools.Field(voice = true, proofread = false, passwords = true)
+        val noModel = StripTools.Field(voice = true, proofread = false, passwords = true, expand = true)
         assertEquals(StripTool.entries.filter { !StripTools.offered(it, noModel) }, listOf(StripTool.PROOFREAD) + rewrites)
         // Reset the tools row's summary goes through it.
         val screen = java.io.File("src/main/java/dev/localtype/keyboard/SettingsActivity.kt").readText()
@@ -168,8 +169,8 @@ class StripToolsTest {
         assertEquals(5, StripTools.cells(width))
         assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.VOICE, StripTool.SETTINGS),
             StripTools.row(width, everything, inStrip = setOf(StripTool.EMOJI)))
-        // 411 dp still has room for Undo.
-        assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.VOICE, StripTool.UNDO, StripTool.SETTINGS),
+        // 411 dp still has room for Expand; Undo is under More.
+        assertEquals(listOf(StripTool.CLIPBOARD, StripTool.PASSWORDS, StripTool.VOICE, StripTool.EXPAND, StripTool.SETTINGS),
             StripTools.row(StripTools.rowWidth(411, emojiButton = true), everything, inStrip = setOf(StripTool.EMOJI)))
         // A row someone pinned Emoji into loses only that tile while the face shows.
         val saved = listOf(StripTool.EMOJI, StripTool.UNDO)

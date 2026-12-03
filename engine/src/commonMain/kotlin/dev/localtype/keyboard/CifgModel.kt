@@ -97,11 +97,17 @@ class CifgModel private constructor(
      * the new window from `<s>`: about 33 steps. The loops in [advance], [logits] and [topWords]
      * allocate nothing; only the returned lists do.
      */
-    inner class Session constructor() {
+    inner class Session private constructor(
+        private val gates: FloatArray,
+        private val hiddenOut: FloatArray,
+    ) {
+        constructor() : this(FloatArray(3 * hidden), FloatArray(hidden))
+
+        /** Sibling for a serial beam search. Only transient step scratch is shared. */
+        internal fun newBeamSlot(): Session = Session(gates, hiddenOut)
+
         private val cell = FloatArray(hidden)
         private val out = FloatArray(embedDim)
-        private val gates = FloatArray(3 * hidden)
-        private val hiddenOut = FloatArray(hidden)
         private var read = IntArray(CifgTokenizer.CONTEXT_TOKENS)
         private var readCount = 0
         private var topIds = IntArray(8)
@@ -110,6 +116,27 @@ class CifgModel private constructor(
         /** Cell steps the last [advance] ran: the whole context after [reset], or only what was new. */
         var lastSteps = 0
             private set
+
+        /** Independent continuation, including the context prefix cached by [advance]. Weights are shared. */
+        fun fork(): Session = newSession().also { copyStateTo(it) }
+
+        /** Reuse a session of this model as a beam slot. Scratch and ranking buffers need no copy. */
+        internal fun copyStateTo(target: Session) {
+            cell.copyInto(target.cell)
+            out.copyInto(target.out)
+            if (target.read.size < readCount) target.read = IntArray(readCount)
+            read.copyInto(target.read, endIndex = readCount)
+            target.readCount = readCount
+            target.lastSteps = lastSteps
+        }
+
+        /** Extend the cached context without constructing and comparing a fresh prefix array. */
+        internal fun append(id: Int) {
+            if (readCount == read.size) read = read.copyOf(read.size * 2)
+            step(id)
+            read[readCount++] = id
+            lastSteps = 1
+        }
 
         /** Forgets the state, so the next [advance] starts from `<s>` again. */
         fun reset() {
@@ -142,7 +169,33 @@ class CifgModel private constructor(
         /** Every token's logit after the last [advance], into [into] (size [vocabSize]). */
         fun logits(into: FloatArray) {
             require(into.size >= vocabSize)
-            for (v in 0 until vocabSize) into[v] = score(v)
+            // Four independent dot products share the state load. The CPU can overlap them
+            // without reassociating a single word's additions or copying the embedding.
+            val e = embedDim
+            var id = 0
+            while (id <= vocabSize - 4) {
+                val row0 = embeddingAt + id * e
+                val row1 = row0 + e
+                val row2 = row1 + e
+                val row3 = row2 + e
+                var sum0 = 0f
+                var sum1 = 0f
+                var sum2 = 0f
+                var sum3 = 0f
+                for (k in 0 until e) {
+                    val x = out[k]
+                    sum0 += x * blob[row0 + k]
+                    sum1 += x * blob[row1 + k]
+                    sum2 += x * blob[row2 + k]
+                    sum3 += x * blob[row3 + k]
+                }
+                into[id] = sum0 * embeddingScale[id]
+                into[id + 1] = sum1 * embeddingScale[id + 1]
+                into[id + 2] = sum2 * embeddingScale[id + 2]
+                into[id + 3] = sum3 * embeddingScale[id + 3]
+                id += 4
+            }
+            for (last in id until vocabSize) into[last] = score(last)
         }
 
         /**
@@ -223,7 +276,7 @@ class CifgModel private constructor(
         }
 
         /** The tied output layer for one token: the projected state against its embedding row. */
-        private fun score(id: Int): Float {
+        internal fun score(id: Int): Float {
             var acc = 0f
             val row = embeddingAt + id * embedDim
             for (k in 0 until embedDim) acc += out[k] * blob[row + k]

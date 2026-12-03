@@ -5,4 +5,5 @@
     <string-array name="tips_suggestions">
         <item>Tap a word in quotes|Keeps your spelling, and stops it being corrected.</item>
     </string-array>
+    <string name="more_words_button_body">The arrows at the start of the suggestion strip show the next three words ranked for this spot, then the next three, then the first ones again. They come from Chime, your learned words and the word lists on this phone; no model is asked.</string>
 </resources>

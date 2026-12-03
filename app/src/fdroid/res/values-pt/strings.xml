@@ -4,4 +4,5 @@
     <string-array name="tips_suggestions">
         <item>Toque em uma palavra entre aspas|Mantém sua grafia e impede que ela seja corrigida.</item>
     </string-array>
+    <string name="more_words_button_body">As setas no início da barra de sugestões mostram as três palavras seguintes para este ponto, depois as três seguintes e então as primeiras de novo. Elas vêm do Chime, das suas palavras aprendidas e das listas de palavras do telefone; nenhum modelo é consultado.</string>
 </resources>
