@@ -6,7 +6,8 @@
   "weights_f32.npz": "ba9622c64043bfaa0e7a9bd6373f694bd1bc1b91b7281838ebc34a34343923c1",
   "weights_int8.npz": "a0ab303649e120113bfe105eaf8123f3cc8348a62935aa5fcbf9fc549c5a63bd",
   "cifg_int8.bin": "55795f14a9cb11ee419e8b33bec749199811fc6fbefa1efbb89bdd6e22c39b53",
-  "vocab.txt": "f947a7a9b8c490dfa6577e54eca7ae9bd427e39a1bfe087a3667f75398a262a1"
+  "vocab.txt": "f947a7a9b8c490dfa6577e54eca7ae9bd427e39a1bfe087a3667f75398a262a1",
+  "expand_names_en.txt": "d3a87a2d56eea94a6daa319cf15d5ae572a5f17058f5fd54f1593111728ea8ce"
  },
  "mode": "initials",
  "n": 5,
@@ -14,11 +15,11 @@
  "alpha": 0.0,
  "fixture_notes": {
   "source": "The Chime 2 export of run chime-s7-g1-c4-filtered-full; the SHA-256 values above are of its files.",
-  "method": "Handwritten inputs, run through expand_scored in initials mode. A case without 'options' is plain initials mode (default Options apart from beam and alpha). A case with 'options' turns those Options switches on: 'fixes' (decoder corrections), 'as_typed' (spelled words shown as typed) and 'name_slots' (a capital initial is a name left open). Beam and alpha are the file's unless the case names its own. Typo repair, name blocking and keyword mode are not covered. It returns the first score per distinct surface, best first.",
+  "method": "Handwritten inputs, run through expand_scored in initials mode. A case without 'options' is plain initials mode (default Options apart from beam and alpha). A case with 'options' turns those Options switches on: 'fixes' (decoder corrections), 'as_typed' (spelled words shown as typed) and 'name_slots' (a capital initial is a name left open), and from December 7, 2026 'block_names' (a listed word is never offered for a bare initial; the list is the keyboard's bundled expand_names_en.txt, whose SHA-256 is above, given to Chime.set_names: first names less some ordinary words, with their possessive and s forms). Beam and alpha are the file's unless the case names its own. Typo repair and keyword mode are not covered. It returns the first score per distinct surface, best first.",
   "float32": "Stock Chime 2 Python search. Plain cases only.",
   "dequantized_int8": "Same Python search with each exported int8 matrix multiplied by its per-row float32 scale (in float32) and the exported float32 bias. Use this column to test the engine against the same weights.",
   "grammar": "grammar.matches(short, phrase, 'initials') for each pair; the Kotlin grammar port must give the same answer.",
-  "verification": "The first 33 cases were made on 2026-11-30 from the search before the audit (b0626199) and regenerated on 2026-12-01 from the audited search (PR 436, merge 16dab7e6), identical in text and score bits. On 2026-12-03 this script regenerated them identically again (--check) and added the option and grammar cases.",
+  "verification": "The first 33 cases were made on 2026-11-30 from the search before the audit (b0626199) and regenerated on 2026-12-01 from the audited search (PR 436, merge 16dab7e6), identical in text and score bits. On 2026-12-03 this script regenerated them identically again (--check) and added the option and grammar cases. On 2026-12-07 it regenerated every earlier case identically (--check compares them all) and added the name-blocking cases, written again the same day when the bundled list changed.",
   "limits": "The Kotlin test targets the bundled int8 weights, requires exact rank and text, and allows 0.001 absolute error per score. Desktop JVM timing and phone timing are separate measurements."
  },
  "cases": [
@@ -4405,6 +4406,755 @@
     {"text": "Resign the car.", "score": -22.83910298347473},
     {"text": "Resign the card.", "score": -22.95986694097519},
     {"text": "Resign this contract.", "score": -23.07268598675728}
+   ]
+  },
+  {
+   "short": "hi j",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "He's in jail.", "score": -8.628431992983124},
+    {"text": "He is jealous.", "score": -9.168079283496075},
+    {"text": "How is javascript?", "score": -9.886389404575988},
+    {"text": "Haha I just.", "score": -10.47081466144791},
+    {"text": "He is just.", "score": -10.900756368842444}
+   ]
+  },
+  {
+   "short": "mnij",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "My name is j.", "score": -8.641293995082378},
+    {"text": "My name is jojo.", "score": -9.495189726352692},
+    {"text": "My name is jr.", "score": -9.558868035674095},
+    {"text": "My name is japanese.", "score": -9.621454685926437},
+    {"text": "My name is junior.", "score": -9.77044951915741}
+   ]
+  },
+  {
+   "short": "ty s",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so.", "score": -8.138260681304795},
+    {"text": "Thank you sir.", "score": -8.181204774599234},
+    {"text": "Then you should.", "score": -8.476027679532713},
+    {"text": "Then you'll see.", "score": -8.63910478286445},
+    {"text": "Thank you son.", "score": -8.687142101950412}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you should ask me.", "score": -9.246560098074701},
+    {"text": "Then you'll see a movie.", "score": -9.511160316764382},
+    {"text": "Thank you sam.", "score": -9.57817491263224},
+    {"text": "Then you'll see a mistake.", "score": -9.601946666575147},
+    {"text": "Then you'll see a man.", "score": -9.640756280772532}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you S___ and mr.", "score": -9.473453581549244},
+    {"text": "Thank you Sam.", "score": -9.57817491263224},
+    {"text": "Thank you S___ and mercy.", "score": -9.990206623043079},
+    {"text": "Thank you S___ and mrs.", "score": -10.013025018454035},
+    {"text": "Thank you S___ and m.", "score": -10.075376458777884}
+   ]
+  },
+  {
+   "short": "hi m",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "He is married.", "score": -8.243567092335482},
+    {"text": "Hi mrs.", "score": -8.257429410432355},
+    {"text": "Hi man.", "score": -8.349407605365876},
+    {"text": "Hi mr.", "score": -8.988856292982264},
+    {"text": "Hi mom!", "score": -9.124418312153235}
+   ]
+  },
+  {
+   "short": "ilu j",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Ilu j.", "score": -8.975398203660145},
+    {"text": "Ilu jr.", "score": -10.040145502854037},
+    {"text": "Ilu justice.", "score": -10.29791432179436},
+    {"text": "Ilu juice.", "score": -10.436886979850666},
+    {"text": "Ilu jam.", "score": -10.542723532726615}
+   ]
+  },
+  {
+   "short": "htk",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Here's the key.", "score": -8.600057865554701},
+    {"text": "He's the king.", "score": -9.202250704532306},
+    {"text": "Here's the keys.", "score": -9.288434754805563},
+    {"text": "Hey there kiddo!", "score": -9.371743309457662},
+    {"text": "He's the key.", "score": -9.589034477756016}
+   ]
+  },
+  {
+   "short": "tpia",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "This place is amazing!", "score": -6.524013876914978},
+    {"text": "This place is awesome!", "score": -7.417478039860725},
+    {"text": "The problem is about.", "score": -9.482476949691772},
+    {"text": "The party is about.", "score": -9.631456851959229},
+    {"text": "This place is a.", "score": -9.761549472808838}
+   ]
+  },
+  {
+   "short": "cu s",
+   "context": "See you at the station.",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Coming up soon.", "score": -8.705604925000028},
+    {"text": "Catch up soon!", "score": -8.960781958575886},
+    {"text": "Call u soon.", "score": -9.954136665050832},
+    {"text": "Call up soon.", "score": -10.234347224807179},
+    {"text": "Call us soon.", "score": -10.357940884997667}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so much W___!", "score": -4.856634868761508},
+    {"text": "Tysm W___.", "score": -5.88057865652009},
+    {"text": "Thank you so many W___!", "score": -6.3068396828251165},
+    {"text": "Thank you so mr W___!", "score": -8.192876883491078},
+    {"text": "Thank you so man W___.", "score": -8.881777566819112}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Why did you want to go?", "score": -6.60321167743379},
+    {"text": "Why don't you want to go?", "score": -6.672430638080201}
+   ]
+  },
+  {
+   "short": "iwbt",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "I will be there.", "score": -6.097162425518036},
+    {"text": "I won't be there.", "score": -7.213280946016312},
+    {"text": "It will be there.", "score": -7.540756404399872},
+    {"text": "It will be three.", "score": -8.258841037750244},
+    {"text": "It will be time.", "score": -8.315045475959778}
+   ]
+  },
+  {
+   "short": "hi john",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi john!", "score": -8.17131706636061},
+    {"text": "He is jealous of his name.", "score": -9.622996821597964},
+    {"text": "He is john.", "score": -9.75294884348274},
+    {"text": "He is jealous of her name.", "score": -10.115744728477706},
+    {"text": "He is just on him now.", "score": -10.459339964754982}
+   ]
+  },
+  {
+   "short": "j",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Jealous?", "score": -10.82302138209343},
+    {"text": "J.", "score": -11.135213613510132},
+    {"text": "Just?", "score": -11.381957530975342},
+    {"text": "Japanese.", "score": -13.01798152923584},
+    {"text": "Japan.", "score": -13.47973346710205}
+   ]
+  },
+  {
+   "short": "s S",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "She's S___.", "score": -7.187707824273373},
+    {"text": "S S___.", "score": -7.611213814479876},
+    {"text": "Sorry S___.", "score": -7.849268065707593},
+    {"text": "She S___.", "score": -7.874072497580618},
+    {"text": "So S___?", "score": -8.150341717821647}
+   ]
+  },
+  {
+   "short": "ty j",
+   "context": "",
+   "beam": 16,
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "That's your job.", "score": -9.291452977339306},
+    {"text": "Thank you jj!", "score": -9.792028452912309},
+    {"text": "Thank you junior.", "score": -10.50496901375632},
+    {"text": "Thank you joy.", "score": -10.640707968523994},
+    {"text": "Thank you j.", "score": -10.706069771047416}
+   ]
+  },
+  {
+   "short": "hi j",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "He's in jail.", "score": -8.628431992983124},
+    {"text": "He is jealous.", "score": -9.168079283496075},
+    {"text": "He's in japan.", "score": -9.168799972674334},
+    {"text": "He is japanese.", "score": -9.234573558256464},
+    {"text": "He is jewish.", "score": -9.299370836696097}
+   ]
+  },
+  {
+   "short": "mnij",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "My name is j.", "score": -8.641293995082378},
+    {"text": "My name is jojo.", "score": -9.495189726352692},
+    {"text": "My name is jr.", "score": -9.558868035674095},
+    {"text": "My name is japanese.", "score": -9.621454685926437},
+    {"text": "My name is junior.", "score": -9.77044951915741}
+   ]
+  },
+  {
+   "short": "ty s",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so.", "score": -8.138260681304795},
+    {"text": "Thank you sir.", "score": -8.181204774599234},
+    {"text": "Then you should.", "score": -8.476027679532713},
+    {"text": "Then you'll see.", "score": -8.63910478286445},
+    {"text": "Thank you son.", "score": -8.687142101950412}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you should ask me.", "score": -9.246560098074701},
+    {"text": "Then you'll see a movie.", "score": -9.511160316764382},
+    {"text": "Thank you sam.", "score": -9.57817491263224},
+    {"text": "Then you'll see a mistake.", "score": -9.601946666575147},
+    {"text": "Then you'll see a man.", "score": -9.640756280772532}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Then you S___ at me.", "score": -9.40306503509251},
+    {"text": "Thank you S___ and mr.", "score": -9.473453581549244},
+    {"text": "Thank you Sam.", "score": -9.57817491263224},
+    {"text": "Thank you S___ and mercy.", "score": -9.990206623043079},
+    {"text": "Thank you S___ and mrs.", "score": -10.013025018454035}
+   ]
+  },
+  {
+   "short": "hi m",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "He is muslim.", "score": -8.04437009181663},
+    {"text": "He invited me.", "score": -8.054096298574926},
+    {"text": "He is married.", "score": -8.243567092335482},
+    {"text": "Hi mrs.", "score": -8.257429410432355},
+    {"text": "Hi man.", "score": -8.349407605365876}
+   ]
+  },
+  {
+   "short": "ilu j",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Ilu j.", "score": -8.975398203660145},
+    {"text": "Ilu jr.", "score": -10.040145502854037},
+    {"text": "Ilu justice.", "score": -10.29791432179436},
+    {"text": "Ilu juice.", "score": -10.436886979850666},
+    {"text": "Ilu jam.", "score": -10.542723532726615}
+   ]
+  },
+  {
+   "short": "htk",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Here's the key.", "score": -8.600057865554701},
+    {"text": "He's the king.", "score": -9.202250704532306},
+    {"text": "Here's the keys.", "score": -9.288434754805563},
+    {"text": "Have to know.", "score": -9.343111482093157},
+    {"text": "Hey there kiddo!", "score": -9.371743309457662}
+   ]
+  },
+  {
+   "short": "tpia",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "This place is amazing!", "score": -6.524013876914978},
+    {"text": "This place is awesome!", "score": -7.417478039860725},
+    {"text": "The problem is all.", "score": -9.386180400848389},
+    {"text": "The problem is about.", "score": -9.482476949691772},
+    {"text": "The party is about.", "score": -9.631456851959229}
+   ]
+  },
+  {
+   "short": "cu s",
+   "context": "See you at the station.",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Coming up soon.", "score": -8.705604925000028},
+    {"text": "Catch up soon!", "score": -8.960781958575886},
+    {"text": "Call u soon.", "score": -9.954136665050832},
+    {"text": "Call up soon.", "score": -10.234347224807179},
+    {"text": "Call us soon.", "score": -10.357940884997667}
+   ]
+  },
+  {
+   "short": "tysm W",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so much W___!", "score": -4.856634868761508},
+    {"text": "Tysm W___.", "score": -5.88057865652009},
+    {"text": "Thank you so many W___!", "score": -6.3068396828251165},
+    {"text": "Thank you so mr W___!", "score": -8.192876883491078},
+    {"text": "Thank you soo much W___!", "score": -8.583188592840182}
+   ]
+  },
+  {
+   "short": "wdywtg",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Where do you want to go?", "score": -5.060331260799542},
+    {"text": "Why do you want to go?", "score": -5.646396780105144},
+    {"text": "When do you want to go?", "score": -5.959736217948213},
+    {"text": "Who do you want to go?", "score": -6.058366537858358},
+    {"text": "Where did you want to go?", "score": -6.558859114646536}
+   ]
+  },
+  {
+   "short": "iwbt",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "I will be there.", "score": -6.097162425518036},
+    {"text": "I won't be there.", "score": -7.213280946016312},
+    {"text": "It will be there.", "score": -7.540756404399872},
+    {"text": "I would be there.", "score": -7.672520756721497},
+    {"text": "I was born there.", "score": -7.677691489458084}
+   ]
+  },
+  {
+   "short": "hi john",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi john!", "score": -8.17131706636061},
+    {"text": "He is jealous of his name.", "score": -9.622996821597964},
+    {"text": "He is john.", "score": -9.75294884348274},
+    {"text": "He is jealous of her name.", "score": -10.115744728477706},
+    {"text": "He is just on him now.", "score": -10.459339964754982}
+   ]
+  },
+  {
+   "short": "j",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Jealous?", "score": -10.82302138209343},
+    {"text": "J.", "score": -11.135213613510132},
+    {"text": "Just?", "score": -11.381957530975342},
+    {"text": "Japanese.", "score": -13.01798152923584},
+    {"text": "Japan.", "score": -13.47973346710205}
+   ]
+  },
+  {
+   "short": "s S",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "She's S___.", "score": -7.187707824273373},
+    {"text": "S S___.", "score": -7.611213814479876},
+    {"text": "Sorry S___.", "score": -7.849268065707593},
+    {"text": "She S___.", "score": -7.874072497580618},
+    {"text": "So S___?", "score": -8.150341717821647}
+   ]
+  },
+  {
+   "short": "ty j",
+   "context": "",
+   "alpha": 0.5,
+   "options": {
+    "fixes": true,
+    "as_typed": true,
+    "name_slots": true,
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "That's your job.", "score": -9.291452977339306},
+    {"text": "Take your job.", "score": -9.321711013981966},
+    {"text": "Take your jacket.", "score": -9.324890202189879},
+    {"text": "Trust your judgment.", "score": -9.602614612265755},
+    {"text": "Thank you jj!", "score": -9.792028452912309}
+   ]
+  },
+  {
+   "short": "hi j",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "He's in jail.", "score": -14.944882601499557},
+    {"text": "He is jealous.", "score": -15.87957912683487},
+    {"text": "How is javascript?", "score": -17.12372875213623},
+    {"text": "Hi juz.", "score": -17.27090287208557},
+    {"text": "Hi jus.", "score": -17.28186297416687}
+   ]
+  },
+  {
+   "short": "mnij",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "My name is j.", "score": -17.282587990164757},
+    {"text": "My name is jojo.", "score": -18.990379452705383},
+    {"text": "My name is jr.", "score": -19.11773607134819},
+    {"text": "My name is japanese.", "score": -19.242909371852875},
+    {"text": "My name is junior.", "score": -19.54089903831482}
+   ]
+  },
+  {
+   "short": "ty s",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you so.", "score": -14.09588098526001},
+    {"text": "Thank you sir.", "score": -14.170262336730957},
+    {"text": "Then you should.", "score": -14.680910587310791},
+    {"text": "Then you'll see.", "score": -14.96336841583252},
+    {"text": "Thank you son.", "score": -15.046571493148804}
+   ]
+  },
+  {
+   "short": "ty sam",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you sam.", "score": -16.589885592460632},
+    {"text": "Then you should ask me.", "score": -20.675936937332153},
+    {"text": "Then you'll see a movie.", "score": -21.267601013183594},
+    {"text": "Then you'll see a mistake.", "score": -21.470605462789536},
+    {"text": "Then you'll see a man.", "score": -21.55738639831543}
+   ]
+  },
+  {
+   "short": "ty Sam",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Thank you sam.", "score": -16.589885592460632},
+    {"text": "Then you should ask me.", "score": -20.675936937332153},
+    {"text": "Then you'll see a movie.", "score": -21.267601013183594},
+    {"text": "Then you'll see a mistake.", "score": -21.470605462789536},
+    {"text": "Then you'll see a man.", "score": -21.55738639831543}
+   ]
+  },
+  {
+   "short": "hi m",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Hi mrs.", "score": -11.677768662571907},
+    {"text": "Hi man.", "score": -11.80784547328949},
+    {"text": "Hi mr.", "score": -12.712162479758263},
+    {"text": "Hi mom!", "score": -12.90387612581253},
+    {"text": "Hi ms.", "score": -13.52192771434784}
+   ]
+  },
+  {
+   "short": "ilu j",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Ilu j.", "score": -12.693129867315292},
+    {"text": "Ilu jr.", "score": -14.198909938335419},
+    {"text": "Ilu justice.", "score": -14.56345009803772},
+    {"text": "Ilu juice.", "score": -14.759987115859985},
+    {"text": "Ilu jam.", "score": -14.90966260433197}
+   ]
+  },
+  {
+   "short": "htk",
+   "context": "",
+   "beam": 16,
+   "options": {
+    "block_names": true
+   },
+   "dequantized_int8": [
+    {"text": "Here's the key.", "score": -14.895737171173096},
+    {"text": "He's the king.", "score": -15.93876576423645},
+    {"text": "Here's the keys.", "score": -16.0880409181118},
+    {"text": "Hey there kiddo!", "score": -16.232335567474365},
+    {"text": "He's the key.", "score": -16.608694911003113}
    ]
   }
  ],

@@ -58,6 +58,15 @@
     "notice": "licenses/Unicode-LICENSE.txt",
     "sourceSha256": "d74b1a29fb9ce37278826b4cd521e1fa6a9f5168740d441b1dc43232a8edc8f7"
   },
+  "expand_names_en.txt": {
+    "sha256": "d3a87a2d56eea94a6daa319cf15d5ae572a5f17058f5fd54f1593111728ea8ce",
+    "status": "reviewed-grant",
+    "license": "CC-BY-4.0",
+    "source": "SODA speaker names (allenai/soda, CC BY 4.0) that C4 web text capitalizes away from a sentence start (allenai/c4, ODC-BY 1.0), cut to the words of the bundled Chime model, less 126 ordinary words read off the list on 2026-12-07, plus the possessive and s forms of the names that Chime has as words; pins in distribution/source/expand-names/sources.json; scripts/build-expand-names.py",
+    "notice": "licenses/expand-names-NOTICE.txt",
+    "review": "Both sources are already recorded in model/licenses.md: SODA's card read 2026-10-03 (CC BY 4.0), C4's card and the Common Crawl terms read 2026-11-13 and 2026-11-14 and accepted as a source by Luke 2026-11-14. The file is 1,518 lowercase words (1,475 first names and 43 of their possessive and s forms) and holds no dialogue, sentence or count; from C4 and Chime only list membership is used. Added 2026-12-07 for Expand (0.5.70); this bundled use of the two sources is Luke's to confirm when he reviews the change",
+    "sourceSha256": "d3a87a2d56eea94a6daa319cf15d5ae572a5f17058f5fd54f1593111728ea8ce"
+  },
   "spellings_en_gb.txt": {
     "sha256": "8e1b80ad5fd196bcb878a922063fab3cfceb8e83b474a89b2d607ea9e3b70c2b",
     "status": "reviewed-grant",

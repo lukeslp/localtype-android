@@ -292,6 +292,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
      * words are, like the proofread row; [expandMessage] says "Expanding…" until the sentences come.
      */
     private var expandWorker: ExpandWorker? = null
+    /** Words autocorrect changed in the run being typed, so Expand can read the letters as typed. Memory only. */
+    private val expandCorrections = ExpandCorrections()
     private var expandRequest: ExpandRequest? = null
     private var expandResults: List<InitialsSearch.Result> = emptyList()
     private var expandId = 0L
@@ -1095,6 +1097,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         super.onStartInputView(info, restarting)
         closeTools()
         dismissExpand()
+        // Corrections recorded for Expand belong to the field session they were made in.
+        expandCorrections.clear()
         personalLearning.reset(if (restarting) PersonalContextTrace.ResetReason.RESTART else PersonalContextTrace.ResetReason.FIELD)
         completedPersonal = null
         personalWordOwned = false
@@ -1297,6 +1301,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // An offer made for this field's text is not shown over the next field, even for a frame.
         dropExpansion()
         typedRun.reset()
+        expandCorrections.clear()
         // Its chips go with it; Android answers again when a field is next shown.
         inlineAutofill?.clear()
         cleanedPaste = null
@@ -1338,6 +1343,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                     // known to be the ones before the caret.
                     personalLearning.reset(PersonalContextTrace.ResetReason.CURSOR)
                     pendingPeriodPersonalContext = emptyList()
+                    // Corrections recorded for Expand were placed by the old anchor: they are not known to be here.
+                    expandCorrections.clear()
                 } else {
                     if (received == observed) correctionDiagnostics.revisit(CorrectionDiagnostics.Revisit.SELECTION_READ_AGREES)
                     invalidateUnexplainedSelection()
@@ -1385,6 +1392,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         trace.revisit()
         // The run was typed where the caret was. The same letters standing somewhere else are not it.
         typedRun.reset()
+        expandCorrections.clear()
         updateShiftFromEditor()
     }
 
@@ -2075,6 +2083,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         gestureUndo = null
         if (!plainAppend) ownedSpacing.reset()
         if (!plainAppend && !keepsTypedRun) typedRun.reset()
+        // A correction Expand reads through stands only while no other edit reaches its word: one that starts at or
+        // before the word's end drops it, and so does any edit this keyboard cannot place.
+        if (!plainAppend && expandCorrections.size > 0) expandCorrections.edited(
+            editorEdits.expected?.takeIf { deletedBefore != null }?.let { minOf(it.start, it.end) - (deletedBefore ?: 0) })
         if (!handlingSpace) spaceProofread.reset()
         if (proofreading) { proofreadJob?.cancel(); dismissProposal() }
         verifiedWordReceipt = null
@@ -2840,6 +2852,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         personalLearning.reset(PersonalContextTrace.ResetReason.FIELD)
         personalWordOwned = false
         typedRun.reset()
+        // Sentences on screen were made from what was typed before this: they go with the record of it.
+        dismissExpand()
+        expandCorrections.clear()
         loggedFieldGate.finish()
         if (logAllowed) {
             PredictionLog.endField()
@@ -4096,11 +4111,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         if (proposalRow?.visibility == View.VISIBLE) { proofreadJob?.cancel(); dismissProposal() }
         if (!expandOffered()) return showGestureNotice(getString(R.string.gesture_not_here, getString(StripTool.EXPAND.label)))
         expandRuns++
-        // A space can autocorrect a short form as it is typed ("tysm " to "them "). While that correction can still be
-        // undone, the search reads what was typed; the field keeps what it shows until a sentence is tapped.
-        val fix = recentCorrection.undo?.takeIf {
-            recentCorrection.hasUndo(SystemClock.uptimeMillis()) && it.word.identity == correctionIdentity() && !it.word.grammar
-        }?.let { ExpandRequest.Typed(it.word.start, it.replacement, it.word.original) }
+        // A space can autocorrect a short form as it is typed ("tysm " to "them "). For as long as the corrected word
+        // stands untouched in the run, the search reads what was typed; the field keeps what it shows until a sentence
+        // is tapped.
+        val fix = expandCorrections.typed(correctionIdentity())
         // A read that disagrees with where the keyboard's own edits left the caret may trail the field: refuse it.
         val resynced = expandUnverified != editorEdits.generation || editorEdits.expected != null
         val request = when (val capture = ExpandRequest.capture(editorEdits.generation, readEditorSnapshot(ExpandRequest.LIMIT), fix,
@@ -4121,7 +4135,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // leaves nothing that expands.
         val options = InitialsSearch.Options.KEYBOARD.copy(capitalizeFirst = request.sentenceStart, dropEchoes = false)
         val worker = expandWorker ?: ExpandWorker(this, handler).also { expandWorker = it }
-        worker.expand(id, request.short, request.context, options) { answer -> onExpandAnswer(id, answer) }
+        // The worker has the names list and makes the search form with it (a listed first name that starts the sentence
+        // keeps its capital). It is handed the typed run, not the request, and lets go of it when cancelled.
+        worker.expand(id, request.typed, request.sentenceStart, request.context, options) { answer -> onExpandAnswer(id, answer) }
     }
 
     /** The worker's answer, shown only while it is for the latest request in the same field. */
@@ -4137,7 +4153,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         when (answer) {
             is ExpandWorker.Answer.Found -> {
                 expandLastMs = answer.millis
-                val shown = request.choose(answer.results, ::expandExcluded)
+                val shown = request.choose(answer.results, answer.alternative, ::expandExcluded)
                 if (shown.isNotEmpty()) showExpandChoices(shown) else {
                     expandNone++
                     dismissExpand()
@@ -4260,6 +4276,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val edit = request.replacement(result.inserted)
         // A correction the run held is gone with the run: Delete right after takes back the sentence, not that.
         cancelRecentCorrection()
+        expandCorrections.clear()
         personalWordOwned = false
         personalLearning.reset(PersonalContextTrace.ResetReason.PASTE)
         lastAutocorrect = null
@@ -5662,6 +5679,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         boundaryPersonalContext = emptyList()
         completedPersonal = null
         cancelRecentCorrection()
+        // Expand's row, its request and any answer waiting were made from typed letters that are now forgotten.
+        dismissExpand()
+        expandCorrections.clear()
         // Forget learned words clears the offsets' file with the pairs; a forgotten single pair leaves offsets.
         touchOffsetStore.load(touchOffsets)
         localModel = buildLocalModel()
@@ -6345,6 +6365,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         if (edit.corrected) {
             correctionPersonal = completedPersonal
             recentCorrection.applied(word, replacement, SystemClock.uptimeMillis(), following = "")
+            // Expand reads this word as typed for as long as it stands in the run, only where Expand is offered.
+            if (expandOffered()) expandCorrections.corrected(word.identity, start, original, replacement)
             logRepair(word, replacement, 'P')
             showCorrectionFeedback(original, replacement, offered = false)
             handler.removeCallbacks(expireCorrectionUndo)
@@ -6404,6 +6426,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val ic = currentInputConnection ?: return false
         if (automatic && (Build.VERSION.SDK_INT < 34 || !rangeEditorQualified())) return false
         resetNeuralSession()
+        // A repair or an undo rewrites text behind the caret: a correction Expand reads through at or after it is gone.
+        expandCorrections.edited(edit.start)
         editorEdits.select(edit.start, edit.end)
         editorEdits.edit(0, 0, edit.text.length + initial.selection.end - edit.end)
         ic.beginBatchEdit()
@@ -6451,6 +6475,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             personalLearning.reset(PersonalContextTrace.ResetReason.UNVERIFIABLE)
         }
         recentCorrection.applied(word, fix, SystemClock.uptimeMillis())
+        if (!word.grammar && expandOffered()) expandCorrections.corrected(word.identity, word.start, word.original, fix)
         correctionOffer = null
         lastAutocorrect = null
         correctionDiagnostics.count(CorrectionDiagnostics.Reason.APPLIED)
@@ -7448,7 +7473,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             "endings=${DomainStore.tlds.size} remembering=$rememberDomains field=$hostField showing=${expansion?.kind} slot=$expansionSlot " +
             "chip=${hostChip?.visibility == View.VISIBLE} drawn=$expansionsShown taken=$expansionsTaken links=$linksCleaned run=${typedRun.length}")
         writer.println("expand offered=${expandOffered()} runs=$expandRuns shown=$expandShown taken=$expandTaken refused=$expandRefused " +
-            "none=$expandNone slow=$expandSlow lastMs=$expandLastMs showing=${expandRow?.visibility == View.VISIBLE}")
+            "none=$expandNone slow=$expandSlow lastMs=$expandLastMs showing=${expandRow?.visibility == View.VISIBLE} " +
+            "corrections=${expandCorrections.size}")
         for (stage in CorrectionDiagnostics.Stage.entries) {
             val timing = correctionDiagnostics.stageCpuSummary(stage)
             writer.println("correction_stage=$stage samples=${timing.first} p95_us=${timing.second / 1000} max_us=${timing.third / 1000}")

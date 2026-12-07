@@ -1,0 +1,50 @@
+{
+  "observed": "2026-12-07",
+  "raw": "The two source lists are kept outside the repository (the Expand research folder's names/ directory), each checked by its SHA-256 before the extract is rebuilt; only the extract, candidates.tsv, is in the repository.",
+  "rule": "model/expand/names.py strict(): a lowercase word that is a SODA speaker name in 5 or more dialogues and is on the web proper-noun list, minus NOT_NAMES. The bundled list keeps the ones that are words of the bundled Chime model, leaves off the ordinary words in scripts/build-expand-names.py (ORDINARY_WORDS: titles, kin, animals, landscape and the like, read off the list on 2026-12-07), and adds two forms of each name that stays when Chime has them as words: name + 's, and name + s when the web proper-noun list has that word too.",
+  "chime": {
+    "file": "app/src/main/assets/cifg_int8.bin",
+    "sha256": "55795f14a9cb11ee419e8b33bec749199811fc6fbefa1efbb89bdd6e22c39b53",
+    "used": "its vocabulary only: the list is cut to words Chime can produce"
+  },
+  "sources": {
+    "soda-speaker-names": {
+      "name": "Speaker names in SODA (allenai/soda), counted by dialogue",
+      "file": "soda-speaker-names.tsv",
+      "sha256": "9be7be3aace05182dae20b7b25a64e349388764c56bd865981b8213317ba70bc",
+      "bytes": 133360,
+      "rows": 12143,
+      "made": "2026-11-30, for the Expand names report (model/expand/names.py). For each dialogue of the train, valid and test files, the distinct values of its speakers, PersonX, PersonY and PersonZ fields; a value that is one capital letter followed by lowercase letters is a name, counted once per dialogue. The script was a one-off and is not in the repository; a recount on 2026-12-07 from the files below gave the same 12,143 names and counts.",
+      "from": {
+        "dataset": "https://huggingface.co/datasets/allenai/soda",
+        "revision": "fdc848ab0183208ea7808206c91c724414d0a071",
+        "train.parquet": "b21314575fdc4cbf9fc74f7af4854d55fba8cc9ba72f2f3791ae2df8b23032c4",
+        "valid.parquet": "3e813e5b14c4edca5849cb7922f9c38568ecb71f27931a7c4c29ec1160bd0d1c",
+        "test.parquet": "edd0a57b460fa7faa3782b332327f3a4bc9681dcaaec88e77727c47fd5870180"
+      },
+      "license": "CC BY 4.0",
+      "licensePage": "https://huggingface.co/datasets/allenai/soda",
+      "read": "2026-10-03 (model/licenses.md, SODA)",
+      "credit": "Kim et al., \"SODA: Million-scale Dialogue Distillation with Social Commonsense Contextualization\", arXiv:2212.10465. CC BY 4.0.",
+      "used": "which words are speaker names, and in how many dialogues; no dialogue text"
+    },
+    "c4-proper": {
+      "name": "Words that C4 web text capitalizes more often than not away from the start of a sentence",
+      "file": "c4-proper.txt",
+      "sha256": "ef0baf1c55628b1a7148ab7db3b3bc61fed7a1fffafc52265c64af92485a9082",
+      "bytes": 4643103,
+      "rows": 532578,
+      "made": "2026-11-14, by `model/message_filter.py pool` as proper.txt of the C4 sentence pool built for Chime 2's training filter: over 10,847,777 sentences from the two C4 files below, a lowercase word is listed when it is capitalized in more than 50% of its occurrences that do not start a sentence.",
+      "from": {
+        "dataset": "https://huggingface.co/datasets/allenai/c4 (en)",
+        "en/c4-train.00000-of-01024.json.gz": "8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9",
+        "en/c4-train.00001-of-01024.json.gz": "b945059cd1a343cabe311881b7840a6f0363f570e745a0eff0e687e266f6b55d"
+      },
+      "license": "ODC-BY 1.0 for the dataset; its card also binds users to the Common Crawl terms of use for the content",
+      "licensePage": "https://huggingface.co/datasets/allenai/c4",
+      "read": "2026-11-13 and 2026-11-14 (model/licenses.md, C4); accepted as a source by Luke on 2026-11-14",
+      "credit": "C4 (Raffel et al., \"Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer\", JMLR 21(140), 2020), English variant prepared by the Allen Institute for AI, ODC-BY 1.0; text drawn from Common Crawl.",
+      "used": "one fact per word, and per word with an s added: whether it is on the list; no sentence and no count"
+    }
+  }
+}

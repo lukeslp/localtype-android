@@ -9,6 +9,24 @@ import struct
 import zlib
 
 DATA = ('cifg_int8.bin', 'corpus_prior.bin', 'corpus_prior_es.bin', 'corpus_prior_pt.bin', 'swipe_en.bin')
+# Plain lists that are read with one of the data files above. They need no scan exception; they are checked here
+# because what they may hold depends on that file.
+LISTS = ('expand_names_en.txt',)
+
+
+def describe_list(name, data, model):
+    """A list tied to a data file: Expand's names and their forms are lowercase words of the bundled Chime model, sorted, one a line."""
+    if name != 'expand_names_en.txt':
+        raise ValueError('Unreviewed list: ' + name)
+    text = data.decode('utf-8')
+    names = text.split('\n')
+    if names.pop() != '' or names != sorted(set(names)) or any(n != n.lower() or n != n.strip() or not n for n in names):
+        raise ValueError('Names list is not sorted, lowercase, unique lines')
+    n_vocab = struct.unpack_from('<I', model, 20)[0]
+    missing = set(names) - set(model[-4 - n_vocab:-4].decode('utf-8').splitlines())
+    if missing:
+        raise ValueError('Names list holds %d words outside the Chime vocabulary' % len(missing))
+    return {'format': 'one lowercase word a line', 'lines': len(names), 'allInChimeVocabulary': True}
 
 
 def crc(data, endian):
@@ -90,7 +108,18 @@ def audit(root):
         if not notice.is_file():
             raise ValueError('Missing notice: ' + name)
         result[name] = dict(sha256=digest, bytes=len(data), license=entry['license'], **describe(name, data))
-    return {'data': result, 'catalogApproval': False,
+    lists = {}
+    for name in LISTS:
+        entry = assets[name]
+        data = (root / 'app/src/main/assets' / name).read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != entry['sha256'] or entry['status'] not in ('existing-grant', 'reviewed-grant'):
+            raise ValueError('Unreviewed or changed list: ' + name)
+        if not (root / 'app/src/main/assets' / entry['notice']).is_file():
+            raise ValueError('Missing notice: ' + name)
+        lists[name] = dict(sha256=digest, bytes=len(data), license=entry['license'],
+                           **describe_list(name, data, (root / 'app/src/main/assets/cifg_int8.bin').read_bytes()))
+    return {'data': result, 'lists': lists, 'catalogApproval': False,
             'pendingAssets': [name for name, entry in assets.items()
                               if entry['status'] not in ('existing-grant', 'reviewed-grant')]}
 

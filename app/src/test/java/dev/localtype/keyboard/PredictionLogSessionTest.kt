@@ -80,6 +80,65 @@ class PredictionLogSessionTest {
         }
     }
 
+    /**
+     * More suggestions pages the same ranking on and submits each page with branch P at the same (p, prefix) as the
+     * strip's first offer. Until 0.5.70 the page merged into that offer, so the stored N record carried the page's
+     * slots and src3 and the replay read them as the first strip.
+     */
+    @Test
+    fun `a later More suggestions page leaves the first strip's offer as it was`() {
+        val s = Script()
+        s.field()
+        val ranked = listOf("the" to 100, "hello" to 90, "hi" to 80, "there" to 70, "them" to 60, "then" to 50)
+        // The strip's first three at an empty prefix, two of them Chime's.
+        s.offer("", ranked = ranked, slots = listOf("the", "hello", "hi"), src3 = "RNN", stripRevision = 1)
+        // The person pages twice, then taps a word on the second page.
+        s.offer("", ranked = ranked, slots = listOf("there", "them", "then"), src3 = "RRP", branch = 'P', stripRevision = 2)
+        s.offer("", ranked = ranked, slots = listOf("their", "these", "those"), src3 = "RRR", branch = 'P', stripRevision = 3)
+        s.tap("", "", "these", idx = 1, stripRevision = 3)
+        val offer = s.offers.single()
+        assertEquals('N', offer.branch)
+        assertEquals(listOf("the", "hello", "hi"), offer.slots)
+        assertEquals("RNN", offer.src3)
+        assertEquals(ranked, offer.ranked)
+        // The replay's displayed-slot reading is of the first strip: its words hit, a later page's do not.
+        assertTrue(DisplayedSlots.displayedHit(offer, "hello"))
+        assertFalse(DisplayedSlots.displayedHit(offer, "these"))
+        assertEquals(3, DisplayedSlots.predictionSlots(offer))
+        // The tap is still written against the page it was on: its slot, its word and its source, not X.
+        assertEquals(LogRecord.Tap(1, 0, 1, "these", 'R', true), s.taps.single())
+        // The two pages are counted with the refreshes merged away, and nothing was hidden.
+        s.session.fieldEnd()
+        assertEquals(2, s.fieldEnds.single().dup)
+        assertEquals(0, s.session.hiddenMutations)
+        // The file form is unchanged: one O row, branch N.
+        val text = PredictionLogCodec.encodeBlock(s.records)
+        assertEquals(1, text.lines().count { it.startsWith("O\t") })
+        assertFalse(text.lines().any { it.startsWith("O\t") && "\tP\t" in it })
+    }
+
+    @Test
+    fun `a refresh of the strip still merges and a page with no first offer is still a P offer`() {
+        val s = Script()
+        s.field()
+        // An ordinary second refresh at the same prefix (Chime's answer arriving) still brings the latest slots.
+        s.offer("", slots = listOf("the", "hello", "hi"), src3 = "RRR", stripRevision = 1)
+        s.offer("", slots = listOf("the", "hi", "hey"), src3 = "RNN", stripRevision = 2)
+        // A page after it changes nothing, and the next refresh of the strip (the last page turns back) merges again.
+        s.offer("", slots = listOf("there", "them", "then"), src3 = "RRR", branch = 'P', stripRevision = 3)
+        s.offer("", slots = listOf("the", "hi", "hey"), src3 = "RNN", stripRevision = 4)
+        s.tap("", "", "hi", idx = 1, src = 'N', stripRevision = 4)
+        assertEquals(listOf("the", "hi", "hey"), s.offers.single().slots)
+        assertEquals("RNN", s.offers.single().src3)
+        assertEquals('N', s.offers.single().branch)
+        // With no offer stored at that prefix, a page is recorded as before, with branch P, which no metric counts.
+        s.offer("hi t", slots = listOf("there", "them", "then"), src3 = "RRR", branch = 'P', stripRevision = 5)
+        s.tap("hi ", "t", "them", idx = 1, stripRevision = 5)
+        val paged = s.offers.last()
+        assertEquals('P', paged.branch)
+        assertEquals(listOf("there", "them", "then"), paged.slots)
+    }
+
     @Test
     fun `repair links verified original through a following word and Undo retains learning`() {
         val s = Script()

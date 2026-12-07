@@ -8,10 +8,14 @@ import kotlin.math.pow
  * Chime initials search for the Android/JVM engine: `model/expand/chime_search.py` in initials mode. The default
  * [Options] are its plain mode; the switches are the free steps its README ships ([Options.KEYBOARD]): the decoder
  * corrections ([Options.fixes]), spelled words shown as typed ([Options.asTyped]), a capital initial as a name left
- * open ([Options.nameSlots]) and length normalization for initials ([Options.alpha]). Typo repair, name blocking,
- * phrase memory and keyword mode stay in Python. Reuse the index and call [expand] on a worker.
+ * open ([Options.nameSlots]), listed first names never guessed from a bare initial ([Options.blockNames], with the
+ * [names] this index was built with) and length normalization for initials ([Options.alpha]). Typo repair, phrase
+ * memory and keyword mode stay in Python. Reuse the index and call [expand] on a worker.
+ *
+ * [names] is the list [Options.blockNames] reads: lowercase first names with the possessive and s forms Chime has of
+ * them ([namesOf] on the bundled [NAMES_ASSET]). Empty, nothing is blocked and the search is otherwise the same.
  */
-class InitialsSearch(private val model: CifgModel) {
+class InitialsSearch(private val model: CifgModel, private val names: Set<String> = emptySet()) {
     /**
      * One sentence. [text] is Python's: the first word capitalized and each name slot as its typed capital and "___".
      * [display] is what a keyboard shows ([text], with the first word left as the model spells it when
@@ -52,6 +56,23 @@ class InitialsSearch(private val model: CifgModel) {
          * as an unknown word ("tysm") is not. It removes results after the search and changes no score.
          */
         val dropEchoes: Boolean = false,
+        /**
+         * Python's `block_names`: a listed first name (the index's `names`) is never offered where only an initial was
+         * typed, so "hi j" cannot come back as "Hi john!". A name spelled out is still read whole, as typed.
+         */
+        val blockNames: Boolean = false,
+        /**
+         * Not in the Python search. A chunk typed the way a name is, one capital followed by lowercase letters ("Sam",
+         * "Zoë"), is that one word as typed and is not also read as a name slot plus initials, so "ty Sam" cannot
+         * become "Then you S___ at me.". A lone capital stays a slot, a chunk starting with "I" keeps both readings
+         * ("Idk"), and so does any other mix of capitals.
+         */
+        val spelledNames: Boolean = false,
+        /**
+         * Not in the Python search. A one-character token that is not an ASCII letter is not offered for an initial:
+         * Chime has "ü", which folds to "u" and made "hru" offer "How r ü?". "a", "i", "u", "r" and the like stay.
+         */
+        val plainSingles: Boolean = false,
     ) {
         init {
             require(beam > 0 && alpha >= 0.0)
@@ -63,11 +84,16 @@ class InitialsSearch(private val model: CifgModel) {
              * rows it put the answer in the top three for 14.1%, against 12.6% at 16 and 9.8% at 8 (2026-12-03), and on
              * the Pixel 9a it took a median 108 ms and a p95 of 356 ms warm.
              */
-            val KEYBOARD = Options(beam = 32, alpha = 0.5, fixes = true, asTyped = true, nameSlots = true, dropEchoes = true)
+            val KEYBOARD = Options(beam = 32, alpha = 0.5, fixes = true, asTyped = true, nameSlots = true, dropEchoes = true,
+                blockNames = true, spelledNames = true, plainSingles = true)
         }
     }
 
-    private val byInitial: Map<Int, IntArray>
+    /**
+     * Words by folded first letter, one map per pair of switches ([letterLists]): all of them (Python's `by_letter`),
+     * without listed names (its `by_letter_plain`), without one-character tokens outside a to z, and without both.
+     */
+    private val byInitial: List<Map<Int, IntArray>>
     private val bySpelling = HashMap<String, Int>()
     private val num = model.idOf("<num>")
     private val marks = listOf(".", "?", "!").map { model.idOf(it) }
@@ -75,17 +101,28 @@ class InitialsSearch(private val model: CifgModel) {
 
     init {
         require(model.unkId !in marks) { "initials search requires period, question and exclamation tokens" }
-        val initials = HashMap<Int, MutableList<Int>>()
+        val initials = List(4) { HashMap<Int, MutableList<Int>>() }
         for (id in 0 until model.vocabSize) {
             val word = model.token(id)
             if (word.isEmpty() || !Character.isLetter(word.codePointAt(0)) ||
                 word in CifgTokenizer.PUNCT || CifgTokenizer.isEmoji(word)) continue
             val spelling = ExpandGrammar.fold(word)
-            initials.getOrPut(spelling.codePointAt(0)) { ArrayList() }.add(id)
+            val listed = word in names
+            val oddSingle = word.codePointCount(0, word.length) == 1 && word[0] !in 'a'..'z'
+            for ((list, map) in initials.withIndex()) {
+                if ((listed && list and NO_NAMES != 0) || (oddSingle && list and NO_ODD_SINGLES != 0)) continue
+                map.getOrPut(spelling.codePointAt(0)) { ArrayList() }.add(id)
+            }
             bySpelling.putIfAbsent(spelling.replace("'", ""), id)
         }
-        byInitial = initials.mapValues { it.value.toIntArray() }
+        byInitial = initials.map { map -> map.mapValues { it.value.toIntArray() } }
     }
+
+    /** [word], lowercase, is on the names list this index was built with. */
+    fun isListedName(word: String): Boolean = word in names
+
+    private fun letterLists(options: Options): Map<Int, IntArray> =
+        byInitial[(if (options.blockNames) NO_NAMES else 0) or (if (options.plainSingles) NO_ODD_SINGLES else 0)]
 
     /** Plain initials mode, as the November 30 port: full-vocabulary log probabilities, optional length normalization. */
     fun expand(short: String, context: String = "", n: Int = 5, beam: Int = 32, alpha: Double = 0.0): List<Result> =
@@ -116,6 +153,7 @@ class InitialsSearch(private val model: CifgModel) {
         at(0).slots.add(root)
 
         val logits = FloatArray(model.vocabSize)
+        val letters = letterLists(options)
         for ((pos, step) in steps.withIndex()) {
             val current = positions[pos] ?: continue
             positions[pos] = null
@@ -123,7 +161,7 @@ class InitialsSearch(private val model: CifgModel) {
             val next = at(pos + 1)
             val whole = step.whole
             val jump = if (whole == null) next else at(whole.end)
-            val matching = byInitial[step.initial] ?: NO_IDS
+            val matching = letters[step.initial] ?: NO_IDS
             for (slot in current.slots) {
                 // A token contributes log P <= 0. Parents are sorted by score, so once neither
                 // destination can improve, all remaining parents at this position can be skipped.
@@ -342,6 +380,14 @@ class InitialsSearch(private val model: CifgModel) {
         val steps = ArrayList<Step>()
         for (chunk in chunks) {
             val single = chunk.pieces.size == 1
+            if (options.spelledNames && single && !isNumber(chunk.pieces[0]) && typedAsName(chunk.raw)) {
+                // The name as typed, and no other reading: one step that only the whole word passes.
+                val piece = chunk.pieces[0]
+                val spelling = if (options.fixes) ExpandGrammar.spelledKey(piece) else letters(piece)
+                val ids = listOfNotNull(model.idOf(piece).takeUnless { it == model.unkId }, bySpelling[spelling]).distinct()
+                steps.add(Step(whole = Whole((ids.ifEmpty { listOf(model.unkId) }).toIntArray(), chunk.raw, keepTyped = true, end = steps.size + 1)))
+                continue
+            }
             val typed = if (options.asTyped && single) chunk.raw else null
             val keepTyped = typed != null && (typed != typed.lowercase() || typed.any { it.code >= 128 })
             // A capital typed as an initial is a name slot, when the typed letters line up with the folded ones.
@@ -386,6 +432,35 @@ class InitialsSearch(private val model: CifgModel) {
         fun withoutEchoes(results: List<Result>): List<Result> =
             if (results.any { it.expanded }) results.filter { it.expanded || it.spelled } else results
 
+        /** The bundled names list ([namesOf] reads it): `scripts/build-expand-names.py` writes it. */
+        const val NAMES_ASSET = "expand_names_en.txt"
+
+        /**
+         * The words in [lines] of [NAMES_ASSET]: one lowercase name, or a name's possessive or s form, a line. Spaces
+         * around a word and a byte-order mark (U+FEFF, which an editor can put before the first line) are not part of it.
+         */
+        fun namesOf(lines: Sequence<String>): Set<String> =
+            lines.map { line -> line.trim { it.isWhitespace() || it == '\uFEFF' } }.filterTo(HashSet()) { it.isNotEmpty() && !it.startsWith("#") }
+
+        /**
+         * Typed the way a name is ([Options.spelledNames]): one capital, then one or more lowercase letters and nothing
+         * else. Not a chunk starting with "I", which is as likely the pronoun and initials ("Idk").
+         */
+        internal fun typedAsName(chunk: String): Boolean {
+            val first = chunk.codePointAt(0)
+            if (!Character.isUpperCase(first) || first == 'I'.code) return false
+            var i = Character.charCount(first)
+            if (i == chunk.length) return false
+            while (i < chunk.length) {
+                val cp = chunk.codePointAt(i)
+                if (!Character.isLowerCase(cp)) return false
+                i += Character.charCount(cp)
+            }
+            return true
+        }
+
+        private const val NO_NAMES = 1
+        private const val NO_ODD_SINGLES = 2
         private val NO_IDS = IntArray(0)
         private const val SLOT_MARK = "___"
 

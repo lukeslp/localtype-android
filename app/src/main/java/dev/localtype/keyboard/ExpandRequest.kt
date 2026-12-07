@@ -17,8 +17,14 @@ class ExpandRequest private constructor(
     val run: String,
     /** Spaces typed after the run, before the caret; they stay after the sentence. */
     val trailing: String,
-    /** What the search reads: [run], with a capital the keyboard types on its own made lowercase ([searchForm]). */
+    /**
+     * What the search reads: [typed], with a capital the keyboard types on its own made lowercase ([searchForm]). The
+     * names list is not known here (it loads with the search), so a first name that starts the sentence is lowercase
+     * too; [shortWith] is the form the search is given.
+     */
     val short: String,
+    /** [run] as the person typed it: each word autocorrect changed since ([Typed]) put back. */
+    val typed: String,
     /** The same paragraph's text before the run, for Chime to read first. */
     val context: String,
     /** The run starts a sentence, so the sentence's first word gets a capital. */
@@ -41,11 +47,18 @@ class ExpandRequest private constructor(
     }
 
     /**
-     * A word autocorrect changed as it was typed, still undoable: [shown] stands at field offset [start] in place of
-     * what was [typed]. Typing a short form with spaces ("tysm W") lets a space correct "tysm" to "them"; the search
-     * reads the letters as typed, and a tap still replaces the run as it stands in the field.
+     * A word autocorrect changed as it was typed: [shown] stands at field offset [start] in place of what was [typed].
+     * Typing a short form with spaces ("tysm W") lets a space correct "tysm" to "them"; the search reads the letters
+     * as typed, and a tap still replaces the run as it stands in the field. [ExpandCorrections] keeps these for as long
+     * as the corrected word stands untouched before the caret.
      */
     class Typed(val start: Int, val shown: String, val typed: String)
+
+    /**
+     * [short] once the names list is known ([listed] answers for a lowercase word): a listed first name that starts
+     * the sentence, with more chunks after it, keeps its capital and is read as that name ([searchForm]).
+     */
+    fun shortWith(listed: (String) -> Boolean): String = searchForm(typed, sentenceStart, listed)
 
     /** Still the same field, text and caret: anything else and the sentence would go in the wrong place. */
     fun matches(generation: Long, current: VerifiedWordTransaction.Snapshot?): Boolean =
@@ -58,6 +71,19 @@ class ExpandRequest private constructor(
      */
     fun choose(found: List<InitialsSearch.Result>, excluded: (String) -> Boolean): List<InitialsSearch.Result> =
         InitialsSearch.withoutEchoes(found.filter { allows(it.inserted, excluded) })
+
+    /**
+     * [choose], for a run whose first chunk was kept as a listed name ([shortWith]): [found] is the name reading's
+     * sentences and [alternative] the initials reading's ([short], searched as well). The keyboard typed that capital
+     * itself, so it cannot know which was meant: the first two places stay the name reading's, and the third goes to
+     * the initials reading's best sentence that is not already there. With no [alternative] this is [choose].
+     */
+    fun choose(found: List<InitialsSearch.Result>, alternative: List<InitialsSearch.Result>, excluded: (String) -> Boolean): List<InitialsSearch.Result> {
+        val named = choose(found, excluded)
+        val lead = named.take(ALTERNATIVE_PLACE)
+        val other = choose(alternative, excluded).firstOrNull { o -> lead.none { it.inserted == o.inserted } } ?: return named
+        return lead + other + named.drop(ALTERNATIVE_PLACE).filter { it.inserted != other.inserted }
+    }
 
     /** [allowed] for one sentence, against the letters as typed ([short]). */
     fun allows(sentence: String, excluded: (String) -> Boolean): Boolean = allowed(sentence, short, excluded)
@@ -128,7 +154,7 @@ class ExpandRequest private constructor(
          * verified, until the keyboard knows the caret again: until then nothing read can be trusted either.
          */
         fun capture(
-            generation: Long, snapshot: VerifiedWordTransaction.Snapshot?, corrected: Typed? = null,
+            generation: Long, snapshot: VerifiedWordTransaction.Snapshot?, corrected: List<Typed> = emptyList(),
             expected: EditorEditState.Selection? = null, resynced: Boolean = true,
         ): Capture {
             val receipt = snapshot ?: return Capture.Nothing
@@ -154,49 +180,66 @@ class ExpandRequest private constructor(
                     return Capture.Nothing
                 }
             }
+            // Each chunk as the person typed it: a word autocorrect changed is put back before anything is counted, so
+            // the limits are on what the search will read, not on what the field shows.
+            val asTyped = chunks.map { asTyped(before, it, receipt.selection.end - before.length, corrected) }
             var first = 0
             while (first < chunks.size - 1 &&
-                (chunks.size - first > MAX_CHUNKS || chunks.drop(first).sumOf { steps(before.substring(it.first, it.last + 1)) } > MAX_STEPS)) first++
+                (chunks.size - first > MAX_CHUNKS || (first until chunks.size).sumOf { steps(asTyped[it]) } > MAX_STEPS)) first++
             val start = chunks[first].first
             val run = before.substring(start, end)
-            if (steps(run) > MAX_STEPS) return Capture.TooLong
-            if (steps(run) == 0) return Capture.Nothing
+            val typed = buildString {
+                for (i in first until chunks.size) {
+                    if (i > first) append(before, chunks[i - 1].last + 1, chunks[i].first)
+                    append(asTyped[i])
+                }
+            }
+            if (steps(typed) > MAX_STEPS) return Capture.TooLong
+            if (steps(typed) == 0) return Capture.Nothing
             val preceding = before.substring(0, start)
             val sentenceStart = sentenceStart(preceding)
             val paragraph = preceding.substringAfterLast('\n').trim()
-            return Capture.Found(ExpandRequest(generation, receipt, run, trailing,
-                searchForm(asTyped(before, start, end, receipt.selection.end - before.length, corrected), sentenceStart),
+            return Capture.Found(ExpandRequest(generation, receipt, run, trailing, searchForm(typed, sentenceStart), typed,
                 paragraph.takeLast(CONTEXT_CHARS), sentenceStart))
         }
 
         /**
-         * The run [start] until [end] of [before], with a corrected word inside it put back as it was typed, when the
-         * correction's text is exactly there. [base] is the field offset of [before]'s first character.
+         * The chunk at [range] of [before] as it was typed: the typed word of a correction whose text is exactly that
+         * chunk, at exactly that place, or the chunk as it stands. [base] is the field offset of [before]'s first
+         * character. A correction replaced one typed word, so one that is not a whole chunk is never used.
          */
-        private fun asTyped(before: String, start: Int, end: Int, base: Int, corrected: Typed?): String {
-            val run = before.substring(start, end)
-            val fix = corrected ?: return run
-            val at = fix.start - base
-            if (fix.shown.isEmpty() || fix.typed.isBlank() || at < start || at + fix.shown.length > end ||
-                !before.startsWith(fix.shown, at)) return run
-            // Only a whole chunk: the correction replaced one typed word.
-            if (at > 0 && before[at - 1] != ' ' && at != start) return run
-            if (at + fix.shown.length < end && before[at + fix.shown.length] != ' ') return run
-            return before.substring(start, at) + fix.typed + before.substring(at + fix.shown.length, end)
+        private fun asTyped(before: String, range: IntRange, base: Int, corrected: List<Typed>): String {
+            val chunk = before.substring(range.first, range.last + 1)
+            val fix = corrected.firstOrNull {
+                it.start - base == range.first && it.shown == chunk && it.typed.isNotBlank() && it.typed.none { c -> c.isWhitespace() }
+            }
+            return fix?.typed ?: chunk
         }
 
         /**
          * The run as the search should read it. A capital is a name to fill in, but the keyboard types two capitals on
          * its own: the first letter of a sentence, and a lone "i" ("I", "I'm"). Those are made lowercase, so they are
          * read as initials. A first chunk in capitals ("OK") is left as typed.
+         *
+         * One first chunk keeps its capital: a listed first name ([listed], asked with the chunk in lowercase) with
+         * more chunks after it. "Sam ty" at the start of a sentence is Sam and two initials, not s, a, m; "Sam" alone,
+         * or a first chunk that is no listed name ("Tysm W"), is read as before. So is a first chunk of two letters
+         * ("Ty W": the list has Ty, and "ty" is far more often "thank you") and one starting with "I" ("Ian ty": the
+         * search keeps both readings of an I chunk, and the open I would win), which stay initials as they were. So
+         * does a chunk with an apostrophe or a hyphen ("Sam's ty": the list has "sam's", but the search reads only a
+         * chunk of plain letters as one name).
          */
-        fun searchForm(run: String, sentenceStart: Boolean): String {
+        fun searchForm(run: String, sentenceStart: Boolean, listed: (String) -> Boolean = { false }): String {
             val parts = run.split(' ')
+            val chunks = parts.count { it.isNotEmpty() }
             return parts.mapIndexed { index, part ->
                 when {
                     part == "I" || LONE_I.matches(part) -> "i" + part.substring(1)
                     index == 0 && sentenceStart && part.isNotEmpty() && part[0].isUpperCase() &&
-                        part.drop(1).none { it.isUpperCase() } -> part[0].lowercaseChar() + part.substring(1)
+                        part.drop(1).none { it.isUpperCase() } ->
+                        if (chunks > 1 && part.length >= NAME_MIN && part[0] != 'I' && part.all { it.isLetter() } &&
+                            listed(part.lowercase())) part
+                        else part[0].lowercaseChar() + part.substring(1)
                     else -> part
                 }
             }.joinToString(" ")
@@ -266,5 +309,32 @@ class ExpandRequest private constructor(
         }
 
         private val LONE_I = Regex("I['’][a-z]+")
+
+        /** Letters a first chunk needs to be kept as a listed name at the start of a sentence ([searchForm]). */
+        const val NAME_MIN = 3
+
+        /** Where the initials reading's sentence goes when a first chunk was kept as a name: third, after two of the name's. */
+        const val ALTERNATIVE_PLACE = 2
+
+        /** What [search] found: [found] is null when the time ran out or the search was cancelled. */
+        class Searched(val found: List<InitialsSearch.Result>?, val alternative: List<InitialsSearch.Result>)
+
+        /**
+         * The worker's search for the run [typed] ([ExpandRequest.typed]): the form is made here, with [index]'s names
+         * list ([searchForm]), and searched for [n] sentences. When the list keeps a first chunk as a name, the initials
+         * reading is searched too, before the same [deadlineNanos]; if that second search runs out of time, the first
+         * one's sentences stand alone. [choose] puts the two together.
+         */
+        fun search(
+            index: InitialsSearch, typed: String, sentenceStart: Boolean, context: String, n: Int, options: InitialsSearch.Options,
+            deadlineNanos: Long = Long.MAX_VALUE, cancelled: () -> Boolean = { false },
+        ): Searched {
+            val plain = searchForm(typed, sentenceStart)
+            val named = searchForm(typed, sentenceStart, index::isListedName)
+            val found = index.expand(named, context, n, options, deadlineNanos, cancelled) ?: return Searched(null, emptyList())
+            // The keyboard typed the first capital itself, so the initials reading is searched as well, in what time is left.
+            val alternative = if (named != plain) index.expand(plain, context, n, options, deadlineNanos, cancelled) else null
+            return Searched(found, alternative.orEmpty())
+        }
     }
 }

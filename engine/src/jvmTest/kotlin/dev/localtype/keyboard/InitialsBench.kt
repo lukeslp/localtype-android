@@ -9,14 +9,17 @@ object InitialsBench {
         val (modelPath, inputsPath, width, mode) = args
         val beam = width.toInt()
         // A fifth argument "keyboard" times what the Expand tool runs (InitialsSearch.Options.KEYBOARD) at this width.
+        // A sixth is the bundled names list (expand_names_en.txt), read with the index as ExpandWorker reads it.
         val keyboard = args.getOrNull(4) == "keyboard"
+        val namesPath = args.getOrNull(5)
         val options = if (keyboard) InitialsSearch.Options.KEYBOARD.copy(beam = beam) else InitialsSearch.Options(beam = beam)
         val inputs = File(inputsPath).readLines()
         require(inputs.size == 30 && inputs.distinct().size == inputs.size && inputs.none { it.isBlank() })
         val coldIndex = mode.takeUnless { it == "warm" }?.toInt()
 
         val startLoad = System.nanoTime()
-        val search = InitialsSearch(CifgModel.load(File(modelPath).readBytes()))
+        val names = namesPath?.let { File(it).useLines { lines -> InitialsSearch.namesOf(lines) } }.orEmpty()
+        val search = InitialsSearch(CifgModel.load(File(modelPath).readBytes()), names)
         fun measure(index: Int, cold: Boolean = false) {
             val start = System.nanoTime()
             val results = requireNotNull(search.expand(inputs[index], "", 5, options))

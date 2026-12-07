@@ -48,3 +48,19 @@ tasks.register<Jar>("initialsBenchJar") {
         include("kotlin/**/*.class")
     }
 }
+
+// Writes web/chime/test/expand-keyboard-golden.json from the Kotlin search, for the JavaScript copy's parity check
+// (web/chime/test/README.md). The main is test-only: engine/src/jvmTest/kotlin/dev/localtype/keyboard/ExpandGolden.kt.
+tasks.register<JavaExec>("writeExpandGolden") {
+    group = "verification"
+    description = "Regenerates the Expand page's golden file from InitialsSearch with the keyboard's options."
+    dependsOn("jvmTestClasses")
+    classpath = engineJvm.compilations["main"].output.allOutputs + engineJvm.compilations["test"].output.allOutputs +
+        configurations["jvmTestRuntimeClasspath"]
+    mainClass.set("dev.localtype.keyboard.ExpandGolden")
+    args(
+        rootProject.file("web/chime/test/expand-keyboard-golden.json").path,
+        rootProject.file("app/src/main/assets/cifg_int8.bin").path,
+        rootProject.file("app/src/main/assets/expand_names_en.txt").path,
+    )
+}

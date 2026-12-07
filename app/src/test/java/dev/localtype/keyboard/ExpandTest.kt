@@ -66,8 +66,8 @@ class ExpandTest {
 
     @Test fun aWordAutocorrectedAsItWasTypedIsReadAsTyped() {
         fun at(before: String, fix: ExpandRequest.Typed?, offset: Int = 100) = (ExpandRequest.capture(7,
-            VerifiedWordTransaction.Snapshot(before, "", EditorEditState.Selection(offset + before.length, offset + before.length)), fix)
-            as ExpandRequest.Capture.Found).request
+            VerifiedWordTransaction.Snapshot(before, "", EditorEditState.Selection(offset + before.length, offset + before.length)),
+            listOfNotNull(fix)) as ExpandRequest.Capture.Found).request
         // "tysm " became "them " at field offset 100; the run still shows "them W", and that is what a tap replaces.
         val request = at("them W", ExpandRequest.Typed(100, "them", "tysm"))
         assertEquals("them W", request.run)
@@ -80,6 +80,149 @@ class ExpandTest {
         assertEquals("them W", at("them W", ExpandRequest.Typed(100, "the", "tysm")).short)
         assertEquals("them W", at("Hi. them W", ExpandRequest.Typed(100, "Hi.", "hi")).short)
         assertEquals("them W", at("them W", null).short)
+    }
+
+    @Test fun everyWordAutocorrectedInTheRunIsReadAsTyped() {
+        fun at(before: String, vararg fixes: ExpandRequest.Typed, offset: Int = 100) = (ExpandRequest.capture(7,
+            VerifiedWordTransaction.Snapshot(before, "", EditorEditState.Selection(offset + before.length, offset + before.length)),
+            fixes.toList()) as ExpandRequest.Capture.Found).request
+        // "tysm " became "them " and "thx " became "the ": both are read as typed, in whatever order they are given.
+        val tysm = ExpandRequest.Typed(100, "them", "tysm")
+        val thx = ExpandRequest.Typed(105, "the", "thx")
+        val request = at("them the W", tysm, thx)
+        assertEquals("them the W", request.run)
+        assertEquals("tysm thx W", request.typed)
+        assertEquals("tysm thx W", request.short)
+        assertEquals("tysm thx W", at("them the W", thx, tysm).short)
+        // What a tap replaces is still the field's text.
+        assertEquals(WordEdits.Replacement(10, 0, "Thank you so much thanks W!"), request.replacement("Thank you so much thanks W!"))
+        // One that no longer lines up is left as it stands; the other is still read as typed.
+        assertEquals("tysm the W", at("them the W", tysm, ExpandRequest.Typed(106, "the", "thx")).short)
+        assertEquals("theme thx W", at("theme the W", tysm, ExpandRequest.Typed(106, "the", "thx")).short)
+        // Two records for the same place: the first that fits is used once.
+        assertEquals("tysm the W", at("them the W", tysm, ExpandRequest.Typed(100, "them", "tyvm")).short)
+        // A record of something that was not one word is never used.
+        assertEquals("them the W", at("them the W", ExpandRequest.Typed(100, "them", "ty sm")).short)
+        // The lone I the keyboard capitalized after a corrected word is still the keyboard's.
+        assertEquals("tysm i lu", at("them I lu", tysm).short)
+    }
+
+    /**
+     * The review of December 7: eight "thhe" corrected to "the" show 24 letters and were typed as 32. The limits are
+     * on the letters the search reads, so they are counted after the typed words are put back.
+     */
+    @Test fun theLetterLimitCountsTheWordsAsTyped() {
+        val shown = List(8) { "the" }.joinToString(" ")
+        assertEquals(24, ExpandRequest.steps(shown))
+        val fixes = List(8) { ExpandRequest.Typed(100 + 4 * it, "the", "thhe") }
+        fun at(before: String, corrected: List<ExpandRequest.Typed>) = ExpandRequest.capture(7,
+            VerifiedWordTransaction.Snapshot(before, "", EditorEditState.Selection(100 + before.length, 100 + before.length)), corrected)
+        // Uncorrected, the whole run is read.
+        assertEquals(shown, (at(shown, emptyList()) as ExpandRequest.Capture.Found).request.short)
+        // As typed it is 32 letters: the first two chunks stay in the field as context, as for any long run.
+        val request = (at(shown, fixes) as ExpandRequest.Capture.Found).request
+        assertEquals(List(6) { "thhe" }.joinToString(" "), request.typed)
+        assertEquals(ExpandRequest.MAX_STEPS, ExpandRequest.steps(request.typed))
+        assertEquals(List(6) { "the" }.joinToString(" "), request.run)
+        assertEquals("the the", request.context)
+        assertFalse(request.sentenceStart)
+        assertEquals(WordEdits.Replacement(23, 0, "x"), request.replacement("x"))
+        // The chunk limit is unchanged by a correction, and a single chunk typed too long is refused, not cut.
+        val long = "x".repeat(ExpandRequest.MAX_STEPS)
+        assertTrue(at(long, emptyList()) is ExpandRequest.Capture.Found)
+        assertSame(ExpandRequest.Capture.TooLong, at(long, listOf(ExpandRequest.Typed(100, long, long + "y"))))
+        assertSame(ExpandRequest.Capture.TooLong, at("ok $long", listOf(ExpandRequest.Typed(103, long, long + "y"))))
+        assertEquals("ok", (at("ok $long", emptyList()) as ExpandRequest.Capture.Found).request.context)
+    }
+
+    private fun result(text: String, expanded: Boolean = true, spelled: Boolean = false) =
+        InitialsSearch.Result(text, -1.0, expanded = expanded, spelled = spelled)
+
+    /**
+     * "Sam ty" at a sentence's start: the keyboard typed the capital, so the person may have meant a name or initials.
+     * The name reading keeps the first two places and the initials reading's best sentence takes the third.
+     */
+    @Test fun aNameKeptAtASentenceStartLeavesAPlaceForTheInitialsReading() {
+        val request = found("Sam ty")
+        val named = listOf(result("Sam told you."), result("Sam to you."), result("Sam trusted you."), result("Sam thanked you."))
+        val initials = listOf(result("She asked me to yell."), result("She asked me to you."), result("Send a message to you."))
+        assertEquals(listOf("Sam told you.", "Sam to you.", "She asked me to yell.", "Sam trusted you.", "Sam thanked you."),
+            request.choose(named, initials) { false }.map { it.text })
+        // With no second reading it is the plain choice.
+        assertEquals(request.choose(named) { false }, request.choose(named, emptyList()) { false })
+        // A sentence both readings found is not shown twice: the next one of the initials reading takes the place.
+        assertEquals(listOf("Sam told you.", "Sam to you.", "Send a message to you.", "Sam trusted you."),
+            request.choose(named.take(3), listOf(result("Sam to you."), result("Send a message to you."))) { false }.map { it.text })
+        // One that is the name reading's third moves up and is not repeated after it.
+        assertEquals(listOf("Sam told you.", "Sam to you.", "Sam trusted you.", "Sam thanked you."),
+            request.choose(named, listOf(result("Sam told you."), result("Sam trusted you."))) { false }.map { it.text })
+        // The word filter and the echo rule apply to the second reading too.
+        assertEquals(listOf("Sam told you.", "Sam to you.", "Send a message to you.", "Sam trusted you.", "Sam thanked you."),
+            request.choose(named, listOf(result("She asked me to yell."), result("Sam ty.", expanded = false), result("Send a message to you."))) { it == "yell" }.map { it.text })
+        // Fewer than two name sentences: the other reading follows what there is.
+        assertEquals(listOf("Sam told you.", "She asked me to yell."), request.choose(named.take(1), initials) { false }.map { it.text })
+        assertEquals(listOf("She asked me to yell."), request.choose(emptyList(), initials) { false }.map { it.text })
+    }
+
+    /** The same on the real search, as the worker runs it ([ExpandRequest.search]) and the page's copy does. */
+    @Test fun samTyOffersTwoSentencesWithSamAndOneFromTheInitials() {
+        val model = CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes())
+        val names = File("src/main/assets/${InitialsSearch.NAMES_ASSET}").useLines { InitialsSearch.namesOf(it) }
+        val index = InitialsSearch(model, names)
+        fun shown(before: String): List<String> {
+            val request = found(before)
+            val options = InitialsSearch.Options.KEYBOARD.copy(capitalizeFirst = request.sentenceStart, dropEchoes = false)
+            val searched = ExpandRequest.search(index, request.typed, request.sentenceStart, request.context, ExpandWorker.ASKED, options)
+            return request.choose(searched.found!!, searched.alternative) { false }.take(ExpandWorker.SHOWN).map { it.display }
+        }
+        assertEquals(listOf("Sam told you.", "Sam to you.", "She asked me to yell."), shown("Sam ty"))
+        // Only that rule searches twice: after the start of a sentence the capital is the person's own.
+        assertEquals(listOf("thank you Sam.", "thank your Sam.", "thanks your Sam."), shown("ok, ty Sam"))
+        assertEquals(listOf("Thank you Sam.", "Thank your Sam.", "Thanks you Sam."), shown("Ty Sam"))
+        assertEquals(listOf("He's in jail.", "He is jealous.", "He's in japan."), shown("hi j"))
+        val twice = ExpandRequest.search(index, "Sam ty", true, "", 3, InitialsSearch.Options.KEYBOARD)
+        assertTrue(twice.alternative.isNotEmpty() && twice.alternative.none { it.text.startsWith("Sam ") })
+        assertTrue(ExpandRequest.search(index, "Sam ty", false, "", 3, InitialsSearch.Options.KEYBOARD).alternative.isEmpty())
+        assertTrue(ExpandRequest.search(index, "tysm W", true, "", 3, InitialsSearch.Options.KEYBOARD).alternative.isEmpty())
+        // Out of time before the first search ends: nothing; the one budget covers both.
+        assertNull(ExpandRequest.search(index, "Sam ty", true, "", 3, InitialsSearch.Options.KEYBOARD, deadlineNanos = System.nanoTime() - 1).found)
+    }
+
+    @Test fun aListedFirstNameThatStartsTheSentenceKeepsItsCapital() {
+        val listed = { word: String -> word in setOf("sam", "sam's", "ian", "zoe", "ty", "s") }
+        // The keyboard typed the capital, but "Sam" and more chunks is a name and initials, not s, a, m.
+        assertEquals("Sam ty", ExpandRequest.searchForm("Sam ty", true, listed))
+        assertEquals("Sam  ty", ExpandRequest.searchForm("Sam  ty", true, listed))
+        // Alone, or not on the list, the first chunk is read as before.
+        assertEquals("sam", ExpandRequest.searchForm("Sam", true, listed))
+        assertEquals("tysm W", ExpandRequest.searchForm("Tysm W", true, listed))
+        assertEquals("wdywtg", ExpandRequest.searchForm("Wdywtg", true, listed))
+        assertEquals("s ty", ExpandRequest.searchForm("S ty", true, listed))
+        // "Ty" is on the list, and "ty" is "thank you" far more often: two letters stay initials, as before.
+        assertEquals("ty W", ExpandRequest.searchForm("Ty W", true, listed))
+        assertEquals("ty Sam", ExpandRequest.searchForm("Ty Sam", true, listed))
+        // The search reads a chunk starting with I both ways and the open I wins, so an I name stays initials too.
+        assertEquals("ian ty", ExpandRequest.searchForm("Ian ty", true, listed))
+        // The list has possessives so they are never guessed; typed, one is not a chunk of plain letters and is read as before.
+        assertEquals("sam's ty", ExpandRequest.searchForm("Sam's ty", true, listed))
+        // Without the list nothing changes, and after the start of a sentence a capital was always the person's.
+        assertEquals("sam ty", ExpandRequest.searchForm("Sam ty", true))
+        assertEquals("Sam ty", ExpandRequest.searchForm("Sam ty", false, listed))
+        assertEquals("ty Sam", ExpandRequest.searchForm("ty Sam", false, listed))
+        // The list holds plain lowercase names: an accent or other capitals do not match it.
+        assertEquals("zoë ty", ExpandRequest.searchForm("Zoë ty", true, listed))
+        assertEquals("SAM ty", ExpandRequest.searchForm("SAM ty", true, listed))
+        // The request keeps both: the form without the list, and the one the worker asks for once it has the list.
+        val request = found("Thanks. Sam ty")
+        assertEquals("Sam ty", request.run)
+        assertEquals("sam ty", request.short)
+        assertEquals("Sam ty", request.shortWith(listed))
+        assertEquals("sam ty", request.shortWith { false })
+        assertEquals("ty Sam", found("Hey, ty Sam").shortWith(listed))
+        // A lone I is still the keyboard's with the list.
+        assertEquals("Sam i lu", found("Sam I lu").shortWith(listed))
+        // The word filter reads the same words either way.
+        assertTrue(request.allows("Sam thank you.") { it == "sam" })
     }
 
     @Test fun nothingToExpandSaysSo() {
@@ -263,7 +406,7 @@ class ExpandTest {
 
     @Test fun theTypedWordExceptionUsesTheLettersAsTyped() {
         val request = (ExpandRequest.capture(7, VerifiedWordTransaction.Snapshot("them W", "", EditorEditState.Selection(106, 106)),
-            ExpandRequest.Typed(100, "them", "tysm")) as ExpandRequest.Capture.Found).request
+            listOf(ExpandRequest.Typed(100, "them", "tysm"))) as ExpandRequest.Capture.Found).request
         // "tysm" became "them" as it was typed: "them" was not typed, so an excluded "them" stays excluded.
         assertFalse(request.allows("Them W.") { it == "them" })
         assertTrue(request.allows("Thank you so much W!") { it == "them" })
@@ -271,8 +414,6 @@ class ExpandTest {
     }
 
     @Test fun anEchoStandsInOnlyWhenTheFilterLeavesNothingThatExpands() {
-        fun result(text: String, expanded: Boolean, spelled: Boolean = false) =
-            InitialsSearch.Result(text, -1.0, expanded = expanded, spelled = spelled)
         val request = found("tysm W")
         val found = listOf(result("Thank you so much W___!", true), result("Tysm W___.", false), result("Thank you so many W___!", true),
             result("Tell your sister more W___.", true))
@@ -303,6 +444,52 @@ class ExpandTest {
         // The edit's reads are guarded, and the engine leaves the echo rule to ExpandRequest.choose.
         assertTrue("readGuard = request::sameAfter" in service)
         assertTrue("dropEchoes = false" in service && "request.choose(answer.results" in service)
+    }
+
+    /**
+     * A word autocorrect changed in the run is read as typed for as long as it stands there, not only while the
+     * correction can be undone. The record is dropped by what ends ownership of typed text, and never made where
+     * Expand is not offered (a password, incognito or Private for now field).
+     */
+    @Test fun theServiceKeepsCorrectionsOnlyWhileTheRunIsItsOwn() {
+        val service = File("src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt").readText()
+        fun body(signature: String) = service.substringAfter(signature).substringBefore("\n    }\n")
+        // Expand reads the record, not the five-second Undo.
+        val run = body("private fun expandRun() {")
+        assertTrue("expandCorrections.typed(correctionIdentity())" in run)
+        assertFalse("recentCorrection" in run)
+        // Recorded only with a verified correction, and only where Expand is offered.
+        assertEquals(2, Regex("""expandOffered\(\)\) expandCorrections\.corrected\(""").findAll(service).count())
+        assertEquals(2, Regex("""expandCorrections\.corrected\(""").findAll(service).count())
+        // Every edit that is not a plain append reaches it, with where the edit starts or nothing when that is unknown.
+        val markEdit = body("private fun markEdit(")
+        assertTrue("if (!plainAppend && expandCorrections.size > 0) expandCorrections.edited(" in markEdit)
+        assertTrue("expandCorrections.edited(edit.start)" in body("private fun applyRange("))
+        // A caret move, another field, Private for now, Forget learned words and the tap itself end it.
+        for (signature in listOf("private fun caretLeftOwnPosition() {", "override fun onStartInputView(", "override fun onFinishInputView(",
+            "private fun privateForNow() {", "private fun reloadLearnedIfChanged(): Boolean {", "private fun acceptExpand(")) {
+            assertTrue(signature, "expandCorrections.clear()" in body(signature))
+        }
+        // Forget learned words and Private for now also put away sentences made from what was typed: the row, the
+        // request and any answer waiting go before the record does.
+        for (signature in listOf("private fun privateForNow() {", "private fun reloadLearnedIfChanged(): Boolean {")) {
+            val text = body(signature)
+            assertTrue(signature, "dismissExpand()" in text && text.indexOf("dismissExpand()") < text.indexOf("expandCorrections.clear()"))
+        }
+        // The worker is handed the typed run, never the request, and lets go of it on cancel: its queued task holds
+        // only the request's number, so a request dismissed while the model loads leaves nothing typed behind.
+        assertTrue("worker.expand(id, request.typed, request.sentenceStart, request.context, options)" in run)
+        val worker = File("src/main/java/dev/localtype/keyboard/ExpandWorker.kt").readText()
+        assertTrue("h.postAtTime({ run(id) }, TOKEN" in worker)
+        val cancel = worker.substringAfter("fun cancel() {").substringBefore("\n    }")
+        assertTrue("job = null" in cancel && "latest++" in cancel)
+        assertTrue("val job = this.job?.takeIf { it.id == id } ?: return" in worker)
+        assertFalse("ExpandRequest.Capture" in worker || "snapshot" in worker)
+        // A caret the editor re-anchored: where the earlier corrections stand is no longer known.
+        assertTrue("expandCorrections.clear()" in service.substringAfter("Revisit.SELECTION_REANCHORED)").substringBefore("} else {"))
+        // It changes nothing about Undo, Delete or the correction row: those never read it.
+        for (signature in listOf("private fun undoAutocorrect(", "private fun undoRecentCorrection() {", "private fun showCorrectionFeedback("))
+            assertFalse(signature, "expandCorrections" in body(signature))
     }
 
     @Test fun expandIsATool() {
@@ -336,7 +523,7 @@ class ExpandTest {
     @Test fun expandKeepsNothing() {
         val forbidden = listOf("KeyboardSettings", "PredictionLog", "SharedPreferences", "learn", "Learn", "Store", "noBackupFilesDir",
             "openFileOutput", "AtomicFile", "Log.")
-        for (name in listOf("ExpandRequest.kt", "ExpandWorker.kt")) {
+        for (name in listOf("ExpandRequest.kt", "ExpandWorker.kt", "ExpandCorrections.kt")) {
             val source = File("src/main/java/dev/localtype/keyboard/$name").readText()
                 .lines().filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") || it.trimStart().startsWith("/**") }
                 .joinToString("\n")

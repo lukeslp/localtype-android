@@ -234,6 +234,10 @@ class PredictionLogSession(
         val fresh = LogRecord.Offer(0, p, e.prefix, e.mode, e.branch, e.shown, e.ranked, e.slots, e.src3, e.modelCount, e.dict, e.us, e.rus)
         instance.offers[id] = when {
             stored == null -> fresh
+            // A later More suggestions page (branch P) is the same ranking paged on, not a refresh of the strip: the
+            // offer already stored keeps its slots and src3, which the replay reads as what the strip showed first.
+            // The page still updates lastSlots and lastStripRevision above, so a tap on it is read against the page.
+            e.branch == 'P' && stored.branch != 'P' -> { dup++; stored }
             // The dictionary landed between two refreshes: the first ranked list was not the ranker's.
             stored.dict == 0 && e.dict > 0 -> { dup++; fresh }
             else -> { dup++; stored.copy(shown = e.shown, slots = e.slots, src3 = e.src3, model = e.modelCount) }
