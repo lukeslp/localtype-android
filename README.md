@@ -6,8 +6,9 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square)](LICENSE)
 
 LocalType is an Android keyboard. It corrects typos on the phone, suggests
-words, predicts with Chime, and has saved text, emoji, a row of tools and an
-optional swipe experiment. English is the main language; twelve others, from
+words, predicts with Chime, turns the first letters of a sentence into the
+sentence (Expand), and has saved text, emoji, a row of tools and an optional
+swipe experiment. English is the main language; twelve others, from
 Spanish to Navajo, are early experiments that start off. Typing runs on the
 phone, every correction can be undone, and the typing log is optional and
 starts off.
@@ -24,9 +25,10 @@ This repository builds the `fdroid` distribution. It leaves out ML Kit, Gemini
 Nano, Gemma, LiteRT-LM and the code that connects to them, and it builds without
 the private `modelkit` submodule. It has no native library and no Internet
 permission, and it leaves updates to the app that installed it. Chime, the
-dictionaries, corrections, saved text, emoji and swipe all remain. It asks for
-the microphone only when you first use voice input, and for contacts only when
-you tap Allow contacts in the Contacts tool.
+dictionaries, corrections, Expand, saved text, emoji and swipe all remain. It
+asks for the microphone only when you first use voice input or allow it in
+Settings, and for contacts only when you tap Allow contacts in the Contacts
+tool.
 
 The `full` distribution on my
 [download page](https://dr.eamer.dev/downloads/apps/localtype/) adds optional
@@ -44,8 +46,8 @@ their version from `app/build.gradle.kts`, and each has its own version codes.
 Both are signed with my existing key. No signing keys are in this repository.
 
 The 0.5.41 and 0.5.42 builds on the releases page were made before this
-split, so their package is `dev.localtype.keyboard`. From 0.5.60 the catalog
-build is `dev.localtype.keyboard.fdroid`.
+split, so their package is `dev.localtype.keyboard`. From 0.5.68 the catalog
+build on the releases page is `dev.localtype.keyboard.fdroid`.
 
 ## Verify a download
 

@@ -1,0 +1,1 @@
+Nothing changes in the keyboard. This release brings the app's description and the download page's details up to date with Expand and the More suggestions arrows.
