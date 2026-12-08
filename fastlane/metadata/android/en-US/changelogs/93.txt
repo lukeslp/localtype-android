@@ -1,0 +1,1 @@
+The line under Voice in Settings now says what voice input does: it listens in English, or in the language you're typing when the phone's recognizer has it. The app's description and the download page name more of what the keyboard does, with new screenshots.

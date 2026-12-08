@@ -459,7 +459,7 @@
     <string name="voice_permission_denied">La entrada de voz necesita el micrófono. Puedes permitirlo en los ajustes de LocalType.</string>
     <string name="voice_title">Tecla de entrada de voz</string>
     <string name="voice_body">Agrega Voz a la fila de herramientas en los campos de texto comunes. Las palabras dictadas no se aprenden ni se guardan en el registro de escritura. Los cambios se aplican la próxima vez que abras el teclado.</string>
-    <string name="voice_status_on_device">Este teléfono tiene reconocimiento de voz en el dispositivo. Tu voz va a ese servicio de Android y LocalType no envía nada de ella por la red. En inglés, y en español o portugués cuando están activados.</string>
+    <string name="voice_status_on_device">Este teléfono tiene reconocimiento de voz en el dispositivo. Tu voz va a ese servicio de Android y LocalType no envía nada de ella por la red. Escucha en inglés, o en el idioma en que escribes cuando el reconocedor del teléfono lo tiene.</string>
     <string name="voice_status_handoff">Este teléfono no tiene reconocimiento de voz en el dispositivo que las apps puedan usar. La tecla cambia a %1$s, la escritura por voz de otra app, que procesa el audio por su cuenta.</string>
     <string name="voice_status_none">Este teléfono no tiene reconocimiento de voz en el dispositivo ni una app de escritura por voz activada, así que la tecla permanece oculta.</string>
     <string name="voice_status_off">Desactivado. La tecla está oculta y nunca se usa el micrófono.</string>

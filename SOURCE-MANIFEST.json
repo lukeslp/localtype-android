@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "62e200e975bc6e3635acc06d834289a3a67ee3a8",
+  "sourceCommit": "12b9d6bd7504be073b3e86e9ce74bb3f0f121f0c",
   "files": [
     {
       "path": "LICENSE",
@@ -15,8 +15,8 @@
     },
     {
       "path": "app/build.gradle.kts",
-      "sourceSha256": "8f0819b47d9546fc7488ab2df71cf32e508220b46574f2406965d082e2253a21",
-      "sha256": "9b6009701d1c65fad93c011e2aefb784b90b071d8eb8458a6ce2f1cf19a96123",
+      "sourceSha256": "62ac8b71f49a790b9aa8d90d86889e173571d88c41ffda8e88298d0dc5c5b709",
+      "sha256": "a711a68585e631b8e2f3eb186964580be23f719588ef787e4995a345c72c0375",
       "transformed": true
     },
     {
@@ -1695,8 +1695,8 @@
     },
     {
       "path": "app/src/main/res/values-es/strings.xml",
-      "sourceSha256": "7f9e3037a47348f4cb918ed3d90b4d0fdbc00330895179bbf756f3b9bfc7c0d0",
-      "sha256": "7f9e3037a47348f4cb918ed3d90b4d0fdbc00330895179bbf756f3b9bfc7c0d0",
+      "sourceSha256": "1881a11e65d779ced412ac59359186f8f0ac68fccfb9796cfb36b4011d242054",
+      "sha256": "1881a11e65d779ced412ac59359186f8f0ac68fccfb9796cfb36b4011d242054",
       "transformed": false
     },
     {
@@ -1719,8 +1719,8 @@
     },
     {
       "path": "app/src/main/res/values-pt/strings.xml",
-      "sourceSha256": "9b126c25f86c70f1f09f2b78376fd280dcca4581e1e58641c846856d48ced0c8",
-      "sha256": "9b126c25f86c70f1f09f2b78376fd280dcca4581e1e58641c846856d48ced0c8",
+      "sourceSha256": "b230ab7ddb703ab793963de98f6a7c463b943536b8abca52644da5ca43e65eb1",
+      "sha256": "b230ab7ddb703ab793963de98f6a7c463b943536b8abca52644da5ca43e65eb1",
       "transformed": false
     },
     {
@@ -1761,8 +1761,8 @@
     },
     {
       "path": "app/src/main/res/values/strings.xml",
-      "sourceSha256": "c4d8dd260e984216117f9a7149f81d26a4151a8fe03e412a90e4ed8ef3d1f302",
-      "sha256": "c4d8dd260e984216117f9a7149f81d26a4151a8fe03e412a90e4ed8ef3d1f302",
+      "sourceSha256": "52ee0ec9f60285434a38fc19300b4d5939468d8e70a1a3a93740e37cb1d6309a",
+      "sha256": "52ee0ec9f60285434a38fc19300b4d5939468d8e70a1a3a93740e37cb1d6309a",
       "transformed": false
     },
     {
@@ -3638,9 +3638,15 @@
       "transformed": false
     },
     {
+      "path": "fastlane/metadata/android/en-US/changelogs/93.txt",
+      "sourceSha256": "a07d3f192d071b5928a663b8d3019f332839f8d4d2ada91137c76f30a4e96ae4",
+      "sha256": "a07d3f192d071b5928a663b8d3019f332839f8d4d2ada91137c76f30a4e96ae4",
+      "transformed": false
+    },
+    {
       "path": "fastlane/metadata/android/en-US/full_description.txt",
-      "sourceSha256": "555fe713fc5a49ffe5390ce0be231e4bd2839d470eeee3c008912d57886139a9",
-      "sha256": "555fe713fc5a49ffe5390ce0be231e4bd2839d470eeee3c008912d57886139a9",
+      "sourceSha256": "481d6cf1699da519cc85833e5d576e022f20e06acc72ce32df4ccef8da22cf75",
+      "sha256": "481d6cf1699da519cc85833e5d576e022f20e06acc72ce32df4ccef8da22cf75",
       "transformed": false
     },
     {
@@ -3651,14 +3657,14 @@
     },
     {
       "path": "fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
-      "sourceSha256": "849bf2e42e330307674914d76e120ec6f72796d0c3869d8ee0fb33868512a713",
-      "sha256": "849bf2e42e330307674914d76e120ec6f72796d0c3869d8ee0fb33868512a713",
+      "sourceSha256": "32a50e055c4e972448345b7a1e89b89259b891e79bbd3cd58d03c16066097cd0",
+      "sha256": "32a50e055c4e972448345b7a1e89b89259b891e79bbd3cd58d03c16066097cd0",
       "transformed": false
     },
     {
       "path": "fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
-      "sourceSha256": "a5cf8e90ba7dcf3aefcf27d849a2d50757f1553e8f5c4fe8b3b36fcd3f1408b4",
-      "sha256": "a5cf8e90ba7dcf3aefcf27d849a2d50757f1553e8f5c4fe8b3b36fcd3f1408b4",
+      "sourceSha256": "4fbba3fdf0be3000d66cb2d8c4b4719bd69d4a1e508b368b58c8097064b9212b",
+      "sha256": "4fbba3fdf0be3000d66cb2d8c4b4719bd69d4a1e508b368b58c8097064b9212b",
       "transformed": false
     },
     {

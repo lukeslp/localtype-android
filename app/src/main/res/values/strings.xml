@@ -451,7 +451,7 @@
     <string name="voice_permission_denied">Voice input needs the microphone. You can allow it in LocalType’s settings.</string>
     <string name="voice_title">Voice input key</string>
     <string name="voice_body">Adds Voice to the tools row in ordinary text fields. Dictated words are not learned and never written to the typing log. Changes take effect when you next open the keyboard.</string>
-    <string name="voice_status_on_device">This phone has an on-device speech recognizer. Your voice goes to that Android service and LocalType sends none of it over the network. English, and Spanish or Portuguese when they’re on.</string>
+    <string name="voice_status_on_device">This phone has an on-device speech recognizer. Your voice goes to that Android service and LocalType sends none of it over the network. It listens in English, or in the language you’re typing when the phone’s recognizer has it.</string>
     <string name="voice_status_handoff">This phone has no on-device speech recognizer that apps can use. The key switches to %1$s, another app’s voice typing, which handles the audio itself.</string>
     <string name="voice_status_none">This phone has no on-device speech recognizer and no voice typing app is enabled, so the key stays hidden.</string>
     <string name="voice_status_off">Off. The key is hidden and the microphone is never used.</string>
