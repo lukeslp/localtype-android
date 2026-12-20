@@ -825,6 +825,8 @@
     <string name="voice_key_keys">Teclas</string>
     <string name="voice_key_body">Onde fica o microfone além de Ferramentas: na barra ao lado da seta de ferramentas, ou nas teclas entre o ponto e Enter, onde a barra de espaço cede a largura de uma tecla. Só aparece onde a entrada por voz é oferecida. As mudanças entram em vigor no próximo campo.</string>
     <string name="common_symbol_holds_title">Símbolos comuns ao segurar</string>
+    <string name="url_dot_com_key_title">Mostrar a tecla .com em campos de URL</string>
+    <string name="url_dot_com_key_summary">Desative para aumentar a barra de espaço</string>
     <string name="common_symbol_holds_summary">Símbolos primeiro; acentos disponíveis</string>
     <string name="common_symbol_holds_body">Adiciona símbolos comuns ao segurar letras latinas: @ no A, a moeda escolhida no D, &amp; no G e ( ) no K e L. O símbolo aparece como dica e é selecionado primeiro. Deslize no mesmo painel para escolher acentos e símbolos IPA. O teclado IPA não muda. Desligado por padrão. Vale para o próximo campo que você abrir.</string>
     <string name="currency_title">Moeda</string>

@@ -817,6 +817,8 @@
     <string name="voice_key_keys">Keys</string>
     <string name="voice_key_body">Where the mic goes besides Tools: in the strip beside the tools arrow, or on the keys between the period and Return, where the space bar gives up a key’s width. It shows only where voice input is offered. Changes take effect in the next field.</string>
     <string name="common_symbol_holds_title">Common symbols on hold</string>
+    <string name="url_dot_com_key_title">Show .com key in URL fields</string>
+    <string name="url_dot_com_key_summary">Turn off for a wider spacebar</string>
     <string name="common_symbol_holds_summary">Symbols first; accents still available</string>
     <string name="common_symbol_holds_body">Adds common symbols to holds on Latin letter keys: @ on A, the chosen currency on D, &amp; on G, and ( ) on K and L. The symbol appears as a hint and is selected first. Slide in the same popup for accents and IPA symbols. The IPA keyboard is unchanged. Off by default. Takes effect in the next field you open.</string>
     <string name="currency_title">Currency</string>

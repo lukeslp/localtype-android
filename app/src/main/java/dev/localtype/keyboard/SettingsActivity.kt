@@ -958,6 +958,9 @@ class SettingsActivity : CoveredActivity() {
         addSwitch(body, R.string.number_row_title, R.string.number_row_summary, R.string.number_row_body, KeyboardSettings.numberRow(this)) {
             KeyboardSettings.setNumberRow(this, it)
         }
+        addSwitch(body, R.string.url_dot_com_key_title, R.string.url_dot_com_key_summary, null, KeyboardSettings.showUrlDotComKey(this)) {
+            KeyboardSettings.setShowUrlDotComKey(this, it)
+        }
         addSwitch(body, R.string.common_symbol_holds_title, R.string.common_symbol_holds_summary, R.string.common_symbol_holds_body,
             KeyboardSettings.commonSymbolHolds(this)) {
             KeyboardSettings.setCommonSymbolHolds(this, it)

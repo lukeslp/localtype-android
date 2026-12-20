@@ -12,6 +12,7 @@ object KeyboardSettings {
     private const val EMOJI = "emoji"
     private const val NEURAL_PREDICTIONS = "neural_predictions"
     private const val NUMBER_ROW = "number_row"
+    private const val SHOW_URL_DOT_COM_KEY = "show_url_dot_com_key"
     const val VIBRATE_ON_KEY_PRESS = "vibrate_on_key_press"
     private const val BOTTOM_CLEARANCE = "bottom_clearance"
     private const val THEME = "theme"
@@ -98,6 +99,9 @@ object KeyboardSettings {
 
     fun numberRow(context: Context) = prefs(context).getBoolean(NUMBER_ROW, false)
     fun setNumberRow(context: Context, on: Boolean) = prefs(context).edit().putBoolean(NUMBER_ROW, on).apply()
+
+    fun showUrlDotComKey(context: Context) = prefs(context).getBoolean(SHOW_URL_DOT_COM_KEY, true)
+    fun setShowUrlDotComKey(context: Context, on: Boolean) = prefs(context).edit().putBoolean(SHOW_URL_DOT_COM_KEY, on).apply()
 
     /** Optional common symbols before accents on Latin letter holds. Read once per field; off by default. */
     fun commonSymbolHolds(context: Context) = prefs(context).getBoolean(COMMON_SYMBOL_HOLDS, false)
@@ -419,7 +423,8 @@ object KeyboardSettings {
      * this file is either here or in [STAYS]; `CopyMergeTest` fails when a new one is in neither.
      */
     private val PORTABLE_BOOLEANS: Set<String> = setOf(
-        AUTOCORRECT, WEB_AUTOCORRECT, AUTO_CAPITALIZE, PROFANITY, EMOJI, NEURAL_PREDICTIONS, NUMBER_ROW, VIBRATE_ON_KEY_PRESS,
+        AUTOCORRECT, WEB_AUTOCORRECT, AUTO_CAPITALIZE, PROFANITY, EMOJI, NEURAL_PREDICTIONS, NUMBER_ROW, SHOW_URL_DOT_COM_KEY,
+        VIBRATE_ON_KEY_PRESS,
         MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, MORE_WORDS_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, EMOJI_BUTTON, SLIDE_GESTURES, KEY_SHAPES,
         BRITISH_SPELLING, COMMON_SYMBOL_HOLDS, EXPERIMENTAL_SWIPE, TWO_FINGER_GESTURES, STEADY_KEYS, AIM_FROM_TOUCHES,
         INACTIVE_GAPS, HIDE_FROM_CAPTURE, PASSWORD_MANAGER_SUGGESTIONS, CLEAN_PASTED_LINKS, REMEMBER_DOMAINS, AUTO_UPDATE_CHECK,

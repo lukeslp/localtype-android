@@ -324,6 +324,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     @Volatile private var emojiSuggestions: EmojiSuggestions = EmojiSuggestions.EMPTY
     private var emojiEnabled = true
     private var numberRow = false
+    private var showUrlDotComKey = true
     private var commonSymbolHolds = false
     private var spaceBar = SpaceBar.STANDARD
     /** English's Spelling: British choice ([KeyboardSettings.britishSpelling]), read once per field. */
@@ -1182,6 +1183,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         emojiInStrip = KeyboardSettings.emojiButton(this)
         updateEmojiButton()
         numberRow = KeyboardSettings.numberRow(this)
+        showUrlDotComKey = KeyboardSettings.showUrlDotComKey(this)
         commonSymbolHolds = KeyboardSettings.commonSymbolHolds(this)
         spaceBar = KeyboardSettings.spaceBar(this)
         britishSpelling = KeyboardSettings.britishSpelling(this)
@@ -2023,7 +2025,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         layoutVoiceKey = voiceOnKeys()
         val next = KeyboardLayout.build(mode, showSwitchKey = shouldOfferSwitchKey(), numberRow = numberRow, inputType = inputType,
             language = language, spaceLabel = spaceLabel(), spaceBar = spaceBar, pound = poundFirst(), voiceKey = layoutVoiceKey,
-            commonSymbolHolds = commonSymbolHolds)
+            commonSymbolHolds = commonSymbolHolds, showUrlDotComKey = showUrlDotComKey)
         // Assigning a layout cancels held pointers. A proven same-field restart must retain
         // the second thumb already down; any actual geometry/field change still cancels it.
         if (!preserveTouches || view.layout != next) view.layout = next

@@ -825,6 +825,8 @@
     <string name="voice_key_keys">Teclas</string>
     <string name="voice_key_body">Dónde va el micrófono además de Herramientas: en la barra junto a la flecha de herramientas, o en las teclas entre el punto y Intro, donde la barra espaciadora cede el ancho de una tecla. Solo aparece donde se ofrece la entrada por voz. Los cambios se aplican en el próximo campo.</string>
     <string name="common_symbol_holds_title">Símbolos comunes al mantener pulsado</string>
+    <string name="url_dot_com_key_title">Mostrar la tecla .com en campos de URL</string>
+    <string name="url_dot_com_key_summary">Desactívala para ampliar la barra espaciadora</string>
     <string name="common_symbol_holds_summary">Símbolos primero; acentos disponibles</string>
     <string name="common_symbol_holds_body">Añade símbolos comunes al mantener presionadas letras latinas: @ en A, la moneda elegida en D, &amp; en G y ( ) en K y L. El símbolo aparece como pista y se selecciona primero. Desliza el dedo en el mismo panel para elegir acentos y símbolos IPA. El teclado IPA no cambia. Desactivado de forma predeterminada. Se aplica al abrir el siguiente campo.</string>
     <string name="currency_title">Moneda</string>

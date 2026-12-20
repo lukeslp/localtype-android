@@ -226,6 +226,30 @@ class KeyboardLayoutTest {
     }
 
     @Test
+    fun `hiding dot com in URL fields gives its width to space across layers`() {
+        val url = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        val urlShortcut = KeyAction.Text(".com")
+        for (mode in listOf(KeyboardLayout.Mode.LETTERS, KeyboardLayout.Mode.SYMBOLS, KeyboardLayout.Mode.MORE_SYMBOLS)) {
+            for (spaceBar in SpaceBar.entries) {
+                val shown = KeyboardLayout.build(mode, true, inputType = url, spaceBar = spaceBar, voiceKey = true)
+                val hidden = KeyboardLayout.build(mode, true, inputType = url, spaceBar = spaceBar, voiceKey = true,
+                    showUrlDotComKey = false)
+                val expectedBottom = shown.rows.last().filterNot { it.action == urlShortcut }.map {
+                    if (it.action == KeyAction.Space) it.copy(width = it.width + 1f) else it
+                }
+                assertEquals(shown.copy(rows = shown.rows.dropLast(1) + listOf(expectedBottom)), hidden)
+                assertEquals(KeyboardLayout.ROW_UNITS, hidden.rows.last().sumOf { it.width.toDouble() }.toFloat(), 0.001f)
+            }
+            for (variation in listOf(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT)) {
+                val inputType = InputType.TYPE_CLASS_TEXT or variation
+                assertEquals(KeyboardLayout.build(mode, false, inputType = inputType),
+                    KeyboardLayout.build(mode, false, inputType = inputType, showUrlDotComKey = false))
+            }
+        }
+    }
+
+    @Test
     fun `field punctuation leaves the letter rows and corrector touch geometry unchanged`() {
         val plain = KeyboardLayout.build(KeyboardLayout.Mode.LETTERS, false)
         for (variation in listOf(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
