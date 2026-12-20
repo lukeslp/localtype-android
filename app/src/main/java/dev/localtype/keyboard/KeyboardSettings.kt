@@ -34,6 +34,8 @@ object KeyboardSettings {
     private const val SPACE_BAR = "space_bar"
     private const val ONE_HANDED = "one_handed"
     private const val WIDE_KEYS = "wide_keys"
+    private const val LANDSCAPE_SPLIT = "landscape_split"
+    private const val LANDSCAPE_KEY_HEIGHT = "landscape_key_height"
     private const val BRITISH_SPELLING = "british_spelling"
     private const val CURRENCY = "currency"
     private const val COMMON_SYMBOL_HOLDS = "common_symbol_holds"
@@ -221,6 +223,13 @@ object KeyboardSettings {
     /** Keys on a window 600 dp wide or more ([WideKeys], [KeyWidthRules]): centered at a maximum width by default. Read once per field. */
     fun wideKeys(context: Context): WideKeys = WideKeys.of(prefs(context).getString(WIDE_KEYS, null))
     fun setWideKeys(context: Context, value: WideKeys) = prefs(context).edit().putString(WIDE_KEYS, value.name).apply()
+
+    fun landscapeSplit(context: Context) = prefs(context).getBoolean(LANDSCAPE_SPLIT, false)
+    fun setLandscapeSplit(context: Context, value: Boolean) = prefs(context).edit().putBoolean(LANDSCAPE_SPLIT, value).apply()
+
+    internal fun landscapeKeyHeight(context: Context) = LandscapeKeyHeight.of(prefs(context).getString(LANDSCAPE_KEY_HEIGHT, null))
+    internal fun setLandscapeKeyHeight(context: Context, value: LandscapeKeyHeight) =
+        prefs(context).edit().putString(LANDSCAPE_KEY_HEIGHT, value.name).apply()
 
     /** How tall the suggestion strip is, and how large its words may grow; read once per field. */
     fun stripHeight(context: Context): StripHeight = StripHeight.of(prefs(context).getString(STRIP_HEIGHT, null))
@@ -423,7 +432,7 @@ object KeyboardSettings {
         MODEL_ON_TAP, KEEP_MODEL_LOADED, SPARKLE_BUTTON, MORE_WORDS_BUTTON, TRIPLE_SPACE_PROOFREAD, VOICE_INPUT, EMOJI_BUTTON, SLIDE_GESTURES, KEY_SHAPES,
         BRITISH_SPELLING, COMMON_SYMBOL_HOLDS, EXPERIMENTAL_SWIPE, TWO_FINGER_GESTURES, STEADY_KEYS, AIM_FROM_TOUCHES,
         INACTIVE_GAPS, HIDE_FROM_CAPTURE, PASSWORD_MANAGER_SUGGESTIONS, CLEAN_PASTED_LINKS, REMEMBER_DOMAINS, AUTO_UPDATE_CHECK,
-        STRIP_IMAGE_DETAILS,
+        STRIP_IMAGE_DETAILS, LANDSCAPE_SPLIT,
         ENGLISH, SPANISH, IPA, PORTUGUESE, HEBREW, WELSH, IRISH, MAORI, HAWAIIAN,
     ) + LanguageProfile.EXTRA.map(::extraKey) + WordPackCatalog.BUNDLED.map { packKey(it.id) }
     private val PORTABLE_INTS: Map<String, IntRange> = mapOf(
@@ -431,6 +440,7 @@ object KeyboardSettings {
     )
     private val PORTABLE_STRINGS: Set<String> = setOf(
         THEME, VOICE_KEY, SLIDE_SPEED, TOOLS_ROW, SPACE_BAR, ONE_HANDED, WIDE_KEYS, CURRENCY, STRIP_HEIGHT, LANGUAGE, SETTINGS_LANGUAGE,
+        LANDSCAPE_KEY_HEIGHT,
     ) + TwoFingerSwipe.entries.map { GESTURE_PREFIX + it.id }
 
     /**

@@ -73,6 +73,14 @@ class KeyWidthTest {
     }
 
     @Test
+    fun `split uses the full window and applied one-handed mode takes precedence`() {
+        assertEquals(Placement(1280, Side.FULL, rail = false),
+            KeyWidthRules.place(OneHanded.OFF, WideKeys.CENTERED, 1280, 800, split = true))
+        assertEquals(Placement(OneHandedRules.MAX_KEYS_DP, Side.RIGHT, rail = true),
+            KeyWidthRules.place(OneHanded.RIGHT, WideKeys.CENTERED, 1280, 800, split = true))
+    }
+
+    @Test
     fun `the cap is about the width a thumb hits well`() {
         // Ten letter cells less the 6 dp of side padding: about 59 dp, or 9.4 mm at 160 dp to the inch.
         val cell = (KeyWidthRules.MAX_KEYS_DP - 6) / KeyboardLayout.ROW_UNITS

@@ -778,6 +778,10 @@
     <string name="one_handed_right">Derecha</string>
     <string name="one_handed_body">Estrecha las teclas hacia un borde para que el pulgar las alcance. La herramienta Una mano lo activa y desactiva, y los botones junto a las teclas las mueven al otro lado o devuelven el ancho completo. La barra y los paneles conservan el ancho completo.</string>
     <string name="wide_keys_title">Teclas en pantallas anchas</string>
+    <string name="landscape_split_title">Dividir el teclado en horizontal</string>
+    <string name="landscape_split_summary">Teclas a ambos lados para usar los pulgares</string>
+    <string name="landscape_key_height_title">Altura de las teclas en horizontal</string>
+    <string name="landscape_key_height_percent">%1$d %%</string>
     <string name="wide_keys_centered">Centradas</string>
     <string name="wide_keys_full">Ancho completo</string>
     <string name="wide_keys_body">En una tableta, un Fold abierto o una ventana de escritorio de al menos 600 dp de ancho, Centradas deja las teclas en unos 600 dp en el centro, para que cada letra tenga un buen tamaño para el pulgar. Ancho completo las reparte por toda la ventana, para escribir con todos los dedos en una tableta sobre un soporte. Un teléfono, vertical u horizontal, siempre usa el ancho completo, y Teclas a una mano tiene prioridad cuando está activado. Se aplica en el próximo campo que abras.</string>

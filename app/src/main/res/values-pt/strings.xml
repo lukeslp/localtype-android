@@ -778,6 +778,10 @@
     <string name="one_handed_right">Direita</string>
     <string name="one_handed_body">Estreita as teclas para uma borda para o polegar alcançá-las. A ferramenta Uma mão liga e desliga isso, e os botões ao lado das teclas as movem para o outro lado ou voltam à largura total. A barra e os painéis mantêm a largura total.</string>
     <string name="wide_keys_title">Teclas em telas largas</string>
+    <string name="landscape_split_title">Dividir o teclado na horizontal</string>
+    <string name="landscape_split_summary">Teclas nos dois lados para usar os polegares</string>
+    <string name="landscape_key_height_title">Altura das teclas na horizontal</string>
+    <string name="landscape_key_height_percent">%1$d%%</string>
     <string name="wide_keys_centered">Centralizadas</string>
     <string name="wide_keys_full">Largura total</string>
     <string name="wide_keys_body">Em um tablet, um Fold aberto ou uma janela de computador com pelo menos 600 dp de largura, Centralizadas deixa as teclas com cerca de 600 dp no meio, para cada letra ter um bom tamanho para o polegar. Largura total as espalha pela janela inteira, para digitar com todos os dedos em um tablet apoiado. Um celular, em pé ou deitado, sempre usa a largura total, e Teclas para uma mão vêm primeiro quando estão ligadas. Entra em vigor no próximo campo que você abrir.</string>

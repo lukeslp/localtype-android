@@ -1208,6 +1208,17 @@ class SettingsActivity : CoveredActivity() {
             KeyboardSettings.setWideKeys(this, wides[index].first)
         }
         body.addView(text(getString(R.string.wide_keys_body), 13f, R.color.on_surface_variant))
+        addSwitch(body, R.string.landscape_split_title, R.string.landscape_split_summary, null,
+            KeyboardSettings.landscapeSplit(this)) {
+            KeyboardSettings.setLandscapeSplit(this, it)
+        }
+        subhead(body, getString(R.string.landscape_key_height_title), topMargin = 14)
+        val heights = LandscapeKeyHeight.entries
+        segmented(body, getString(R.string.landscape_key_height_title),
+            heights.map { getString(R.string.landscape_key_height_percent, it.percent) to null },
+            KeyboardSettings.landscapeKeyHeight(this).ordinal) { index ->
+            KeyboardSettings.setLandscapeKeyHeight(this, heights[index])
+        }
     }
 
     // Pasting and saved text

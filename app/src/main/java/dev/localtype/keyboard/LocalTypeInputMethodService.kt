@@ -408,6 +408,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private var oneHanded = OneHanded.OFF
     /** Keys on a wide window ([WideKeys]), read once per field, and where [applyKeyWidth] last put them. */
     private var wideKeys = WideKeys.CENTERED
+    private var landscapeSplit = false
+    private var landscapeKeyHeight = LandscapeKeyHeight.STANDARD
     private var keyPlacement: KeyWidthRules.Placement? = null
     private var oneHandedRail: LinearLayout? = null
     private var oneHandedSwap: android.widget.ImageView? = null
@@ -1005,6 +1007,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     override fun onEvaluateFullscreenMode(): Boolean =
         TypingRules.fullscreen(super.onEvaluateFullscreenMode(), resources.configuration.screenHeightDp)
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyKeyWidth()
+    }
+
     override fun onCreateInputView(): View = LinearLayout(this).apply {
         keyboardRoot = this
         // New views (first show, rotation, a theme change) start on the keys; the old panel went with the old views.
@@ -1085,7 +1092,6 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             insets
         }
         applyLayout()
-        applyKeyWidth()
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -1214,7 +1220,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         rememberDomains = KeyboardSettings.rememberDomains(this)
         oneHanded = KeyboardSettings.oneHanded(this)
         wideKeys = KeyboardSettings.wideKeys(this)
-        applyKeyWidth()
+        landscapeSplit = KeyboardSettings.landscapeSplit(this)
+        landscapeKeyHeight = KeyboardSettings.landscapeKeyHeight(this)
         // Contact names stay protected from correction while the permission stands; a read is at most every few minutes.
         readContactsIfStale(CONTACTS_FIELD_STALE_MS)
         hostField = when {
@@ -2027,6 +2034,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // Assigning a layout cancels held pointers. A proven same-field restart must retain
         // the second thumb already down; any actual geometry/field change still cancels it.
         if (!preserveTouches || view.layout != next) view.layout = next
+        applyKeyWidth()
         view.shiftState = if (mode == KeyboardLayout.Mode.LETTERS) shiftState else KeyboardView.ShiftState.OFF
     }
 
@@ -2455,38 +2463,46 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
 
     /**
      * Lays out the keys' width ([KeyWidthRules]): one-handed narrows them toward [oneHanded]'s side with the rail in the
-     * space they leave, a wide window centers them at [KeyWidthRules.MAX_KEYS_DP] unless [wideKeys] is full width, and
-     * anything else keeps the full width. The strip and panels keep the full width. Only the view narrows; its keys
-     * stay in key widths, so correction's geometry and the touch offsets are the same on every width.
+     * space they leave. Split layouts use the full width; other wide layouts can be centered. The strip and panels
+     * keep the full width, and the height setting scales only the key rows.
      */
     @android.annotation.SuppressLint("RtlHardcoded")
     private fun applyKeyWidth() {
         val view = keyboardView ?: return
         val rail = oneHandedRail ?: return
         val config = resources.configuration
-        val placement = KeyWidthRules.place(oneHanded, wideKeys, config.screenWidthDp, config.screenHeightDp)
+        val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val split = landscape && landscapeSplit && mode.supportsSplit
+        val placement = KeyWidthRules.place(oneHanded, wideKeys, config.screenWidthDp, config.screenHeightDp, split)
         keyPlacement = placement
+        view.setKeySizing(split && !placement.rail, if (landscape) landscapeKeyHeight else LandscapeKeyHeight.STANDARD)
         val keys = view.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
-        keys.width = if (placement.side == KeyWidthRules.Side.FULL) android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+        val width = if (placement.side == KeyWidthRules.Side.FULL) android.widget.FrameLayout.LayoutParams.MATCH_PARENT
             else dp(placement.widthDp)
-        keys.gravity = android.view.Gravity.TOP or when (placement.side) {
+        val gravity = android.view.Gravity.TOP or when (placement.side) {
             // Left and right are sides of the screen, whichever way the system language reads.
             KeyWidthRules.Side.LEFT -> android.view.Gravity.LEFT
             KeyWidthRules.Side.CENTER -> android.view.Gravity.CENTER_HORIZONTAL
             else -> android.view.Gravity.RIGHT
         }
-        view.layoutParams = keys
+        if (keys.width != width || keys.gravity != gravity) {
+            keys.width = width
+            keys.gravity = gravity
+            view.layoutParams = keys
+        }
         val railParams = rail.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
-        railParams.gravity = if (oneHanded == OneHanded.LEFT) android.view.Gravity.RIGHT else android.view.Gravity.LEFT
-        rail.layoutParams = railParams
+        val railGravity = if (oneHanded == OneHanded.LEFT) android.view.Gravity.RIGHT else android.view.Gravity.LEFT
+        if (railParams.gravity != railGravity) {
+            railParams.gravity = railGravity
+            rail.layoutParams = railParams
+        }
         rail.visibility = if (!placement.rail) View.GONE else if (view.visibility == View.VISIBLE) View.VISIBLE else View.INVISIBLE
         oneHandedSwap?.contentDescription = getString(
             if (oneHanded == OneHanded.LEFT) R.string.one_handed_swap_right else R.string.one_handed_swap_left)
         // On a wide window, leaving one-handed centers the keys rather than spreading them, and the button says so.
-        val off = KeyWidthRules.place(OneHanded.OFF, wideKeys, config.screenWidthDp, config.screenHeightDp)
+        val off = KeyWidthRules.place(OneHanded.OFF, wideKeys, config.screenWidthDp, config.screenHeightDp, split)
         oneHandedFull?.contentDescription = getString(
             if (off.side == KeyWidthRules.Side.CENTER) R.string.one_handed_centered else R.string.one_handed_full)
-        keyArea?.requestLayout()
     }
 
     /**

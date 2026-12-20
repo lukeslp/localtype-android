@@ -6,7 +6,8 @@ import kotlin.math.hypot
 data class SwipePath(val x: FloatArray, val y: FloatArray, val time: FloatArray, val aspect: Float)
 
 class SwipeGesture(val aspect: Float) {
-    data class Point(val x: Float, val y: Float, val time: Float)
+    /** Split rows retain the screen x coordinate for drawing the trail across the gap. */
+    data class Point(val x: Float, val y: Float, val time: Float, val viewX: Float? = null)
     val points = ArrayList<Point>()
     var active = false
         private set
@@ -16,7 +17,7 @@ class SwipeGesture(val aspect: Float) {
     var moved = false
         private set
 
-    fun add(rawX: Float, rawY: Float, time: Float) {
+    fun add(rawX: Float, rawY: Float, time: Float, viewX: Float? = null) {
         if (cancelled) return
         if (!rawX.isFinite() || !rawY.isFinite() || !time.isFinite() || aspect !in .5f..3f ||
             time < (points.lastOrNull()?.time ?: 0f) || time > 8_000f) {
@@ -34,7 +35,7 @@ class SwipeGesture(val aspect: Float) {
             val retained = points.filterIndexed { i, _ -> i % 2 == 0 }
             points.clear(); points.addAll(retained)
         }
-        points += Point(x, y, time)
+        points += Point(x, y, time, viewX)
         val first = points.first()
         if (hypot(x - first.x, (y - first.y) * aspect) >= .2f) moved = true
         if (time >= 40f && distance >= .9f && hypot(x - first.x, (y - first.y) * aspect) >= .8f) active = true

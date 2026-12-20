@@ -770,6 +770,10 @@
     <string name="one_handed_right">Right</string>
     <string name="one_handed_body">Narrows the keys toward one edge so a thumb reaches across them. The One-handed tool turns it on and off, and the buttons beside the keys move them to the other side or bring back the full width. The strip and panels keep the full width.</string>
     <string name="wide_keys_title">Keys on wide screens</string>
+    <string name="landscape_split_title">Split keyboard in landscape</string>
+    <string name="landscape_split_summary">Keys on both sides for two-thumb typing</string>
+    <string name="landscape_key_height_title">Landscape key height</string>
+    <string name="landscape_key_height_percent">%1$d%%</string>
     <string name="wide_keys_centered">Centered</string>
     <string name="wide_keys_full">Full width</string>
     <string name="wide_keys_body">On a tablet, an unfolded Fold or a desktop window at least 600 dp wide, Centered keeps the keys about 600 dp wide in the middle, so each letter is a comfortable size for a thumb. Full width spreads them across the window, for typing with all fingers on a tablet on a stand. A phone, upright or on its side, always uses the full width, and One-handed keys come first when they are on. Takes effect in the next field you open.</string>
