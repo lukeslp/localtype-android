@@ -1,7 +1,7 @@
 # LocalType Android
 
 [![Android download](https://img.shields.io/badge/Android-direct_download-34A853?style=flat-square)](https://dr.eamer.dev/downloads/apps/localtype/)
-[![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2?style=flat-square)](https://dr.eamer.dev/downloads/fdroid/)
+[![Get it on F-Droid](https://img.shields.io/badge/F--Droid-LocalType-1976D2?style=flat-square)](https://f-droid.org/packages/dev.localtype.keyboard.fdroid/)
 [![iPhone beta](https://img.shields.io/badge/iPhone-TestFlight_beta-blue?style=flat-square)](https://testflight.apple.com/join/cz7zh9xm)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square)](LICENSE)
 
@@ -13,11 +13,12 @@ Spanish to Navajo, are early experiments that start off. Typing runs on the
 phone, every correction can be undone, and the typing log is optional and
 starts off.
 
-LocalType isn't in F-Droid's main catalog yet. Each catalog build is a tag
+LocalType is in [F-Droid's main catalog](https://f-droid.org/packages/dev.localtype.keyboard.fdroid/).
+Each catalog build is a tag
 named `fdroid-v<version>`, with its signed APK on the
-[releases](https://github.com/lukeslp/localtype-android/releases) page. The
-independent F-Droid repository **LocalType releases** is separate from the main
-catalog.
+[releases](https://github.com/lukeslp/localtype-android/releases) page. My own
+F-Droid repository, [**LocalType releases**](https://dr.eamer.dev/downloads/fdroid/),
+is separate from the main catalog and carries the `full` build described below.
 
 ## Two builds
 
