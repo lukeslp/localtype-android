@@ -5,6 +5,18 @@ import android.view.inputmethod.EditorInfo
 
 /** Editing decisions kept free of Android views so they can be unit tested. */
 object TypingRules {
+    /** Automatic optional-model work must never become the fallback when privacy turns Chime off. */
+    fun automaticModelAllowed(learning: Boolean, sensitive: Boolean, tapOnly: Boolean, neural: Boolean) =
+        learning && !sensitive && !tapOnly && !neural
+
+    /** Missing IDs and web editors can describe multiple boxes identically. Require additional evidence. */
+    fun distinctEditor(fieldId: Int, inputType: Int) = fieldId > 0 &&
+        inputType and InputType.TYPE_MASK_VARIATION != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+
+    fun replayHeldKeys(distinct: Boolean, expected: String?, actual: String?, sameCaret: Boolean): Boolean =
+        if (expected == null) distinct
+        else expected == actual && (distinct || (expected.isNotEmpty() && sameCaret))
+
     /** The keyboard's own hold time, before anything opens on a held key. */
     const val HOLD_MS = 380L
 

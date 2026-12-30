@@ -1,0 +1,1 @@
+English now restores more missing apostrophes in contractions like “they’d” and “it’ll” and leaves words like “ill” alone in “sick and ill”. Under Languages, try French with AZERTY or QWERTY and tap to accept suggestions like “l’école”.

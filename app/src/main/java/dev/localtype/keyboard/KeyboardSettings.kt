@@ -52,6 +52,7 @@ object KeyboardSettings {
     private const val CLEAN_PASTED_LINKS = "clean_pasted_links"
     private const val STRIP_IMAGE_DETAILS = "strip_image_details"
     private const val REMEMBER_DOMAINS = "remember_domains"
+    private const val EXPAND_REMEMBER = "expand_remember"
     const val ENGLISH = "language_english"
     const val SPANISH = "language_spanish"
     const val IPA = "language_ipa"
@@ -284,6 +285,13 @@ object KeyboardSettings {
     fun setRememberDomains(context: Context, on: Boolean) = prefs(context).edit().putBoolean(REMEMBER_DOMAINS, on).apply()
 
     /**
+     * Expand remembers the sentences picked and kept ([ExpandPhrases]) and offers them first, off by default: until
+     * it is switched on nothing about Expand is stored. Read once per field.
+     */
+    fun expandRemember(context: Context) = prefs(context).getBoolean(EXPAND_REMEMBER, false)
+    fun setExpandRemember(context: Context, on: Boolean) = prefs(context).edit().putBoolean(EXPAND_REMEMBER, on).apply()
+
+    /**
      * A word pack's switch (`pack_<id>`). A bundled pack ([WordPackCatalog]) is off for a new or existing installation;
      * an imported one is switched on when it is imported. Read once per field.
      */
@@ -436,10 +444,11 @@ object KeyboardSettings {
     /**
      * What stays on the phone it was set on: whether a model is set up here, the counters and marks of this
      * install, what the update check last saw, and the typing log's switch, which is turned on by hand on each phone.
+     * Expand's remembered sentences stay too, so their switch does: it is turned on by hand where they are kept.
      */
     private val STAYS: Set<String> = setOf(
         MODEL_SET_UP, NANO_REFUSED_TO_KEYBOARD, LEARNED_GENERATION, PREDICTION_LOG, UPDATE_CHECKED_AT, UPDATE_LATEST_CODE, UPDATE_LATEST_NAME,
-        UPDATE_INSTALLABLE, UPDATE_DISMISSED_CODE, SETUP_COMPLETE, SETUP_STEP, TOUR_SEEN, IMPORTED_PACKS,
+        UPDATE_INSTALLABLE, UPDATE_DISMISSED_CODE, SETUP_COMPLETE, SETUP_STEP, TOUR_SEEN, IMPORTED_PACKS, EXPAND_REMEMBER,
     )
     /** Names, codes and comma-separated ids: nothing a setting holds needs more than this. */
     private val PORTABLE_VALUE = Regex("[A-Za-z0-9_,.-]{0,256}")

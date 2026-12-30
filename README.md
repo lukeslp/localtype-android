@@ -1,24 +1,25 @@
 # LocalType Android
 
 [![Android download](https://img.shields.io/badge/Android-direct_download-34A853?style=flat-square)](https://dr.eamer.dev/downloads/apps/localtype/)
-[![Get it on F-Droid](https://img.shields.io/badge/F--Droid-LocalType-1976D2?style=flat-square)](https://f-droid.org/packages/dev.localtype.keyboard.fdroid/)
+[![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2?style=flat-square)](https://dr.eamer.dev/downloads/fdroid/)
 [![iPhone beta](https://img.shields.io/badge/iPhone-TestFlight_beta-blue?style=flat-square)](https://testflight.apple.com/join/cz7zh9xm)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square)](LICENSE)
 
 LocalType is an Android keyboard. It corrects typos on the phone, suggests
 words, predicts with Chime, turns the first letters of a sentence into the
 sentence (Expand), and has saved text, emoji, a row of tools and an optional
-swipe experiment. English is the main language; twelve others, from
-Spanish to Navajo, are early experiments that start off. Typing runs on the
+swipe experiment. English is the main language. Thirteen other
+languages are experimental and off by default. French offers both AZERTY
+and QWERTY layouts. Tap a suggestion to use it, or press Space to keep
+what you typed. Typing runs on the
 phone, every correction can be undone, and the typing log is optional and
 starts off.
 
-LocalType is in [F-Droid's main catalog](https://f-droid.org/packages/dev.localtype.keyboard.fdroid/).
-Each catalog build is a tag
+The F-Droid catalog recipe was merged on December 8, 2026. Each catalog build is a tag
 named `fdroid-v<version>`, with its signed APK on the
-[releases](https://github.com/lukeslp/localtype-android/releases) page. My own
-F-Droid repository, [**LocalType releases**](https://dr.eamer.dev/downloads/fdroid/),
-is separate from the main catalog and carries the `full` build described below.
+[releases](https://github.com/lukeslp/localtype-android/releases) page. The
+independent F-Droid repository **LocalType releases** is separate from the main
+catalog.
 
 ## Two builds
 

@@ -443,7 +443,9 @@ class ExpandTest {
         assertTrue(Regex("""expandSentenceAllowed\([^)]*\): Boolean =\s+expandFilterReady\(\) &&""").containsMatchIn(service))
         // The edit's reads are guarded, and the engine leaves the echo rule to ExpandRequest.choose.
         assertTrue("readGuard = request::sameAfter" in service)
-        assertTrue("dropEchoes = false" in service && "request.choose(answer.results" in service)
+        assertTrue("dropEchoes = false" in service && "request.shown(answer.results, answer.alternative" in service)
+        assertTrue("choose(found, alternative, excluded)" in File("src/main/java/dev/localtype/keyboard/ExpandRequest.kt").readText()
+            .substringAfter("fun shown(").substringBefore("\n    }\n"))
     }
 
     /**
@@ -455,7 +457,7 @@ class ExpandTest {
         val service = File("src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt").readText()
         fun body(signature: String) = service.substringAfter(signature).substringBefore("\n    }\n")
         // Expand reads the record, not the five-second Undo.
-        val run = body("private fun expandRun() {")
+        val run = body("private fun expandRun(retry: Boolean = false) {")
         assertTrue("expandCorrections.typed(correctionIdentity())" in run)
         assertFalse("recentCorrection" in run)
         // Recorded only with a verified correction, and only where Expand is offered.
@@ -478,7 +480,7 @@ class ExpandTest {
         }
         // The worker is handed the typed run, never the request, and lets go of it on cancel: its queued task holds
         // only the request's number, so a request dismissed while the model loads leaves nothing typed behind.
-        assertTrue("worker.expand(id, request.typed, request.sentenceStart, request.context, options)" in run)
+        assertTrue("worker.expand(id, request.typed, request.sentenceStart, request.context, options, retry)" in run)
         val worker = File("src/main/java/dev/localtype/keyboard/ExpandWorker.kt").readText()
         assertTrue("h.postAtTime({ run(id) }, TOKEN" in worker)
         val cancel = worker.substringAfter("fun cancel() {").substringBefore("\n    }")
@@ -519,7 +521,259 @@ class ExpandTest {
             assertTrue(part, part in rule)
     }
 
-    /** Expand teaches nothing and keeps nothing: its classes name no store, log, setting or learning state. */
+    private class PhraseFile : ExpandPhrases.Store {
+        var saved = emptyList<ExpandPhrases.Entry>()
+        override fun load() = saved
+        override fun save(entries: List<ExpandPhrases.Entry>) { saved = entries }
+    }
+
+    /** Remembered sentences lead the row, the search's follow, and nothing is said twice. */
+    @Test fun rememberedSentencesLeadTheRow() {
+        val request = found("ty")
+        val phrases = ExpandPhrases(PhraseFile())
+        listOf("told you.", "thank you.", "thank you.").forEach { phrases.confirm(it) }
+        val search = listOf(result("Thank you."), result("Thank you!"), result("Thanks, you."), result("Try yoga."))
+        val templates = mapOf("Try yoga." to "try yoga.", "Thanks, you." to "thanks, you.")
+        val shown = request.shown(search, emptyList(), templates, phrases.lookup(request.short, request.sentenceStart)) { false }
+        // "Thank you!" says what the remembered "Thank you." says, so it is not shown again.
+        assertEquals(listOf("Thank you.", "Thanks, you.", "Try yoga.", "Told you."), shown.map { it.result.display })
+        // A remembered sentence is remembered as it is stored; a found one as the worker's template for it.
+        assertEquals(listOf("thank you.", "thanks, you.", "try yoga.", "told you."), shown.map { it.remember })
+        // The word filter applies to remembered sentences too: a word blocked since is not offered.
+        assertEquals(listOf("Thank you.", "Thanks, you.", "Try yoga."),
+            request.shown(search, emptyList(), templates, phrases.lookup(request.short, true)) { it == "told" }.map { it.result.display })
+        // With nothing remembered the row is the search's, as before.
+        assertEquals(request.choose(search) { false }, request.shown(search, emptyList(), templates, emptyList()) { false }.map { it.result })
+        // A sentence with no template (an echo, a long number) is shown and not remembered.
+        assertNull(request.shown(listOf(result("Tot yam.")), emptyList(), templates, emptyList()) { false }.single().remember)
+        // An open slot is shown with its line and goes in as its capital.
+        val slot = ExpandPhrases(PhraseFile()).also { it.confirm("thank you W___.") }
+        val open = found("ty W").let { it.shown(emptyList(), emptyList(), emptyMap(), slot.lookup(it.short, true)) { false } }.single()
+        assertEquals("Thank you W___.", open.result.display)
+        assertEquals("Thank you W.", open.result.inserted)
+        assertEquals(1, open.result.slots)
+    }
+
+    @Test fun oneKeepSharesTheRowAndTwoKeepsPromoteWithoutCrowdingOutFreshChoices() {
+        val request = found("ty")
+        val store = ExpandPhrases(PhraseFile())
+        val fresh = listOf(result("Thank you."), result("Try yoga."), result("Trust yourself."))
+        fun row() = request.shown(fresh, emptyList(), emptyMap(), store.lookup("ty", true)) { false }
+            .take(3).map { it.result.inserted }
+        listOf("tell yourself.", "text you.", "told you.").forEach { store.confirm(it) }
+        assertEquals(listOf("Thank you.", "Told you.", "Try yoga."), row())
+        assertEquals(1, store.entries.first().uses)
+        store.confirm("told you.")
+        assertEquals(listOf("Told you.", "Thank you.", "Try yoga."), row())
+        assertEquals(3, request.shown(emptyList(), emptyList(), emptyMap(), store.lookup("ty", true)) { false }.size)
+    }
+
+    @Test fun confirmationRequiresTheExactInsertionAndSameCaretFieldAndStore() {
+        val request = found("Hi. ty  ")
+        val store = ExpandPhrases(PhraseFile())
+        store.confirm("thank you.")
+        val pending = request.pending("thank you.", store.revision, "Thank you.  ")
+        val intact = snapshot("Hi. Thank you.  ")
+        assertTrue(pending.kept(7, store.revision) { intact })
+        assertFalse(pending.kept(7, store.revision) { null })
+        assertFalse(pending.kept(7, store.revision) { snapshot("Hi. Thank her.  ") })
+        assertFalse(pending.kept(7, store.revision) { snapshot("Hi. ty  ") })
+        assertFalse(pending.kept(7, store.revision) { snapshot("Hey. Thank you.  ") })
+        assertFalse(pending.kept(7, store.revision) { intact.copy(selection = EditorEditState.Selection(16, 14)) })
+        assertFalse(pending.kept(8, store.revision) { error("must not read another field") })
+        store.remove("thank you.")
+        assertFalse(pending.kept(7, store.revision) { error("must not revive a forgotten phrase") })
+    }
+
+    @Test fun aSpelledEdgeSurvivesSearchAndConfirmedConflicts() {
+        val model = CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes())
+        val index = InitialsSearch(model, File("src/main/assets/${InitialsSearch.NAMES_ASSET}").useLines { InitialsSearch.namesOf(it) })
+        val store = ExpandPhrases(PhraseFile())
+        val conflicts = listOf("it is your cat on a table.", "he eats lunch past midnight.")
+        repeat(3) { conflicts.forEach { assertTrue(store.confirm(it)) } }
+        val options = InitialsSearch.Options.KEYBOARD.copy(dropEchoes = false)
+        for ((text, word, good) in listOf(Triple("iiy coat", "coat", "it is your coat."),
+                Triple("help m", "help", "help me."))) {
+            val request = found(text)
+            val answer = ExpandRequest.search(index, request.typed, true, "", ExpandWorker.ASKED, options)
+            val literals = index.literalWords(answer.form)
+            assertTrue(store.lookup(answer.form, true).isNotEmpty())
+            assertTrue(store.lookup(answer.form, true, literals).isEmpty())
+            repeat(3) { keeps ->
+                if (keeps > 0) assertTrue(store.confirm(good))
+                val memory = store.lookup(answer.form, true, literals)
+                val row = request.shown(answer.found!!, answer.alternative, answer.templates, memory) { false }.take(3)
+                assertTrue(row.isNotEmpty())
+                assertTrue(row.all { word in ExpandRequest.words(it.result.inserted) })
+                if (keeps == 2) assertEquals(good, row.first().result.inserted.lowercase())
+            }
+            // The fallback after timeout receives precisely the same filtered memories.
+            val timed = ExpandRequest.search(index, text, true, "", 10, options, 0)
+            assertNull(timed.found)
+            assertEquals(listOf(good), store.lookup(timed.form, true, index.literalWords(timed.form)).map { it.phrase })
+        }
+        assertTrue(index.literalWords("want").isEmpty())
+        assertTrue(index.literalWords("omw S").isEmpty())
+        assertTrue(index.literalWords("dont tg").isEmpty())
+        assertEquals(setOf("=tea"), index.literalWords("can =tea"))
+    }
+
+    @Test fun aWordCanStillBeInitialsWhenTheOtherWordIsMarked() {
+        val index = InitialsSearch(CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes()))
+        val store = ExpandPhrases(PhraseFile())
+        val long = "monthly invoice note template"
+        for ((locked, open, phrase) in listOf(Triple("=mint tea", "mint =tea", "$long tea."),
+                Triple("tea =mint", "=tea mint", "tea $long."))) {
+            repeat(4) { store.confirm(phrase) }
+            val req = found(locked)
+            assertFalse(req.matches(7, snapshot(locked.replace("mint", "mist"))))
+            assertFalse(req.matches(8, snapshot(locked)))
+            assertTrue(store.lookup(locked, true, index.literalWords(locked)).isEmpty())
+            val remembered = store.lookup(open, true, index.literalWords(open))
+            assertEquals(phrase, remembered.single().phrase)
+            val answer = ExpandRequest.search(index, req.typed, true, "", 10, InitialsSearch.Options.KEYBOARD)
+            val results = requireNotNull(answer.found)
+            assertTrue(results.isNotEmpty())
+            assertTrue(results.all { "mint" in ExpandRequest.words(it.inserted) })
+        }
+    }
+
+    @Test fun explicitWordSurvivesInsertionAndMemoryWithoutStoringNames() {
+        val index = InitialsSearch(CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes()))
+        val options = InitialsSearch.Options.KEYBOARD.copy(dropEchoes = false)
+        for (text in listOf("ty =zorvella", "=zorvella ty")) {
+            val request = found("$text  ")
+            assertEquals(text, request.typed)
+            assertEquals("$text  ", request.replaced)
+            val answer = ExpandRequest.search(index, text, true, "", 10, options)
+            val results = requireNotNull(answer.found)
+            assertTrue(results.isNotEmpty())
+            assertTrue(results.all { "zorvella" in ExpandRequest.words(it.inserted) && '=' !in it.inserted })
+            assertTrue(answer.templates.isNotEmpty())
+            val inserted = results.first().inserted
+            val committed = "$inserted  "
+            assertEquals(WordEdits.Replacement(text.length + 2, 0, committed), request.replacement(inserted))
+            val undo = requireNotNull(ExpandRestore.capture(request, committed, snapshot(committed)))
+            assertEquals(WordEdits.Replacement(committed.length, 0, "$text  "), undo.replacement)
+            assertTrue(answer.templates.values.all { "Z___" in it && "zorvella" !in it.lowercase() })
+        }
+        val store = ExpandPhrases(PhraseFile())
+        repeat(3) { store.confirm("it is your cat on a table.") }
+        store.confirm("it is your coat.")
+        assertEquals("It is your COAT.", store.lookup("iiy =COAT", true).single().inserted)
+        assertEquals("thank you C___.", ExpandPhrases.template("thank you Coat.", "ty =Coat", { false }, { true }))
+        assertEquals("coat", found("x=coat").run)
+        assertTrue(capture("=coat") is ExpandRequest.Capture.Nothing)
+        assertEquals("7", found("x =7").run)
+    }
+
+    @Test fun literalWordsSurviveBothSearchAndAConflictingMemory() {
+        val model = CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes())
+        val index = InitialsSearch(model, File("src/main/assets/${InitialsSearch.NAMES_ASSET}").useLines { InitialsSearch.namesOf(it) })
+        val store = ExpandPhrases(PhraseFile())
+        val conflicts = listOf("i want the earliest appointment.", "i don't want to eat anything.",
+            "i said right now on the left.", "i think i saw your coat.")
+        repeat(3) { conflicts.forEach { assertTrue(store.confirm(it)) } }
+        for (literal in listOf("I want tea", "I don't want tea", "I said right not left", "It is your coat")) {
+            val req = found(literal)
+            val options = InitialsSearch.Options.KEYBOARD.copy(dropEchoes = false)
+            val search = ExpandRequest.search(index, req.typed, true, "", ExpandWorker.ASKED, options)
+            val form = search.form
+            assertTrue(literal, store.lookup(form, true).isNotEmpty())
+            val memory = store.lookup(form, true, index.literalWords(form))
+            assertTrue(literal, memory.isEmpty())
+            val shown = req.shown(search.found!!, search.alternative, search.templates, memory) { false }
+            assertTrue(literal, shown.isNotEmpty())
+            for (choice in shown) {
+                assertEquals(literal, choice.result.inserted.trimEnd('.', '?', '!'))
+                assertNull(choice.remember)
+            }
+        }
+        assertTrue(index.expand("please come i", "", 3, InitialsSearch.Options.KEYBOARD)!!
+            .any { it.inserted.startsWith("Please come in.") })
+    }
+
+    /** The whole round on the real search: what a tap would remember, and what the same letters bring back. */
+    @Test fun aNameIsRememberedAsASlotAndComesBackOpen() {
+        val model = CifgModel.load(File("src/main/assets/cifg_int8.bin").readBytes())
+        val names = File("src/main/assets/${InitialsSearch.NAMES_ASSET}").useLines { InitialsSearch.namesOf(it) }
+        val index = InitialsSearch(model, names)
+        val phrases = ExpandPhrases(PhraseFile())
+        fun row(before: String): List<ExpandRequest.Companion.Choice> {
+            val request = found(before)
+            val options = InitialsSearch.Options.KEYBOARD.copy(capitalizeFirst = request.sentenceStart, dropEchoes = false)
+            val searched = ExpandRequest.search(index, request.typed, request.sentenceStart, request.context, ExpandWorker.ASKED, options)
+            return request.shown(searched.found!!, searched.alternative, searched.templates, phrases.lookup(searched.form, request.sentenceStart)) { false }
+        }
+        // "ty Sam": the sentence with the name is offered, and what would be remembered has no name in it.
+        val thanks = row("ty Sam").first { it.result.inserted == "Thank you Sam." }
+        assertEquals("thank you S___.", thanks.remember)
+        assertTrue(phrases.confirm(thanks.remember!!))
+        // The same letters with only an initial: the remembered sentence leads, the name left open.
+        assertEquals("Thank you S___.", row("ty S").first().result.display)
+        assertEquals("Thank you S.", row("ty S").first().result.inserted)
+        // A lowercase initial does not bring the name back either.
+        assertTrue(row("tys").none { "Sam" in it.result.inserted || "sam" in it.result.inserted })
+        // Another name spelled out fills the slot, and is still not stored.
+        assertEquals("Thank you Sue.", row("ty Sue").first().result.inserted)
+        assertEquals("thank you S___.", row("ty Sue").first().remember)
+        // A sentence start: the keyboard's own capital on a listed name is kept as the name, and stored as a slot.
+        val told = row("Sam ty").first { it.result.inserted.startsWith("Sam ") }
+        assertTrue(told.remember!!.startsWith("S___ "))
+        // Mid-sentence the first word keeps its lowercase, remembered or found.
+        phrases.confirm("where do you want to go?")
+        assertEquals("where do you want to go?", row("Hey, wdywtg").first().result.inserted)
+        assertEquals("Where do you want to go?", row("wdywtg").first().result.inserted)
+        assertEquals("Where do you want to go?", row("wdy want tg").first().result.inserted)
+        // Nothing in the store is a name.
+        assertTrue(phrases.entries.none { Regex("(?i)\\b(sam|sue)\\b").containsMatchIn(it.phrase) })
+    }
+
+    /** Where the keyboard reads and writes the phrase store, and what stops it. */
+    @Test fun theStoreIsWrittenOnlyForASentenceKeptWithTheSwitchOn() {
+        val service = File("src/main/java/dev/localtype/keyboard/LocalTypeInputMethodService.kt").readText()
+        fun body(signature: String) = service.substringAfter(signature).substringBefore("\n    }\n")
+        // One place writes and one reads, each behind the person's switch.
+        assertEquals(1, Regex("""expandPhrases\?\.confirm\(""").findAll(service).count())
+        assertEquals(1, Regex("""expandPhrases\?\.lookup\(""").findAll(service).count())
+        assertEquals(0, Regex("""expandPhrases\?\.(remove|clear)\(""").findAll(service).count())
+        val settle = body("private fun settleExpandPhrase(kept: Boolean) {")
+        assertTrue("if (!kept || !expandRemember || !KeyboardSettings.expandRemember(this)) return" in settle)
+        assertTrue(settle.indexOf("!expandRemember") < settle.indexOf("expandPhrases?.confirm("))
+        assertTrue("KeyboardSettings.learnedGeneration(this) != learnedGeneration" in settle)
+        assertTrue("if (!expandRemember || !KeyboardSettings.expandRemember(this)) emptyList()" in service)
+        // A tap only leaves the template waiting, and only after a verified edit in a field where Expand is offered.
+        val accept = body("private fun acceptExpand(")
+        assertTrue("if (!expandOffered() ||" in accept)
+        assertTrue("request.pending(it, revision, edit.text)" in accept.substringAfter("if (applied == edit) {").substringBefore("} else {"))
+        assertEquals(1, Regex("""expandPending = if""").findAll(service).count())
+        // Taking the sentence back, Private for now and a forget drop it; the next key or leaving the field keeps it.
+        for (signature in listOf("private fun undoAutocorrect(", "private fun privateForNow() {", "private fun reloadLearnedIfChanged(): Boolean {"))
+            assertTrue(signature, "settleExpandPhrase(kept = false)" in body(signature))
+        assertTrue("settleExpandPhrase(kept = false)" in body("override fun onStartInputView("))
+        assertTrue("settleExpandPhrase(kept = true)" in body("override fun onFinishInputView("))
+        assertTrue("pending.kept(" in settle)
+        val key = body("private fun dispatchKey(")
+        assertTrue("KeyAction.Backspace -> settleExpandPhrase(kept = false)" in key)
+        assertTrue(key.indexOf("return searchKey(action)") < key.indexOf("settleExpandPhrase(kept = true)"))
+        // The switch is off until the person turns it on, and stays on the phone it was set on.
+        val settings = File("src/main/java/dev/localtype/keyboard/KeyboardSettings.kt").readText()
+        assertTrue("fun expandRemember(context: Context) = prefs(context).getBoolean(EXPAND_REMEMBER, false)" in settings)
+        assertTrue("expand_remember" in KeyboardSettings.stayingKeys)
+        // The file is not backed up, and Forget learned words removes it; Save a copy never names it.
+        val store = File("src/main/java/dev/localtype/keyboard/ExpandPhraseStore.kt").readText()
+        assertTrue("File(context.applicationContext.noBackupFilesDir, FILE_NAME)" in store)
+        val screen = File("src/main/java/dev/localtype/keyboard/SettingsActivity.kt").readText()
+        assertTrue("ExpandPhraseStore.forget(this)" in screen.substringAfter("private fun forgetLearnedWords() {").substringBefore("\n    }\n"))
+        assertFalse("ExpandPhrase" in File("src/main/java/dev/localtype/keyboard/CopyTransfer.kt").readText())
+        // dumpsys prints counts, never a sentence.
+        assertTrue("remembered=\${expandPhrases?.size ?: -1} kept=\$expandKept" in service)
+    }
+
+    /**
+     * Searching and reading keep nothing: these classes name no store, log, setting or learning state. What Expand
+     * remembers is [ExpandPhrases], written only by the service ([theStoreIsWrittenOnlyForASentenceKeptWithTheSwitchOn]).
+     */
     @Test fun expandKeepsNothing() {
         val forbidden = listOf("KeyboardSettings", "PredictionLog", "SharedPreferences", "learn", "Learn", "Store", "noBackupFilesDir",
             "openFileOutput", "AtomicFile", "Log.")

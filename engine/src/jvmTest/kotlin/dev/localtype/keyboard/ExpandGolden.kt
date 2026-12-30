@@ -42,12 +42,12 @@ object ExpandGolden {
         out.append(" \"n\": $N,\n")
         out.append(" \"variants\": {")
         out.append("\"keyboard\":").append(gson.toJson("InitialsSearch.Options.KEYBOARD: beam 32, alpha 0.5, fixes, asTyped, nameSlots, " +
-            "dropEchoes, capitalizeFirst, and from 0.5.70 blockNames, spelledNames, plainSingles")).append(",")
+            "dropEchoes, capitalizeFirst, and from 0.5.70 blockNames, spelledNames, plainSingles, now preserveWords")).append(",")
         out.append("\"app\":").append(gson.toJson("KEYBOARD.copy(dropEchoes = false, capitalizeFirst = false): what ExpandWorker searches, " +
             "before ExpandRequest.choose, for a run that does not start a sentence")).append("},\n")
         field("inputs", "The 63 distinct inputs of engine/src/jvmTest/resources/initials-search-chime2.json, then the KEYBOARD inputs of " +
             "InitialsSearchTest.kt, a few more short forms and contexts, its odd inputs, and from 0.5.70 inputs for names typed as " +
-            "lowercase initials, spelled-out names and one-letter tokens.")
+            "lowercase initials, spelled-out names and one-letter tokens. Also check literals and mixed initials.")
         field("fields", "display and inserted only when they differ from text and display; slots only when nonzero; expanded only when false; spelled only when true")
         out.append(" \"cases\": [\n")
         var results = 0

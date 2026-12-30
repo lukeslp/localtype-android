@@ -24,6 +24,7 @@ enum class StripTool(val id: String, val label: Int, val icon: Int, val group: S
     COUNT("count", R.string.tool_count, R.drawable.ic_count, StripTools.Group.EDIT),
     CLEAN_LINKS("clean_links", R.string.tool_clean_links, R.drawable.ic_link, StripTools.Group.EDIT),
     EXPAND("expand", R.string.tool_expand, R.drawable.ic_expand, StripTools.Group.WRITE),
+    RETRY_INITIAL("retry_initial", R.string.tool_retry_initial, R.drawable.ic_retry_initial, StripTools.Group.WRITE),
     PROOFREAD("proofread", R.string.tool_proofread, R.drawable.ic_apply, StripTools.Group.WRITE),
     REWRITE_SHORTER("rewrite_shorter", R.string.tool_rewrite_shorter, R.drawable.ic_rewrite_shorter, StripTools.Group.WRITE),
     REWRITE_FORMAL("rewrite_formal", R.string.tool_rewrite_formal, R.drawable.ic_rewrite_formal, StripTools.Group.WRITE),
@@ -119,7 +120,7 @@ object StripTools {
     fun offered(tool: StripTool, field: Field): Boolean = when (tool) {
         StripTool.VOICE -> field.voice
         StripTool.PASSWORDS -> field.passwords
-        StripTool.EXPAND -> field.expand
+        StripTool.EXPAND, StripTool.RETRY_INITIAL -> field.expand
         // Rewriting asks the same on-device model as proofreading, so it goes where proofreading does.
         StripTool.PROOFREAD, StripTool.REWRITE_SHORTER, StripTool.REWRITE_FORMAL, StripTool.REWRITE_FRIENDLY -> field.proofread
         else -> true
@@ -169,7 +170,7 @@ object StripTools {
             StripTool.TEXT_EFFECTS -> !now.sensitive && now.learning && !now.terminal
             StripTool.CHANGE_CASE, StripTool.COUNT -> !now.sensitive && !now.terminal
             // Expand reads the letters before the caret and replaces them: only where the field may learn.
-            StripTool.EXPAND -> !now.sensitive && now.learning && !now.terminal
+            StripTool.EXPAND, StripTool.RETRY_INITIAL -> !now.sensitive && now.learning && !now.terminal
             // Cleaning a link only removes from it, but it reads the text: never a password or a terminal.
             StripTool.CLEAN_LINKS -> !now.sensitive && !now.terminal
             // The text leaves for another app, so only where the field lets the keyboard keep what's typed:

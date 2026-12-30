@@ -100,7 +100,7 @@ class SpanishKeyboardTest {
         assertEquals(listOf("words_es.txt", "words_es_profanity.txt", "words_known_es.txt"),
             listOf(spanish.wordsAsset, spanish.profanityAsset, spanish.lexiconAsset))
         assertEquals(spanish, LanguageProfile.of("es"))
-        assertNull(LanguageProfile.of("fr"))
+        assertNull(LanguageProfile.of("zz"))
     }
 
     @Test

@@ -240,7 +240,15 @@ data class KeyboardLayout(val rows: List<List<Key>>, val rowHeights: List<Float>
                     .let { key -> LETTER_NAMES[c]?.takeIf { language.words }?.let { key.copy(spokenLabel = it) } ?: key }
                 fun holds(c: Char, digit: List<String> = emptyList()): List<String> {
                     val accents = LetterAccents.holds(language, c, digit)
-                    val shortcut = if (c in TOP_ROW_SYMBOL_HOLDS) digit.firstOrNull() ?: TOP_ROW_SYMBOL_HOLDS[c] else COMMON_SYMBOL_HOLDS[c]
+                    // On AZERTY the top-row digits still run from 1 to 0. Swap their displaced shortcuts too.
+                    val mapped = if (language === LanguageProfile.FRENCH) when (c) {
+                        'a' -> 'q'
+                        'z' -> 'w'
+                        'q' -> 'a'
+                        'w' -> 'z'
+                        else -> c
+                    } else c
+                    val shortcut = if (mapped in TOP_ROW_SYMBOL_HOLDS) digit.firstOrNull() ?: TOP_ROW_SYMBOL_HOLDS[mapped] else COMMON_SYMBOL_HOLDS[mapped]
                     val symbol = shortcut?.takeIf { commonSymbolHolds && language.words && !language.holdsOnly }
                         ?.let { if (it == "$" && pound) "£" else it }
                     return if (symbol == null) accents else (listOf(symbol) + accents).distinct()

@@ -180,6 +180,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 spaceProofread.reset()
                 tripleSpaceProofread = KeyboardSettings.tripleSpaceProofread(this)
                 if (this::corrector.isInitialized) corrector.forgetRecentAnswers()
+                modelOnTap = KeyboardSettings.modelOnTap(this)
                 autocorrectEnabled = KeyboardSettings.autocorrect(this)
                 autoCapitalize = KeyboardSettings.autoCapitalize(this)
                 fieldAllowsAutocorrect = TypingRules.allowsAutocorrect(currentInputEditorInfo?.inputType ?: 0, KeyboardSettings.webAutocorrect(this))
@@ -295,11 +296,30 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     /** Words autocorrect changed in the run being typed, so Expand can read the letters as typed. Memory only. */
     private val expandCorrections = ExpandCorrections()
     private var expandRequest: ExpandRequest? = null
-    private var expandResults: List<InitialsSearch.Result> = emptyList()
+    private var expandResults: List<ExpandRequest.Companion.Choice> = emptyList()
+    /**
+     * Expand's remembered sentences ([ExpandPhrases]), shared with settings; null until the file is read. Read and
+     * written only while [expandRemember], the person's switch, is on.
+     */
+    private var expandPhrases: ExpandPhrases? = null
+    private var expandRemember = false
+    /**
+     * The template of the sentence just tapped, waiting to see whether it is kept. It is confirmed by the next key that
+     * is not the Delete that takes the sentence back, or when the field is left with the sentence standing, and dropped
+     * when the tap is undone, by Private for now and by Forget learned words. Memory only until then.
+     */
+    private var expandPending: ExpandRequest.Pending? = null
+    private var expandRestore: ExpandRestore? = null
+    // On a failed validation, consume the next Undo here instead of sending a blind Undo to the editor.
+    private var expandRestoreStale = false
+    private var expandRowRevision: Long? = null
+    private var expandKept = 0L
     private var expandId = 0L
     private var expandRow: LinearLayout? = null
     private var expandMessage: TextView? = null
     private var expandDismiss: View? = null
+    private var retryConfirm: View? = null
+    private var retryPreview = -1
     /** An answer that came before the swear-word list it must be filtered with had loaded; shown once it has. */
     private var pendingExpandAnswer: Pair<Long, ExpandWorker.Answer>? = null
     private val expandChoices = mutableListOf<TextView>()
@@ -720,6 +740,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             rememberedDomains = domains
             scheduleRefresh()
         }
+        ExpandPhraseStore.open(this) { phrases -> if (!destroyed) expandPhrases = phrases }
     }
 
     /**
@@ -799,6 +820,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         keptByLanguage[language.code] = keptWords
         keptWords = keptByLanguage.getOrPut(next.code) { HashSet() }
         val leavingSymbols = !language.words
+        clearExpandRestore()
         // Sentences found in one language are not offered in another.
         dismissExpand()
         language = next
@@ -1097,6 +1119,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         super.onStartInputView(info, restarting)
         closeTools()
         dismissExpand()
+        clearExpandRestore()
+        // The new connection cannot vouch for a sentence in the old field.
+        settleExpandPhrase(kept = false)
         // Corrections recorded for Expand belong to the field session they were made in.
         expandCorrections.clear()
         personalLearning.reset(if (restarting) PersonalContextTrace.ResetReason.RESTART else PersonalContextTrace.ResetReason.FIELD)
@@ -1114,10 +1139,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val observed = observedSelection()
         val previousPosition = editorEdits.expected
         // Android may finish the input view before delivering a same-editor restart.
-        val sameFieldRestart = restarting && info.fieldId > 0 &&
-            info.inputType and InputType.TYPE_MASK_VARIATION != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT &&
-            identity == fieldIdentity && expectedContext != null && currentContext() == expectedContext &&
-            observed != null && observed == previousPosition
+        val distinct = TypingRules.distinctEditor(info.fieldId, info.inputType)
+        val sameCaret = observed != null && observed == previousPosition
+        val beforeRestart = expectedContext
+        val sameFieldRestart = sameEditorRestart && distinct && beforeRestart != null &&
+            rawContext() == beforeRestart && sameCaret
         if (!sameFieldRestart) clearCharacterTools()
         val retainTrace = sameFieldRestart && trace.hasTouchesFor(localModel.activePrefix(expectedContext!!))
         // Dictation survives only a restart proven to be the same field with the text and caret this keyboard left.
@@ -1212,6 +1238,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         gestureUndo = null
         cleanLinks = KeyboardSettings.cleanPastedLinks(this)
         rememberDomains = KeyboardSettings.rememberDomains(this)
+        expandRemember = KeyboardSettings.expandRemember(this)
         oneHanded = KeyboardSettings.oneHanded(this)
         wideKeys = KeyboardSettings.wideKeys(this)
         applyKeyWidth()
@@ -1258,12 +1285,17 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         refreshCandidates()
         // Keys typed while this restart was on its way go out now, through the new connection, in order.
         val held = pendingKeys.size
-        if (pendingKeys.started(identity, restarting) == PendingKeys.Start.DROPPED) {
+        // A verified missing append can explain the difference from the expected text. Never infer
+        // a lost append from another empty web box that shares the same editor description.
+        val actual = if (sameEditorRestart && (held > 0 || appendLedger.size > 0)) rawContext() else null
+        val lost = if (sameEditorRestart && distinct) appendLedger.missing(identity, actual)
+            else { appendLedger.clear(); emptyList() }
+        val replay = held == 0 || lost.isNotEmpty() || TypingRules.replayHeldKeys(distinct, beforeRestart, actual, sameCaret)
+        if (pendingKeys.started(identity, restarting && replay) == PendingKeys.Start.DROPPED) {
             heldKeysDropped += held
             handler.removeCallbacks(pendingKeysExpiry)
         }
         // Plain appends the restart swallowed after their last read go out first, ahead of the keys held since.
-        val lost = if (sameEditorRestart) appendLedger.missing(identity, rawContext()) else { appendLedger.clear(); emptyList() }
         if (lost.isNotEmpty()) {
             val now = SystemClock.uptimeMillis()
             for (text in lost.asReversed()) pendingKeys.holdFirst(HeldKey(KeyAction.Text(text), null, raw = true), identity, now)
@@ -1283,6 +1315,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         closePanel()
         closeTools()
         dismissExpand()
+        // Check the old field while its connection may still be available.
+        settleExpandPhrase(kept = true)
+        clearExpandRestore()
         viewShown = false
         personalLearning.reset(PersonalContextTrace.ResetReason.FIELD)
         boundaryPersonalContext = emptyList()
@@ -1331,6 +1366,14 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val observed = if (received != editorEdits.expected) observedSelection() else null
         when (editorEdits.acknowledge(newSelStart, newSelEnd, observed)) {
             EditorEditState.Acknowledgement.UNEXPLAINED -> {
+                expandPending = null
+                expandRestore?.let { undo ->
+                    if (!expandOffered() || undo.generation != editorEdits.generation || selectionActive ||
+                        !undo.matches(readEditorSnapshot(ExpandRequest.LIMIT))) {
+                        clearExpandRestore()
+                        expandRestoreStale = true
+                    }
+                }
                 // A WebView can anchor the keyboard at a caret the page then moves before the first letter.
                 // When the callback and a fresh read agree with each other and the text before the caret
                 // is exactly what this keyboard appended, the editor is where the typing put it and only
@@ -1372,6 +1415,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
 
     /** What stops being this keyboard's own once the caret is no longer where its typing left it. */
     private fun caretLeftOwnPosition() {
+        // A move is not evidence that the selected phrase was kept. Explicit Undo has its own receipt.
+        expandPending = null
         // A delete slide was measured where the caret was; it does not follow it somewhere else.
         cancelDeleteSlide()
         handler.removeCallbacks(delayedSelectionCheck)
@@ -1417,6 +1462,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     }
 
     override fun onDestroy() {
+        clearExpandRestore()
         getSharedPreferences("keyboard_state", Context.MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(correctionSettingsListener)
         cancelFoundationRequest()
         emojiPopup.dismiss()
@@ -1512,6 +1558,12 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val ic = currentInputConnection ?: return
         // Forget learned words since the last refresh: a separator would otherwise correct and learn with the forgotten model.
         syncLearnedState()
+        // Shift and layer keys leave Undo available. A deletion never confirms a pending sentence.
+        if (expandPending != null) when (action) {
+            KeyAction.Backspace -> settleExpandPhrase(kept = false)
+            is KeyAction.Text, KeyAction.Space, KeyAction.Enter -> settleExpandPhrase(kept = true)
+            else -> Unit
+        }
         // The key after an undo: one that changes the restored word shows it was a typo too, so it is not kept.
         // Shift and the layer keys edit nothing, so they leave the question open for the key after them.
         if (action is KeyAction.Text || action == KeyAction.Backspace || action == KeyAction.Space || action == KeyAction.Enter) {
@@ -1793,7 +1845,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             personalWordOwned = false
             trace.finish()
         }
-        val attaching = WordEdits.attachPunctuation(currentBeforeAppend, value, autoSpaced, selected)
+        val attaching = WordEdits.attachPunctuation(currentBeforeAppend, value, autoSpaced, selected, language.french)
         var provisionalSpace = false
         if (attaching != null) {
             val applied = applyWordReplacement(attaching, fallback = value) ?: return
@@ -2079,6 +2131,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private fun markEdit(plainAppend: Boolean = false, appendedCharacters: Int = 0, deletedBefore: Int? = null, deletedAfter: Int = 0,
                          keepsTypedRun: Boolean = false) {
         cancelSwipeWork()
+        clearExpandRestore()
         // A gesture's delete is put back only into the text it left.
         gestureUndo = null
         if (!plainAppend) ownedSpacing.reset()
@@ -2408,6 +2461,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             StripTool.SEND_TO_APP -> sendToApp()
             StripTool.CONTACTS -> openContacts()
             StripTool.EXPAND -> expandRun()
+            StripTool.RETRY_INITIAL -> expandRun(retry = true)
             StripTool.PASSWORDS -> openPanel(KeyboardPanel.PASSWORDS)
             StripTool.ONE_HANDED -> setOneHanded(OneHandedRules.toggled(oneHanded))
             else -> tool.gesture?.let(::runGestureAction)
@@ -2845,6 +2899,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private fun privateForNow() {
         if (privateNow) return showGestureNotice(getString(R.string.tool_private_already))
         privateNow = true
+        cancelFoundationRequest()
+        cacheGeneration++
         // An image still being cleaned was tapped before this: it is not pasted into a field now private.
         dropImagePaste(tell = true)
         privateField = fieldIdentity
@@ -2855,6 +2911,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // Sentences on screen were made from what was typed before this: they go with the record of it.
         dismissExpand()
         expandCorrections.clear()
+        clearExpandRestore()
+        // A sentence tapped and not yet kept is not remembered once the field is private.
+        settleExpandPhrase(kept = false)
         loggedFieldGate.finish()
         if (logAllowed) {
             PredictionLog.endField()
@@ -3721,7 +3780,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                     setPadding(dp(4), 0, dp(4), 0)
                     background = getDrawable(R.drawable.candidate_background)
                     visibility = View.GONE
-                    setOnClickListener { acceptExpand(index) }
+                    setOnClickListener {
+                        if (expandResults.getOrNull(index)?.change == null) acceptExpand(index)
+                        else previewInitialRetry(index)
+                    }
                     accessibilityDelegate = object : View.AccessibilityDelegate() {
                         override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
                             super.onInitializeAccessibilityNodeInfo(host, info)
@@ -3732,6 +3794,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 expandChoices += choice
                 addView(choice, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
             }
+            addView(stripIcon(R.drawable.ic_apply, R.string.retry_initial_apply) {
+                if (retryPreview >= 0) acceptExpand(retryPreview)
+            }.also { retryConfirm = it; it.visibility = View.GONE }, LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(stripIcon(R.drawable.ic_dismiss, R.string.expand_dismiss) {
                 dismissExpand()
                 TalkBackFocus.moveTo(toolsHandle)
@@ -4106,7 +4171,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
      * for up to three sentences. The strip says so while it looks; a key, a caret move, a panel, ✕ or another field
      * ends it. Nothing here edits the text, learns or logs; only [acceptExpand] edits, and only on a tap.
      */
-    private fun expandRun() {
+    private fun expandRun(retry: Boolean = false) {
         dismissExpand()
         if (proposalRow?.visibility == View.VISIBLE) { proofreadJob?.cancel(); dismissProposal() }
         if (!expandOffered()) return showGestureNotice(getString(R.string.gesture_not_here, getString(StripTool.EXPAND.label)))
@@ -4126,6 +4191,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             ExpandRequest.Capture.Stale -> { expandRefused++; return showNotice(NoticeRules.Message.EXPAND_NOT_READY) }
         }
         KeyHaptics.perform(keyboardView, android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+        if (retry && request.run != request.typed) return showGestureNotice(getString(R.string.retry_initial_none))
         expandRequest = request
         expandResults = emptyList()
         showExpandMessage(getString(R.string.expand_working))
@@ -4137,7 +4203,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val worker = expandWorker ?: ExpandWorker(this, handler).also { expandWorker = it }
         // The worker has the names list and makes the search form with it (a listed first name that starts the sentence
         // keeps its capital). It is handed the typed run, not the request, and lets go of it when cancelled.
-        worker.expand(id, request.typed, request.sentenceStart, request.context, options) { answer -> onExpandAnswer(id, answer) }
+        worker.expand(id, request.typed, request.sentenceStart, request.context, options, retry) { answer -> onExpandAnswer(id, answer) }
     }
 
     /** The worker's answer, shown only while it is for the latest request in the same field. */
@@ -4146,14 +4212,29 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // A language switch in settings can arrive while the search runs.
         if (id != expandId || !viewShown || request.generation != editorEdits.generation || !expandOffered()) return dismissExpand()
         // With swear words off, nothing is shown before the list they are filtered with has loaded.
-        if (answer is ExpandWorker.Answer.Found && !expandFilterReady()) {
+        if (!expandFilterReady() && (answer is ExpandWorker.Answer.Found || answer is ExpandWorker.Answer.Retry ||
+                (answer is ExpandWorker.Answer.TooSlow && expandRemember))) {
             pendingExpandAnswer = id to answer
             return
         }
         when (answer) {
+            is ExpandWorker.Answer.Retry -> {
+                expandLastMs = answer.millis
+                if (answer.results == null) {
+                    expandSlow++
+                    dismissExpand()
+                    return showNotice(NoticeRules.Message.EXPAND_SLOW)
+                }
+                val choices = request.retryChoices(answer.results, ::expandExcluded)
+                if (choices.isNotEmpty()) showExpandChoices(choices) else {
+                    expandNone++
+                    dismissExpand()
+                    showGestureNotice(getString(R.string.retry_initial_none))
+                }
+            }
             is ExpandWorker.Answer.Found -> {
                 expandLastMs = answer.millis
-                val shown = request.choose(answer.results, answer.alternative, ::expandExcluded)
+                val shown = request.shown(answer.results, answer.alternative, answer.templates, expandRemembered(answer.form, answer.literals, request), ::expandExcluded)
                 if (shown.isNotEmpty()) showExpandChoices(shown) else {
                     expandNone++
                     dismissExpand()
@@ -4163,6 +4244,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             is ExpandWorker.Answer.TooSlow -> {
                 expandSlow++
                 expandLastMs = answer.millis
+                // The search ran out of time, but a remembered sentence needs no search.
+                val remembered = request.shown(emptyList(), emptyList(), emptyMap(), expandRemembered(answer.form, answer.literals, request), ::expandExcluded)
+                if (remembered.isNotEmpty()) return showExpandChoices(remembered)
                 dismissExpand()
                 showNotice(NoticeRules.Message.EXPAND_SLOW)
             }
@@ -4184,7 +4268,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     }
 
     /** Up to three sentences, best first, as many as can be read in the strip; TalkBack's focus goes to the first. */
-    private fun showExpandChoices(found: List<InitialsSearch.Result>) {
+    private fun showExpandChoices(found: List<ExpandRequest.Companion.Choice>) {
         val metrics = resources.displayMetrics
         val stripDp = ((candidateStripView?.width?.takeIf { it > 0 } ?: metrics.widthPixels) / metrics.density).toInt()
         val micDp = if (voiceButton?.visibility == View.VISIBLE) StripTools.CELL_DP + 4 else 0
@@ -4192,13 +4276,17 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val rowDp = StripTools.rowWidth(stripDp, emojiInStrip && emojiButton != null, micDp) - StripTools.STRIP_FIXED_DP
         val results = found.take(ExpandRequest.shownChoices(rowDp, resources.configuration.fontScale, found.size))
         expandResults = results
+        expandRowRevision = if (expandRemember && results.none { it.change != null }) expandPhrases?.revision else null
         expandShown++
         expandMessage?.visibility = View.GONE
         expandChoices.forEachIndexed { index, view ->
-            val result = results.getOrNull(index)
-            view.visibility = if (result == null) View.GONE else View.VISIBLE
-            view.text = result?.display
-            view.contentDescription = result?.let { spokenExpansion(it.display) }
+            val choice = results.getOrNull(index)
+            val display = choice?.result?.display
+            val change = choice?.change
+            view.visibility = if (choice == null) View.GONE else View.VISIBLE
+            view.text = if (change == null) display else "${change.position} · ${change.from}→${change.to}  $display"
+            view.contentDescription = if (change == null) display?.let(::spokenExpansion)
+                else getString(R.string.retry_initial_spoken, change.position, change.from.toString(), change.to.toString(), display)
         }
         expandDividers.forEachIndexed { index, divider ->
             divider.visibility = if (index + 1 < results.size) View.VISIBLE else View.GONE
@@ -4218,6 +4306,74 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private fun expandExcluded(word: String): Boolean = SuggestionWordRules.isExcluded(word, language) || personallyBlocked(word) ||
         (!profanityAllowed && (word in profanityWords || word in NeuralRanking.SWEAR_COMPOUNDS))
 
+    /**
+     * The remembered sentences [form] can stand for, best first: none with the person's switch off, or before the
+     * file has been read. [form] is the worker's search form; without one (the search gave up before it made it) the
+     * request's own, made without the names list.
+     */
+    private fun expandRemembered(form: String, literals: Set<String>, request: ExpandRequest): List<ExpandPhrases.Remembered> =
+        if (!expandRemember || !KeyboardSettings.expandRemember(this)) emptyList()
+        else expandPhrases?.lookup(form.ifEmpty { request.short }, request.sentenceStart, literals) {
+            request.allows(it, ::expandExcluded)
+        }.orEmpty()
+
+    /**
+     * Decides the sentence tapped last ([expandPending]): [kept], it is confirmed in the phrase store, one more use
+     * for a sentence already there; otherwise it is dropped and nothing was ever written. The switch is read again
+     * here, so a sentence tapped before it was turned off is not stored after. This is the only place the keyboard
+     * writes to the store.
+     */
+    private fun settleExpandPhrase(kept: Boolean) {
+        val pending = expandPending ?: return
+        expandPending = null
+        if (!kept || !expandRemember || !KeyboardSettings.expandRemember(this)) return
+        // Forget learned words since the tap, not yet seen by this keyboard: the sentence is forgotten with the rest.
+        if (KeyboardSettings.learnedGeneration(this) != learnedGeneration) return
+        if (!expandOffered() || !pending.kept(editorEdits.generation, expandPhrases?.revision) {
+                readEditorSnapshot(ExpandRequest.LIMIT)?.takeIf { expandRestore?.matches(it) != false }
+            }) return
+        if (expandPhrases?.confirm(pending.phrase) == true) expandKept++
+    }
+
+    private fun clearExpandRestore() {
+        if (expandRestore != null) lastAutocorrect = null
+        expandRestore = null
+        expandRestoreStale = false
+        expandPending = null
+    }
+
+    /** Only explicit Undo follows a moved caret. Backspace stays local to the new position. */
+    private fun undoExpandSelection() {
+        val undo = expandRestore
+        clearExpandRestore()
+        dismissExpand()
+        val ic = currentInputConnection
+        val restored = undo != null && ic != null && undo.restore(
+            active = {
+                viewShown && expandOffered() && currentInputConnection === ic && undo.generation == editorEdits.generation &&
+                    KeyboardSettings.learnedGeneration(this) == learnedGeneration
+            },
+            read = { readEditorSnapshot(ExpandRequest.LIMIT) },
+            move = { end ->
+                val moved = ic.setSelection(end, end)
+                if (moved) editorEdits.select(end, end)
+                moved
+            },
+            replace = { edit, live ->
+                applyWordReplacement(edit, precondition = live, readLimit = ExpandRequest.LIMIT) == edit
+            },
+        )
+        if (restored) {
+            personalLearning.reset(PersonalContextTrace.ResetReason.PASTE)
+            personalWordOwned = false
+            typedRun.reset()
+            revisitTrace(CorrectionDiagnostics.Revisit.UNDO)
+            updateShiftFromEditor()
+        }
+        showGestureNotice(getString(if (restored) R.string.gesture_undone else R.string.gesture_nothing_to_undo))
+        scheduleRefresh()
+    }
+
     /** The swear-word list loads with the field's word lists; with swear words off, Expand waits for it. */
     private fun expandFilterReady(): Boolean = profanityAllowed || dictionaryReady
 
@@ -4233,6 +4389,24 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         updateSlotVisibility()
     }
 
+    /** A retry may change meaning. Preview the sentence across the strip and require the check button. */
+    private fun previewInitialRetry(index: Int) {
+        val choice = expandResults.getOrNull(index) ?: return
+        val change = choice.change ?: return
+        val button = expandChoices.getOrNull(index) ?: return
+        retryPreview = index
+        expandMessage?.apply {
+            expandChoiceSize()
+            text = "${change.position} · ${change.from}→${change.to}  ${choice.result.display}"
+            contentDescription = button.contentDescription
+            visibility = View.VISIBLE
+        }
+        expandChoices.forEach { it.visibility = View.GONE }
+        expandDividers.forEach { it.visibility = View.GONE }
+        retryConfirm?.visibility = View.VISIBLE
+        TalkBackFocus.moveTo(expandMessage)
+    }
+
     /** Ends Expand's row and any search still running, leaving the text as it is. */
     private fun dismissExpand() {
         // Every key comes here: with Expand idle (never tapped, or already dismissed) it does nothing at all.
@@ -4245,11 +4419,14 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             // TalkBack on anything in the row that is going away (a sentence, ✕, the message) moves to the handle,
             // which stays; otherwise focus stays where it is.
             val focused = expandChoices.any { it.isAccessibilityFocused } || expandDismiss?.isAccessibilityFocused == true ||
-                expandMessage?.isAccessibilityFocused == true
+                expandMessage?.isAccessibilityFocused == true || retryConfirm?.isAccessibilityFocused == true
             setExpandVisible(false)
             if (focused) TalkBackFocus.moveTo(toolsHandle)
             scheduleRefresh()
         }
+        retryPreview = -1
+        retryConfirm?.visibility = View.GONE
+        expandMessage?.apply { text = null; contentDescription = null }
         // The hidden buttons keep no sentence.
         expandChoices.forEach { it.text = null; it.contentDescription = null }
     }
@@ -4262,7 +4439,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
      */
     private fun acceptExpand(index: Int) {
         val request = expandRequest ?: return
-        val result = expandResults.getOrNull(index) ?: return
+        val choice = expandResults.getOrNull(index) ?: return
+        if (choice.change != null && retryPreview != index) return
+        val revision = expandRowRevision
+        if (revision != null && (revision != expandPhrases?.revision || !KeyboardSettings.expandRemember(this))) return dismissExpand()
+        val result = choice.result
         currentInputConnection ?: return dismissExpand()
         if (!expandOffered() || !expandSentenceAllowed(result.inserted, request)) return dismissExpand()
         // The caret must still be where Expand read it, by the keyboard's own count as well as the field's.
@@ -4290,7 +4471,11 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         dismissExpand()
         if (applied == edit) {
             expandTaken++
+            expandRestore = ExpandRestore.capture(request, edit.text, verifiedWordReceipt)
             lastAutocorrect = AutoCorrection(original = request.replaced, committed = edit.text, keep = false)
+            // Remembered only once it is kept ([settleExpandPhrase]), and only with the person's switch on. Expand
+            // is offered here, so this is no password, number, phone, incognito or Private for now field.
+            expandPending = if (revision == null) null else choice.remember?.let { request.pending(it, revision, edit.text) }
         } else {
             expandRefused++
             // Until the keyboard knows the caret again, no read in this field is trusted for another Expand.
@@ -4630,7 +4815,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
                 )
             } else null
             val others = (neuralChoices?.map { it.word } ?: ranked.filter {
-                !it.equals(correction, ignoreCase = true) && (profanityAllowed || it !in profanityWords)
+                !it.equals(correction, ignoreCase = true) && (profanityAllowed || !language.blocksWord(profanityWords, it))
             }).filter { !british(it).equals(correction, ignoreCase = true) }
             val slots = listOf(prefix, correction, others.firstOrNull()?.let { displayCandidate(it, prefix, false) }.orEmpty())
             setSlots(withEmoji(slots, context, prefix, lookupAs = correction), literal = 0,
@@ -4677,7 +4862,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         logOffer(context, prefix, scored, branch = 'N', cached = cached, predictUs = predictUs, startedAt = startedAt)
         updateLead()
         neuralContext?.let(::requestNeuralPrediction)
-        if (!modelOnTap && !neuralEnabled && fieldWantsSuggestions && foundationAllowed) {
+        if (automaticFoundationAllowed()) {
             if (!activeModelCache.hasEntryFor(context, prefix)) scheduleFoundationPrediction(context, prefix)
             else scheduleLookahead(context, prefix)
         }
@@ -5163,11 +5348,14 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             .also { handler.postDelayed(it, modelGate.idleDelayMs()) }
     }
 
+    private fun automaticFoundationAllowed() = fieldWantsSuggestions && foundationAllowed &&
+        TypingRules.automaticModelAllowed(learningAllowed, inputIsSensitive, modelOnTap, neuralEnabled)
+
     private fun requestFoundationPrediction(contextBeforeWord: String, lookahead: Boolean = false) {
         // Nothing automatic while hidden, or while a proofread holds the model: the request would only queue
         // behind it and time out. Every way a proofread ends refreshes the strip, which asks again. Nothing
         // while a panel is open either, since the strip isn't showing suggestions; closing it refreshes.
-        if (!fieldWantsSuggestions || !foundationAllowed || !viewShown || panel != null || proofreading || !modelGate.canRequest() || foundationJob?.isActive == true) {
+        if (!automaticFoundationAllowed() || !viewShown || panel != null || proofreading || !modelGate.canRequest() || foundationJob?.isActive == true) {
             return
         }
         // Automatic work only: taps and proofreading don't go through here.
@@ -5180,8 +5368,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         foundationJob = uiScope.launch {
             val status = modelGate.cachedStatus()
                 ?: withContext(Dispatchers.Default) { foundationModel.status() }.also(modelGate::recordStatus)
-            // A panel opened while the status was being asked: no retry and no predict until it closes.
-            if (panel != null) return@launch
+            // A field or privacy transition may have happened during the status request.
+            if (generation != cacheGeneration || !automaticFoundationAllowed() || !viewShown || panel != null) return@launch
             if (status != FoundationModelStatus.READY) {
                 // Still loading: try again shortly, so the first pause after opening isn't lost. Not once hidden,
                 // or the retry would poll the model every couple of seconds until the next time it shows.
@@ -5258,7 +5446,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private fun stripWords(ranked: List<String>, context: String): List<String> {
         val prefix = localModel.activePrefix(context)
         // With swear words off, nothing from any source (learned pairs, model, cache) suggests one.
-        val allowed = ranked.filter { !personallyBlocked(it) && (profanityAllowed || it.lowercase() !in profanityWords) && offeredWord(it) }
+        val allowed = ranked.filter { !personallyBlocked(it) && (profanityAllowed || !language.blocksWord(profanityWords, it)) && offeredWord(it) }
         // Shift may be off after a line break even in a sentence-caps field, so check the text too.
         val capsField = TypingRules.capitalizesSentences(currentInputEditorInfo?.inputType ?: 0, autoCapitalize)
         val sentenceStart = shiftState != KeyboardView.ShiftState.OFF ||
@@ -5271,7 +5459,10 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         it !in UnofferedWords.forLanguage(language) || localModel.isAddedWord(it)
     }
 
-    private fun displayCandidate(word: String, prefix: String, sentenceStart: Boolean): String {
+    private fun displayCandidate(word: String, prefix: String, sentenceStart: Boolean): String =
+        language.displayApostrophe(displaySpelling(word, prefix, sentenceStart), prefix)
+
+    private fun displaySpelling(word: String, prefix: String, sentenceStart: Boolean): String {
         // The person's own capitals for a word they've taught ("LocalType", "iPhone") come first.
         spellings().display(word)?.let { return TextRules.applyCase(it, prefix, sentenceStart, capsLocked()) }
         val normalized = AdaptiveNgramModel.normalize(word)
@@ -5682,6 +5873,9 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         // Expand's row, its request and any answer waiting were made from typed letters that are now forgotten.
         dismissExpand()
         expandCorrections.clear()
+        clearExpandRestore()
+        // A sentence tapped and not yet kept is not remembered after a forget.
+        settleExpandPhrase(kept = false)
         // Forget learned words clears the offsets' file with the pairs; a forgotten single pair leaves offsets.
         touchOffsetStore.load(touchOffsets)
         localModel = buildLocalModel()
@@ -5867,7 +6061,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         if (automaticOnly && !preview) correctionDiagnostics.count(if (fix == null)
             CorrectionDiagnostics.Reason.NO_AUTOMATIC_CANDIDATE else CorrectionDiagnostics.Reason.AUTOMATIC_CANDIDATE)
         if (!preview) diag { "correction lookup len=${prefix.length} us=${(SystemClock.elapsedRealtimeNanos() - startedAt) / 1_000}" }
-        return fix?.let { TypingRules.applyCase(british(it), prefix, sentenceStart = false, capsLock = capsLocked()) }?.takeUnless(::personallyBlocked)
+        return fix?.let { TypingRules.applyCase(language.displayApostrophe(british(it), prefix), prefix, sentenceStart = false, capsLock = capsLocked()) }?.takeUnless(::personallyBlocked)
     }
 
     /**
@@ -6106,6 +6300,17 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
     private fun undoAutocorrect(selectionRead: () -> Unit = {}): Boolean {
         val undo = lastAutocorrect ?: return false
         lastAutocorrect = null
+        // A delayed selection callback must not let Backspace undo at another copy of the same words.
+        expandRestore?.let { saved ->
+            if (!expandOffered() || saved.generation != editorEdits.generation) return false
+            val live = readEditorSnapshot(ExpandRequest.LIMIT)
+            if (live?.selection?.start != saved.end || !saved.matches(live)) return false
+            settleExpandPhrase(kept = false)
+            undoExpandSelection()
+            return true
+        }
+        // Taking back anything right after an Expand tap takes back the sentence: it was not kept.
+        settleExpandPhrase(kept = false)
         val ic = currentInputConnection ?: return false
         if (ic.getTextBeforeCursor(undo.committed.length, 0)?.toString() != undo.committed) return false
         if (editorSnapshot()?.selection?.collapsed == false) { selectionRead(); return false }
@@ -6151,7 +6356,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
 
     private fun blockedLoadFailed(): Boolean = this::blockedStore.isInitialized && !blockedStore.ready && blockedStore.failed
 
-    private fun personallyBlocked(word: String): Boolean = !blockedStore.ready || BlockedWords.contains(blockedStore.words, word)
+    private fun personallyBlocked(word: String): Boolean = !blockedStore.ready || language.blocksWord(blockedStore.words, word)
 
     private fun blockedOutput(text: String): Boolean = !blockedStore.ready || BlockedWords.blocksText(blockedStore.words, text)
 
@@ -6426,6 +6631,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
         val ic = currentInputConnection ?: return false
         if (automatic && (Build.VERSION.SDK_INT < 34 || !rangeEditorQualified())) return false
         resetNeuralSession()
+        clearExpandRestore()
         // A repair or an undo rewrites text behind the caret: a correction Expand reads through at or after it is gone.
         expandCorrections.edited(edit.start)
         editorEdits.select(edit.start, edit.end)
@@ -6691,7 +6897,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             if (destroyed || !request.matches(swipeSerial, swipeAllowedNow(), editorSnapshot())) return@decode
             // Words run together in an address or a password, as decoded: no capital I there.
             val capitalizeI = swipeCapitalizesI() && !swipeSpacing.joined
-            val words = candidates.filter { !personallyBlocked(it) && (profanityAllowed || it !in profanityWords) && offeredWord(it) }
+            val words = candidates.filter { !personallyBlocked(it) && (profanityAllowed || !language.blocksWord(profanityWords, it)) && offeredWord(it) }
                 .map { SwipeInsertion.word(it, capitalizeI) }.distinct().take(3)
             if (words.isEmpty() || duration > 2_000) {
                 cancelSwipeWork()
@@ -6709,7 +6915,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             swipeLastMs = duration
             if (destroyed || serial != swipeSerial || !swipeAllowedNow()) return@decode
             swipeBlind = false
-            val word = candidates.firstOrNull { !personallyBlocked(it) && (profanityAllowed || it !in profanityWords) && offeredWord(it) }
+            val word = candidates.firstOrNull { !personallyBlocked(it) && (profanityAllowed || !language.blocksWord(profanityWords, it)) && offeredWord(it) }
             if (word == null || duration > 2_000) {
                 showProposalMessage(getString(R.string.swipe_no_word), autoDismissMs = 2_000)
                 return@decode
@@ -7019,6 +7225,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
      * correction, emoji or swiped word), then a cleaned paste, then the five-second correction Undo.
      */
     private fun gestureUndoLast(editorFallback: Boolean = false) {
+        if (expandRestore != null || expandRestoreStale) return undoExpandSelection()
         if (gestureUndo != null) return undoGestureDelete()
         val before = editorSnapshot()
         when {
@@ -7158,6 +7365,7 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
 
     /** The editor has finished for good, whether or not its view was showing. */
     override fun onFinishInput() {
+        clearExpandRestore()
         clearCharacterTools()
         cancelSwipeWork()
         stopDictationNow(commit = false)
@@ -7474,7 +7682,8 @@ class LocalTypeInputMethodService : InputMethodService(), KeyboardView.Listener 
             "chip=${hostChip?.visibility == View.VISIBLE} drawn=$expansionsShown taken=$expansionsTaken links=$linksCleaned run=${typedRun.length}")
         writer.println("expand offered=${expandOffered()} runs=$expandRuns shown=$expandShown taken=$expandTaken refused=$expandRefused " +
             "none=$expandNone slow=$expandSlow lastMs=$expandLastMs showing=${expandRow?.visibility == View.VISIBLE} " +
-            "corrections=${expandCorrections.size}")
+            "corrections=${expandCorrections.size} remembering=$expandRemember remembered=${expandPhrases?.size ?: -1} kept=$expandKept " +
+            "pending=${expandPending != null}")
         for (stage in CorrectionDiagnostics.Stage.entries) {
             val timing = correctionDiagnostics.stageCpuSummary(stage)
             writer.println("correction_stage=$stage samples=${timing.first} p95_us=${timing.second / 1000} max_us=${timing.third / 1000}")

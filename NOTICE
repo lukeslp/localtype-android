@@ -21,6 +21,8 @@ app/src/main/assets/licenses/:
   FrequencyWords/OpenSubtitles-derived Spanish and Portuguese lists, CC BY-SA 4.0.
 - corpus_prior_es.bin and corpus_prior_pt.bin: Leipzig corpus word-pair statistics,
   CC BY 4.0; see corpus-prior-es-NOTICE.txt and corpus-prior-pt-NOTICE.txt.
+- words_fr*.txt, words_known_fr.txt: French FrequencyWords/OpenSubtitles lists,
+  CC BY-SA 4.0. See wordlists-NOTICE.txt.
 - words_he*.txt and words_known_he.txt: FrequencyWords/OpenSubtitles-derived
   Hebrew lists, CC BY-SA 4.0.
 - words_cy*.txt, words_known_cy.txt, words_ga*.txt, words_known_ga.txt,

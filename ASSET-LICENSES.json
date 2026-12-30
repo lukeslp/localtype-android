@@ -470,5 +470,32 @@
     "notice": "licenses/word-packs-NOTICE.txt",
     "review": "License pages read 2026-11-13 (congress-legislators LICENSE, Wikidata:Licensing, senate.gov usage policy, 17 U.S.C. 105); officeholders observed 2026-11-13, fading from completion after 60 days; opt-in, off by default",
     "sourceSha256": "d181222bbf6ca46164d914b14afdd7dd8c9c768b5fdec9e431b7b85484f217a9"
+  },
+  "words_fr.txt": {
+    "sha256": "5a296396bf4bb981ea31fd3ab112de045e1477c5efa1e883a578d961b68b9236",
+    "status": "reviewed-grant",
+    "license": "CC-BY-SA-4.0",
+    "source": "Hermit Dave, FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/fr/fr_full.txt (OpenSubtitles 2018), model/french_lists.py",
+    "notice": "licenses/wordlists-NOTICE.txt",
+    "review": "Same content grant as the Spanish and Portuguese lists. Git blob 285512f0bd3a407d66f6eb9aa667cc02e4bddbda matched the pinned revision. Pending native review.",
+    "sourceSha256": "5a296396bf4bb981ea31fd3ab112de045e1477c5efa1e883a578d961b68b9236"
+  },
+  "words_fr_profanity.txt": {
+    "sha256": "8b053d298cd2ca7be6eb4469901aff42a859dd7f5b3ba0a50431b7b6c56f15e6",
+    "status": "reviewed-grant",
+    "license": "CC-BY-SA-4.0",
+    "source": "Hermit Dave, FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/fr/fr_full.txt (OpenSubtitles 2018), model/french_lists.py",
+    "notice": "licenses/wordlists-NOTICE.txt",
+    "review": "Same content grant as the Spanish and Portuguese lists. Git blob 285512f0bd3a407d66f6eb9aa667cc02e4bddbda matched the pinned revision. Pending native review.",
+    "sourceSha256": "8b053d298cd2ca7be6eb4469901aff42a859dd7f5b3ba0a50431b7b6c56f15e6"
+  },
+  "words_known_fr.txt": {
+    "sha256": "9700abcf2a4a732985b6216b6581a1965b44c83051771a0055084bb82438a700",
+    "status": "reviewed-grant",
+    "license": "CC-BY-SA-4.0",
+    "source": "Hermit Dave, FrequencyWords commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/fr/fr_full.txt (OpenSubtitles 2018), model/french_lists.py",
+    "notice": "licenses/wordlists-NOTICE.txt",
+    "review": "Same content grant as the Spanish and Portuguese lists. Git blob 285512f0bd3a407d66f6eb9aa667cc02e4bddbda matched the pinned revision. Pending native review.",
+    "sourceSha256": "9700abcf2a4a732985b6216b6581a1965b44c83051771a0055084bb82438a700"
   }
 }

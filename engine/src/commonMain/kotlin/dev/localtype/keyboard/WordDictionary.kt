@@ -22,11 +22,18 @@ class WordDictionary private constructor(
 
     /** Frequency score in 0..[MAX_SCORE], log-scaled so common words don't drown out context. */
     fun score(word: String): Int {
-        val index = sortedWords.asList().binarySearch(word)
+        val index = lookup(word)
         return if (index >= 0) sortedScores[index] else 0
     }
 
-    operator fun contains(word: String): Boolean = sortedWords.asList().binarySearch(word) >= 0
+    private fun lookup(word: String): Int {
+        val index = sortedWords.asList().binarySearch(word)
+        if (index >= 0 || folded?.language?.french != true) return index
+        val stem = FrenchElision.stem(word) ?: return index
+        return sortedWords.asList().binarySearch(stem)
+    }
+
+    operator fun contains(word: String): Boolean = lookup(word) >= 0
 
     /** Every word, alphabetically. */
     fun allWords(): List<String> = sortedWords.asList()
@@ -37,7 +44,17 @@ class WordDictionary private constructor(
      */
     fun completions(prefix: String, limit: Int): List<Pair<String, Int>> {
         if (prefix.isEmpty()) return byFrequency.take(limit).map { it to score(it) }
-        if (folded != null) return foldedCompletions(folded, prefix, limit)
+        if (folded != null) {
+            if (folded.language.french) {
+                FrenchElision.shortCompletions(prefix)?.let { choices ->
+                    return choices.filter { it in this }.take(limit).map { it to score(it) }
+                }
+                val head = FrenchElision.head(prefix)
+                if (head != null) return foldedCompletions(folded, prefix.drop(head.length), limit)
+                    .map { (stem, count) -> head + stem to count }
+            }
+            return foldedCompletions(folded, prefix, limit)
+        }
         var low = sortedWords.asList().binarySearch(prefix).let { if (it >= 0) it else -it - 1 }
         val matches = ArrayList<Pair<String, Int>>()
         while (low < sortedWords.size && sortedWords[low].startsWith(prefix)) {
@@ -63,6 +80,7 @@ class WordDictionary private constructor(
      * "می‌رود") may sit in the word where nothing was typed. An accent or a mark that was typed must be there.
      */
     private fun foldedMatch(language: LanguageProfile, word: String, prefix: String): Boolean {
+        if (language.french) return FrenchElision.matches(language, word, prefix)
         var j = 0
         for (p in prefix) {
             while (j < word.length && word[j] != p && word[j] in language.dropped) j++
@@ -76,8 +94,15 @@ class WordDictionary private constructor(
 
     private fun foldedCompletions(folded: Folded, prefix: String, limit: Int): List<Pair<String, Int>> {
         val language = folded.language
-        val bare = language.fold(prefix)
-        var low = folded.keys.asList().binarySearch(bare).let { if (it >= 0) it else -it - 1 }
+        val bare = lookupKey(language, prefix)
+        // Equal bare forms (aime and aimé, ou and où) are adjacent. binarySearch can land
+        // anywhere in that run, skipping a more common or explicitly accented spelling.
+        var low = 0
+        var high = folded.keys.size
+        while (low < high) {
+            val mid = (low + high) ushr 1
+            if (folded.keys[mid] < bare) low = mid + 1 else high = mid
+        }
         val matches = ArrayList<Pair<String, Int>>()
         while (low < folded.keys.size && folded.keys[low].startsWith(bare)) {
             val position = folded.positions[low]
@@ -92,6 +117,9 @@ class WordDictionary private constructor(
 
     companion object {
         const val MAX_SCORE = 100
+        private fun lookupKey(language: LanguageProfile, word: String): String =
+            language.fold(if (language.french) FrenchElision.expand(word) else word)
+
         val EMPTY = WordDictionary(emptyArray(), IntArray(0), emptyList())
 
         /**
@@ -117,8 +145,9 @@ class WordDictionary private constructor(
             val sorted = scored.sortedBy { it.first }
             val sortedWords = sorted.map { it.first }.toTypedArray()
             val folded = if (!language.folding) null else {
-                val order = sortedWords.indices.sortedWith(compareBy<Int> { language.fold(sortedWords[it]) }.thenBy { it })
-                Folded(language, Array(order.size) { language.fold(sortedWords[order[it]]) }, order.toIntArray())
+                val bare = Array(sortedWords.size) { lookupKey(language, sortedWords[it]) }
+                val order = sortedWords.indices.sortedWith(compareBy<Int> { bare[it] }.thenBy { it })
+                Folded(language, Array(order.size) { bare[order[it]] }, order.toIntArray())
             }
             return WordDictionary(
                 sortedWords = sortedWords,

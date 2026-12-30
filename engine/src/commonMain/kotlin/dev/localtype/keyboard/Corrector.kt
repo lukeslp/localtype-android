@@ -170,6 +170,16 @@ class Corrector(
         val known = lexicon()
         // An unoffered word ("somethin") is never suggested, but typed on purpose it is a word, not a typo.
         if (isKnown(word) || word in known || word in wordPacks || word in UnofferedWords.forLanguage(keys.language)) return null
+        if (keys.language.french && '\'' in word) {
+            // Unknown names, already valid lexical apostrophes and unfinished elisions stay literal.
+            if (word in words) return null
+            val head = FrenchElision.head(word) ?: return null
+            val stem = typed.drop(head.length)
+            val fix = computeProposal(stem, touches?.drop(head.length), null, false, false, keys, wordPacks)
+                ?: return null
+            val result = head + fix.word
+            return Correction(result, automatic = false).takeUnless { blocked(result) }
+        }
         // SCOWL drops 's forms, so possessives and 's contractions of real words ("friend's", "here's",
         // "parents'") are in neither list. Leave them as typed; a weak or unknown stem ("ther's") is still a typo,
         // and so is a swapped apostrophe whose 's form is a dictionary word ("its'" for "it's").

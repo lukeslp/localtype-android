@@ -10,6 +10,7 @@ separate terms.
 | Chime weights and English frequency lists | The [Chime 2 model card](https://huggingface.co/lukeslp/chime) describes the bundled file and lists each earlier version. The [October model card](https://huggingface.co/lukeslp/chime-sms-2m) and [public pipeline](https://github.com/lukeslp/chime-pipeline) document the October export, licenses, inputs and historical reproduction limits. The November retrain added Tatoeba's English sentences (CC BY 2.0 FR), and the bundled Chime 2 adds 1,000,000 sentences chosen from C4 web text (ODC-BY 1.0, with the Common Crawl terms of use). A filter built from my own sent text messages chose those sentences; the messages only ranked public sentences and none of their words are in the training text. The Tatoeba and C4 steps are not in the public pipeline yet, and because the messages stay private, the C4 choice cannot be repeated exactly; `app/src/main/assets/licenses/cifg-NOTICE.txt` credits every source and `cifg-tatoeba-contributors.txt` lists the Tatoeba contributors. The app includes the pure Kotlin reader and inference code. |
 | English, Spanish and Portuguese corpus priors | Numeric LTCP statistics. Notices identify the corpus sources. `model/prior.py`, `model/tokenize.py` and `model/language_build.py` provide the generation code. Spanish and Portuguese use the recorded Leipzig corpora. |
 | Spanish and Portuguese word lists | FrequencyWords/OpenSubtitles, with the source revision in the asset inventory. `model/language_bundle.py` and its included helpers generate these lists. |
+| French word lists | FrequencyWords/OpenSubtitles 2018, filtered by `model/french_lists.py`. Both layouts use the same lists. |
 | Hebrew word lists | Pinned FrequencyWords/OpenSubtitles input; `model/hebrew_lists.py`. |
 | Arabic and Persian word lists | Pinned FrequencyWords/OpenSubtitles input; Persian adds the first part of the November 1, 2026 Persian Wikipedia dump. `model/arabic_script_lists.py`. |
 | Welsh, Irish, Scottish Gaelic, Galician, Māori and Navajo word lists | The November 1, 2026 Wikipedia dumps named in the inventory and asset headers; `model/small_language_lists.py`. |
@@ -31,5 +32,4 @@ reproducible. Reproducing the APK is a separate check, described in
 F-Droid's recipe exempts five exact data files from its binary scan: the Chime
 weights, the three corpus priors and the swipe weights. The audit checks their
 hashes, documented layouts and, where present, checksums. No native library or
-directory is exempted, and F-Droid's maintainers still have to review how these
-files are treated.
+directory is exempted.

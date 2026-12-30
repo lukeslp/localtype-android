@@ -47,10 +47,13 @@ object WordEdits {
         return TextRules.attachesToPreviousWord(preceding) || preceding in "\"”" || preceding in CLOSERS
     }
 
-    fun attachPunctuation(before: String, value: String, autoSpaced: Boolean, selected: Boolean): Replacement? {
+    fun attachPunctuation(before: String, value: String, autoSpaced: Boolean, selected: Boolean,
+                          french: Boolean = false): Replacement? {
         if (selected || !autoSpaced || !before.endsWith(" ")) return null
         if (Regex("\\.[a-zA-Z]{2,63}").matches(value)) return Replacement(1, 0, value)
         if (value.length != 1) return null
+        // Keep a French suggestion's separator before double punctuation. Never rewrite a manual space.
+        if (french && value[0] in "!?;:") return Replacement(0, 0, "$value ", autoSpaced = true)
         // A completion's space is provisional. An apostrophe continues its word, so unlike
         // sentence punctuation it must not add another space before the person's suffix.
         if (value[0] in "'’" && before.length > 1 && before[before.length - 2].isLetter()) {

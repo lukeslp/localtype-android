@@ -11,7 +11,7 @@ class ContextualContractionsTest {
             id, snapshot("$prefix$word $follower "), follower, true, "its", 300)
 
     @Test fun `only been at a verified sentence start is automatic`() {
-        for (prefix in listOf("", " ", "Thanks. ", "Thanks! ", "Thanks? ", "Hello\n")) {
+        for (prefix in listOf("", " ", "I'm home. ", "I’m home. ", "Thanks. ", "Thanks! ", "Thanks? ", "Hello\n")) {
             assertTrue(prefix, offer(prefix)!!.automatic)
         }
         assertEquals("It's", offer(word = "Its")!!.replacement)
@@ -26,7 +26,7 @@ class ContextualContractionsTest {
     }
 
     @Test fun `quotes literal code and identifier boundaries supply no anchor`() {
-        for (prefix in listOf("\"", "“", "'", "`", "key=", "path/", "email@", "#", "snake_", "say: ", "not"))
+        for (prefix in listOf("\"", "“", "'", "`", "key=", "path/", "email@", "#", "snake_", "say: ", "not", "He said ‘", "It's \"quoted\". "))
             assertNull(prefix, offer(prefix))
     }
 

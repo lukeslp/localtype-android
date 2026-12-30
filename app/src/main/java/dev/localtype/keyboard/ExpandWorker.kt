@@ -18,16 +18,21 @@ class ExpandWorker(context: Context, private val main: Handler) {
      * [millis] is the search's own time, after the model and index are ready; dumpsys prints the last one.
      * [Found.alternative] is the initials reading's sentences when the run's first chunk was searched as a listed name
      * ([ExpandRequest.choose] places one of them); empty otherwise, or when the second search ran out of time.
+     * [Found.form] is the form that was searched and [Found.templates] what the phrase store would remember for each
+     * sentence ([ExpandRequest.Companion.Searched]); the store itself is never read or written here.
      */
     sealed interface Answer {
-        class Found(val results: List<InitialsSearch.Result>, val millis: Long, val alternative: List<InitialsSearch.Result> = emptyList()) : Answer
-        class TooSlow(val millis: Long) : Answer
+        class Found(val results: List<InitialsSearch.Result>, val millis: Long, val alternative: List<InitialsSearch.Result> = emptyList(),
+            val form: String = "", val templates: Map<String, String> = emptyMap(), val literals: Set<String> = emptySet()) : Answer
+        /** A retry never falls through to a remembered or ordinary reading, even on timeout. */
+        class Retry(val results: List<InitialsSearch.Result>?, val millis: Long) : Answer
+        class TooSlow(val millis: Long, val form: String = "", val literals: Set<String> = emptySet()) : Answer
         data object Unavailable : Answer
     }
 
     /** What one search needs, held here and not by the queued task, so [cancel] lets go of it at once. */
     private class Job(val id: Long, val typed: String, val sentenceStart: Boolean, val context: String,
-        val options: InitialsSearch.Options, val publish: (Answer) -> Unit)
+        val options: InitialsSearch.Options, val retry: Boolean, val publish: (Answer) -> Unit)
 
     private val assets = context.applicationContext.assets
     private var thread: HandlerThread? = null
@@ -55,10 +60,10 @@ class ExpandWorker(context: Context, private val main: Handler) {
      * dismissed while the model is still loading leaves nothing of what was typed behind; a search already running
      * drops it when it notices the cancel, between two model steps.
      */
-    fun expand(id: Long, typed: String, sentenceStart: Boolean, context: String, options: InitialsSearch.Options, publish: (Answer) -> Unit) {
+    fun expand(id: Long, typed: String, sentenceStart: Boolean, context: String, options: InitialsSearch.Options, retry: Boolean = false, publish: (Answer) -> Unit) {
         if (closed) return
         latest = id
-        job = Job(id, typed, sentenceStart, context, options, publish)
+        job = Job(id, typed, sentenceStart, context, options, retry, publish)
         val h = handler()
         h.removeCallbacksAndMessages(TOKEN)
         h.postAtTime({ run(id) }, TOKEN, SystemClock.uptimeMillis())
@@ -81,10 +86,19 @@ class ExpandWorker(context: Context, private val main: Handler) {
     private fun search(index: InitialsSearch, job: Job): Answer {
         // The budget starts with the search: reading the model and building the index happen once.
         val started = System.nanoTime()
+        if (job.retry) {
+            val short = ExpandRequest.searchForm(job.typed, job.sentenceStart)
+            val results = index.retry(short, job.context, ASKED, job.sentenceStart, started + BUDGET_MS * 1_000_000) {
+                closed || latest != job.id
+            }
+            return Answer.Retry(results, (System.nanoTime() - started) / 1_000_000)
+        }
         val searched = ExpandRequest.search(index, job.typed, job.sentenceStart, job.context, ASKED, job.options,
             started + BUDGET_MS * 1_000_000) { closed || latest != job.id }
+        val literals = index.literalWords(searched.form)
         val millis = (System.nanoTime() - started) / 1_000_000
-        return if (searched.found != null) Answer.Found(searched.found, millis, searched.alternative) else Answer.TooSlow(millis)
+        return if (searched.found != null) Answer.Found(searched.found, millis, searched.alternative, searched.form, searched.templates, literals)
+        else Answer.TooSlow(millis, searched.form, literals)
     }
 
     /** The bundled first names, or none when the file cannot be read: Expand then runs without name blocking. */

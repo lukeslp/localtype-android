@@ -9,6 +9,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TypingRulesTest {
+    @Test fun optionalModelsRequireOrdinaryLearningFieldsForAutomaticWork() {
+        assertTrue(TypingRules.automaticModelAllowed(true, false, false, false))
+        assertFalse(TypingRules.automaticModelAllowed(false, false, false, false))
+        assertFalse(TypingRules.automaticModelAllowed(true, true, false, false))
+        assertFalse(TypingRules.automaticModelAllowed(true, false, true, false))
+        assertFalse(TypingRules.automaticModelAllowed(true, false, false, true))
+    }
+
+    @Test fun sharedEditorIdentityAloneCannotAuthorizeHeldText() {
+        assertFalse(TypingRules.distinctEditor(-1, InputType.TYPE_CLASS_TEXT))
+        assertFalse(TypingRules.distinctEditor(7, InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT))
+        assertFalse(TypingRules.replayHeldKeys(false, null, null, true))
+        assertFalse(TypingRules.replayHeldKeys(false, "", "", true))
+        assertFalse(TypingRules.replayHeldKeys(false, "cat", "dog", true))
+        assertFalse(TypingRules.replayHeldKeys(false, "cat", "cat", false))
+        assertTrue(TypingRules.replayHeldKeys(false, "cat", "cat", true))
+        assertTrue(TypingRules.replayHeldKeys(true, "cat", "cat", true))
+        assertFalse(TypingRules.replayHeldKeys(true, "cat", "dog", true))
+    }
+
     @Test fun deletingAnIsolatedMarkLeavesTheParagraphBreak() {
         for (lineBreak in listOf("\n", "\r\n", "\u2029", "\t")) {
             assertEquals("word$lineBreak", TypingRules.dropLastGrapheme("word$lineBreak\u0301"))

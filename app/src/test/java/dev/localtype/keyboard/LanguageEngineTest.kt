@@ -12,6 +12,12 @@ class LanguageEngineTest {
     private val english = LanguageProfile.ENGLISH
     private val spanish = LanguageProfile.SPANISH
 
+    @Test fun equalFoldedKeysAreSearchedFromTheFirstSpelling() {
+        val words = WordDictionary.parse(sequenceOf("si\t900", "sí\t800", "sin\t700"), spanish)
+        assertEquals(listOf("si", "sí", "sin"), words.completions("si", 3).map { it.first })
+        assertEquals(listOf("sí"), words.completions("sí", 3).map { it.first })
+    }
+
     // ---------------------------------------------------------------- geometry from the layout
 
     @Test

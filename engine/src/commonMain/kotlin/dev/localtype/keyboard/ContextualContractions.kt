@@ -18,7 +18,12 @@ object ContextualContractions {
             !snapshot.before.endsWith("$original ")) return null
         val context = snapshot.before.dropLast(original.length + 1)
         // Quoted/literal examples and token-like surroundings are outside this accommodation.
-        if (context.any { it in "\"“”‘’'`:=/@#_\\" } || context.lastOrNull()?.isWhitespace() == false) return null
+        if (context.indices.any { i ->
+                val c = context[i]
+                val internal = c in "'’" && context.getOrNull(i - 1)?.isLetter() == true &&
+                    context.getOrNull(i + 1)?.isLetter() == true
+                !internal && c in "\"“”‘’'`:=/@#_\\"
+            } || context.lastOrNull()?.isWhitespace() == false) return null
         val start = snapshot.selection.end - original.length - 1
         return Anchor(identity, original, context, start, now, snapshot.beforeComplete).takeIf { start >= 0 }
     }

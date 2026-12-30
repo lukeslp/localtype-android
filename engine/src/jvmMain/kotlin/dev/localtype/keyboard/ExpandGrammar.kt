@@ -68,8 +68,20 @@ internal object ExpandGrammar {
 
     /** grammar.units: the phrase's words and numbers in order. */
     fun units(phrase: String): List<Unit> =
-        UNIT.findAll(sameAs(straightQuotes(Normalizer.normalize(phrase, Normalizer.Form.NFC))))
-            .map { Unit(word = it.groups[1] != null, text = it.value) }.toList()
+        UNIT.findAll(unitText(phrase)).map { Unit(word = it.groups[1] != null, text = it.value) }.toList()
+
+    /** The text grammar.units reads its units from: composed, with straight quotes, plain hyphens and ASCII digits. */
+    fun unitText(phrase: String): String = sameAs(straightQuotes(Normalizer.normalize(phrase, Normalizer.Form.NFC)))
+
+    /** Where each unit of [text] (already [unitText]) stands, in order, with whether it is a word. */
+    fun unitSpans(text: String): List<Pair<IntRange, Boolean>> =
+        UNIT.findAll(text).map { it.range to (it.groups[1] != null) }.toList()
+
+    /** grammar.unit_key: how a unit compares. */
+    fun unitKey(unit: Unit): String = if (unit.word) straightQuotes(unit.text).lowercase() else unit.text
+
+    /** grammar.normalized_form: the units' keys with single spaces, so capitals and punctuation do not count. */
+    fun normalizedForm(text: String): String = units(text).joinToString(" ", transform = ::unitKey)
 
     /** grammar.chunks: the short form's space-separated chunks, each a list of pieces. */
     fun chunks(short: String): List<List<Piece>> = SPACE.split(fold(short)).mapNotNull { part ->

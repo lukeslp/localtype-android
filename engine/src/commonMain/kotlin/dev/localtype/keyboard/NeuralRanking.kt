@@ -89,7 +89,8 @@ object NeuralRanking {
             val overlay = PersonalRanking.rank(
                 ranked.map { it.word }, eligibleFollowers,
                 learned.map { PersonalRanking.LegacyFollower(it.first, it.second) },
-                prefix, minOf(limit, 3), personalPolicy, language.oneLetterWords,
+                // For French the eligibility callback below owns the accent-aware prefix check.
+                if (language.french) "" else prefix, minOf(limit, 3), personalPolicy, language.oneLetterWords,
             ) { eligibleWords(listOf(it), prefix, blocked, language).isNotEmpty() }
             return overlay.map { candidate ->
                 if (candidate.source == PersonalRanking.Source.NEURAL)
@@ -150,7 +151,11 @@ object NeuralRanking {
         val normalizedPrefix = AdaptiveNgramModel.normalize(prefix)
         val forbidden = blocked.mapTo(HashSet()) { AdaptiveNgramModel.normalize(it) }
         return source.asSequence().map(AdaptiveNgramModel::normalize)
-            .filter { CifgModel.isOfferable(it, language.oneLetterWords) && it.startsWith(normalizedPrefix) && it !in forbidden && it !in unoffered }
+            .filter { word ->
+                CifgModel.isOfferable(word, language.oneLetterWords) &&
+                    (word.startsWith(normalizedPrefix) || (language.french && FrenchElision.matches(language, word, normalizedPrefix))) &&
+                    !language.blocksWord(forbidden, word) && word !in unoffered
+            }
             .filterNot { SuggestionWordRules.isExcluded(it, language) }.distinct().toList()
     }
 }

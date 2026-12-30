@@ -9,8 +9,8 @@ import kotlin.math.pow
  * [Options] are its plain mode; the switches are the free steps its README ships ([Options.KEYBOARD]): the decoder
  * corrections ([Options.fixes]), spelled words shown as typed ([Options.asTyped]), a capital initial as a name left
  * open ([Options.nameSlots]), listed first names never guessed from a bare initial ([Options.blockNames], with the
- * [names] this index was built with) and length normalization for initials ([Options.alpha]). Typo repair, phrase
- * memory and keyword mode stay in Python. Reuse the index and call [expand] on a worker.
+ * [names] this index was built with) and length normalization for initials ([Options.alpha]). A separate [retry] searches one adjacent-key substitution.
+ * Keyword mode stays in Python; phrase memory is [ExpandPhrases]. Reuse the index and call [expand] on a worker.
  *
  * [names] is the list [Options.blockNames] reads: lowercase first names with the possessive and s forms Chime has of
  * them ([namesOf] on the bundled [NAMES_ASSET]). Empty, nothing is blocked and the search is otherwise the same.
@@ -26,7 +26,7 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
      */
     data class Result(
         val text: String, val score: Double, val display: String = text, val inserted: String = text, val slots: Int = 0,
-        val expanded: Boolean = true, val spelled: Boolean = false,
+        val expanded: Boolean = true, val spelled: Boolean = false, val plain: String = display,
     )
 
     data class Options(
@@ -73,6 +73,8 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
          * Chime has "ü", which folds to "u" and made "hru" offer "How r ü?". "a", "i", "u", "r" and the like stay.
          */
         val plainSingles: Boolean = false,
+        /** Protect spelled words inside a sentence without taking away standalone initials. */
+        val preserveWords: Boolean = false,
     ) {
         init {
             require(beam > 0 && alpha >= 0.0)
@@ -85,7 +87,7 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
              * the Pixel 9a it took a median 108 ms and a p95 of 356 ms warm.
              */
             val KEYBOARD = Options(beam = 32, alpha = 0.5, fixes = true, asTyped = true, nameSlots = true, dropEchoes = true,
-                blockNames = true, spelledNames = true, plainSingles = true)
+                blockNames = true, spelledNames = true, plainSingles = true, preserveWords = true)
         }
     }
 
@@ -120,6 +122,9 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
 
     /** [word], lowercase, is on the names list this index was built with. */
     fun isListedName(word: String): Boolean = word in names
+
+    /** [word], lowercase, is one of Chime's words: the search could have written it itself. */
+    fun isWord(word: String): Boolean = model.idOf(word) != model.unkId
 
     private fun letterLists(options: Options): Map<Int, IntArray> =
         byInitial[(if (options.blockNames) NO_NAMES else 0) or (if (options.plainSingles) NO_ODD_SINGLES else 0)]
@@ -189,6 +194,62 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
             current.slots.clear()
         }
         val final = positions.last() ?: return emptyList()
+        return finish(final, logits, n, options, ::stop) { text ->
+            !options.fixes || "___" in text || ExpandGrammar.matches(short, text)
+        }
+    }
+
+    /**
+     * Explicit retry only. Two beams track prefixes with zero or exactly one adjacent-key substitution.
+     * A partial or cancelled retry cannot alter the original search. Never guess a name, number or whole word.
+     */
+    fun retry(
+        short: String, context: String, n: Int, capitalize: Boolean,
+        deadlineNanos: Long = Long.MAX_VALUE, cancelled: () -> Boolean = { false },
+    ): List<Result>? {
+        require(n > 0)
+        if (short.length !in 3..10 || short.any { it !in 'a'..'z' } || isWord(short) || isListedName(short)) return emptyList()
+        fun stop() = System.nanoTime() > deadlineNanos || cancelled()
+        val options = Options.KEYBOARD.copy(beam = 16, capitalizeFirst = capitalize)
+        val letters = letterLists(options)
+        val pool = ArrayDeque<Slot>()
+        val root = Slot(model.newSession())
+        fun beam() = Beam(options.beam, pool, root.session)
+        root.session.append(model.bosId)
+        for (token in CifgTokenizer.tokenize(context).takeLast(62)) root.session.append(model.idOf(token))
+        var exact = beam().also { it.slots.add(root) }
+        var changed = beam()
+        val logits = FloatArray(model.vocabSize)
+        for (letter in short) {
+            val same = beam()
+            val other = beam()
+            for (source in listOf(exact, changed)) {
+                val dest = if (source === exact) same else other
+                for (slot in source.slots) {
+                    if (stop()) return null
+                    val base = slot.scoreNext(logits)
+                    for (id in letters[letter.code] ?: NO_IDS) dest.offer(slot, id, null, base + logits[id])
+                    if (source === exact) for (near in NEIGHBORS.getValue(letter)) {
+                        for (id in letters[near.code] ?: NO_IDS) other.offer(slot, id, null, base + logits[id])
+                    }
+                }
+            }
+            same.saveParents()
+            other.saveParents()
+            for (slot in exact.slots) exact.recycle(slot)
+            for (slot in changed.slots) changed.recycle(slot)
+            exact = same
+            changed = other
+        }
+        return finish(changed, logits, n, options, ::stop) { text ->
+            val key = ExpandPhrases.key(text)
+            key != null && oneChange(short, key) && ExpandGrammar.matches(key, text)
+        }
+    }
+
+    private fun finish(
+        final: Beam, logits: FloatArray, n: Int, options: Options, stop: () -> Boolean, allowed: (String) -> Boolean,
+    ): List<Result>? {
         // With the corrections every arrival is scored for its ending before anything is cut.
         final.settle(dedupe = options.fixes, cut = !options.fixes)
         val finished = ArrayList<Result>()
@@ -206,10 +267,11 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
             val lengthPenalty = if (options.alpha == 0.0) 1.0 else path.length.toDouble().pow(options.alpha)
             val text = path.render(mark, capitalize = true, fill = false)
             // Never a sentence that is not a reading of what was typed. A slot stands for a name not yet typed.
-            if (options.fixes && "___" !in text && !ExpandGrammar.matches(short, text)) continue
-            val display = if (options.capitalizeFirst) text else path.render(mark, capitalize = false, fill = false)
+            if (!allowed(text)) continue
+            val plain = path.render(mark, capitalize = false, fill = false)
+            val display = if (options.capitalizeFirst) text else plain
             finished.add(Result(text, (base + end) / lengthPenalty, display, path.render(mark, options.capitalizeFirst, fill = true),
-                path.slots, path.expanded, path.spelled))
+                path.slots, path.expanded, path.spelled, plain))
             // Dropping echoes can remove results below the cut, so it keeps every ending.
             if (options.alpha == 0.0 && !options.dropEchoes && finished.size == n && finished.distinctBy { it.text }.size == n) {
                 cutoff = finished.minOf { it.score }
@@ -375,17 +437,48 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
             ?.let { Chunk(part, it) }
     }
 
+    /** Shared by search and memory. The worker can check the vocabulary without loading it on the UI thread. */
+    fun literalWords(form: String): Set<String> = literalWords(chunks(form))
+
+    private fun literalWords(chunks: List<Chunk>): Set<String> {
+        if (chunks.size < 2) return emptySet()
+        val words = chunks.map { it.raw }
+        fun known(w: String) = LOWER_WORD.matches(w) && isWord(w)
+        fun contraction(w: String) = CONTRACTION.matches(ExpandGrammar.straightQuotes(w))
+        // With one separator the spelled word is necessarily at an edge. With two or more,
+        // the outer groups can themselves spell words ("can want tea"). An explicit mark
+        // resolves ambiguity without closing the other group to initials. Leave the alternate
+        // initials reading of a listed first name ("Sam ty") available.
+        val body = if (words.last().length == 1) words.dropLast(1) else words
+        val prose = body.size >= 3 && body.all { contraction(it) || (known(it) && (it.length >= 3 || it in SHORT_WORDS)) }
+        val pair = words.size == 2 && words.none(::markedWord)
+        val keep = HashSet<String>()
+        words.forEachIndexed { i, w ->
+            val inside = i > 0 && i < words.lastIndex
+            // Chime knows some abbreviations and apostrophe-free spellings as tokens too.
+            val edge = pair && (i != 0 || !isListedName(w)) && w !in SHORTCUTS &&
+                bySpelling[w]?.let { "'" in model.token(it) } != true
+            if (markedWord(w) || contraction(w) ||
+                (known(w) && (prose || ((inside || edge) && w.length >= 3) || w in PROTECTED))) keep.add(w)
+        }
+        return keep
+    }
+
     private fun parse(short: String, options: Options): List<Step> {
         val chunks = chunks(short)
+        val literals = if (options.preserveWords) literalWords(chunks) else emptySet()
         val steps = ArrayList<Step>()
         for (chunk in chunks) {
             val single = chunk.pieces.size == 1
-            if (options.spelledNames && single && !isNumber(chunk.pieces[0]) && typedAsName(chunk.raw)) {
-                // The name as typed, and no other reading: one step that only the whole word passes.
+            // A final single letter is still a completion request ("please come i").
+            val literal = chunk.raw in literals && (chunk.raw.length > 1 || steps.isEmpty())
+            if (single && !isNumber(chunk.pieces[0]) && (literal || (options.spelledNames && typedAsName(chunk.raw)))) {
+                // The name or word as typed, and no other reading: one step that only the whole word passes.
                 val piece = chunk.pieces[0]
                 val spelling = if (options.fixes) ExpandGrammar.spelledKey(piece) else letters(piece)
                 val ids = listOfNotNull(model.idOf(piece).takeUnless { it == model.unkId }, bySpelling[spelling]).distinct()
-                steps.add(Step(whole = Whole((ids.ifEmpty { listOf(model.unkId) }).toIntArray(), chunk.raw, keepTyped = true, end = steps.size + 1)))
+                val shown = if (literal) chunk.raw.removePrefix("=") else chunk.raw
+                steps.add(Step(whole = Whole((ids.ifEmpty { listOf(model.unkId) }).toIntArray(), shown, keepTyped = true, end = steps.size + 1)))
                 continue
             }
             val typed = if (options.asTyped && single) chunk.raw else null
@@ -424,6 +517,32 @@ class InitialsSearch(private val model: CifgModel, private val names: Set<String
     }
 
     companion object {
+        // Same QWERTY adjacency as model/expand/grammar.py. No deletions, swaps or insertions.
+        private val NEIGHBORS = buildMap<Char, String> {
+            val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+            for ((r, row) in rows.withIndex()) for ((i, c) in row.withIndex()) put(c, buildString {
+                for (y in r - 1..r + 1) for (x in i - 1..i + 1) {
+                    rows.getOrNull(y)?.getOrNull(x)?.takeIf { it != c }?.let { append(it) }
+                }
+            })
+        }
+
+        fun oneChange(input: String, candidate: String): Boolean {
+            if (input.length != candidate.length || input.any { it !in 'a'..'z' }) return false
+            val i = input.indices.singleOrNull { input[it] != candidate[it] } ?: return false
+            return candidate[i] in NEIGHBORS.getValue(input[i])
+        }
+
+        /** Explicit literal inside a mixed form. A number, equation or lone initial is not a marker. */
+        fun markedWord(chunk: String): Boolean = chunk.startsWith('=') && MARKED_WORD.matches(chunk)
+        private val MARKED_WORD = Regex("=\\p{L}{2,}")
+        private val LOWER_WORD = Regex("[a-z]+")
+        private val CONTRACTION = Regex("[a-z]+('[a-z]+)+")
+        private val SHORTCUTS = setOf("omw", "ttyl", "tmrw", "tysm", "idk", "brb", "btw", "lol", "imo", "ily", "ilu", "hru", "wyd", "thx")
+        private val SHORT_WORDS = setOf("a", "i", "am", "an", "as", "at", "be", "do", "go", "he", "if", "in", "is", "it", "me", "my",
+            "no", "of", "on", "or", "so", "to", "up", "us", "we")
+        private val PROTECTED = setOf("no", "not", "never", "my", "mine", "your", "yours", "our", "ours", "their", "theirs")
+
         /**
          * [results] without echoes while any of them expands something ([Options.dropEchoes]): a caller that filters
          * results further (the keyboard drops words it would not suggest) runs this after its own filter, so an echo

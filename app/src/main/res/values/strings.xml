@@ -91,6 +91,16 @@
     </plurals>
     <string name="sites_typed_once">Typed once. Offered after the next time.</string>
     <string name="sites_remove">Forget %1$s</string>
+    <string name="expand_remember_title">Remember sentences I pick in Expand</string>
+    <string name="expand_remember_summary">Keep a sentence twice to see it first</string>
+    <string name="expand_remember_body">Expand can suggest a sentence again after you tap it and keep it. Keep it twice and it can appear first for the same letters. Deleting the sentence right after the tap means it isn’t remembered.\n\nTo keep a particular word in every suggestion, type = before it alongside initials. For example, iiy =coat keeps “coat” even if a different sentence was saved.\n\nNames are never stored. A name, and any word the keyboard’s own model doesn’t know, is kept as a blank to fill in, shown as its capital and a line (S___). A sentence with more than four digits in total isn’t remembered.\n\nNothing is remembered in password, number, phone or incognito fields, or while Private for now is on. The sentences stay on this phone and aren’t in Save a copy. You can forget any of them below, and Forget learned words removes them all. Changes take effect in the next field.</string>
+    <string name="expand_phrases_none">No sentences remembered yet.</string>
+    <plurals name="expand_phrases_count">
+        <item quantity="one">%1$d sentence remembered, of up to %2$d.</item>
+        <item quantity="other">%1$d sentences remembered, of up to %2$d.</item>
+    </plurals>
+    <string name="expand_phrases_remove">Forget %1$s</string>
+    <string name="expand_phrases_forget_all">Forget all sentences</string>
     <string name="saved_text_cleared">Saved text removed</string>
     <string name="panel_letters_label">ABC</string>
     <string name="panel_letters">Letters</string>
@@ -133,7 +143,7 @@
     <string name="profanity_title">Suggest swear words</string>
     <string name="profanity_body">Includes common swear words in suggestions. Slurs are never suggested. Swear words you type are never changed either way.</string>
     <string name="model_on_tap_title">Ask Nano/Gemma only when I tap</string>
-    <string name="model_on_tap_body">Tap the sparkle to ask Nano/Gemma for suggestions. With this off, they can also respond when you pause. Earlier answers may still appear. Chime keeps suggesting words automatically.</string>
+    <string name="model_on_tap_body">Tap the sparkle to ask Nano/Gemma for suggestions. With this off, they can also respond when you pause in a field that allows learning. Earlier answers may still appear. Chime keeps suggesting words automatically.</string>
     <string name="keep_model_loaded_title">Keep Gemma ready</string>
     <string name="keep_model_loaded_body">Loads Gemma when you open the keyboard and keeps it ready, using about 2 GB of memory. Otherwise it unloads after a few quiet minutes. If Gemini Nano is ready, Nano is tried first and Gemma loads only as a fallback. On phones where Android keeps Nano from the keyboard in other apps, Gemma answers there, and keeping it ready saves waiting for it to load.</string>
     <string name="share_model_title">Share Gemma with LocalLauncher</string>
@@ -231,7 +241,7 @@
     </plurals>
     <string name="learned_words_empty">Nothing learned yet.</string>
     <string name="learned_words_loading">Loading learned words…</string>
-    <string name="forget_learned_body">Forget learned words clears learned pairs, personal context, added words, remembered sites, learned tap offsets, the typing log and recent emoji. Saved text and skin-tone choices stay.</string>
+    <string name="forget_learned_body">Forget learned words clears learned pairs, personal context, added words, remembered sites, the sentences Expand remembers, learned tap offsets, the typing log and recent emoji. Saved text and skin-tone choices stay.</string>
     <string name="learned_words_body">A spelling you deliberately keep or a suggestion you choose can appear after one use. Ordinary known words need two uses. Only words completed on this keyboard supply the preceding context.</string>
     <string name="learned_words_clear">Forget learned words</string>
     <string name="learned_words_cleared">Learned words cleared</string>
@@ -704,6 +714,8 @@
     <string name="galician_body">Adds Galician (Galego), on the Spanish layout with ñ on the home row: hold a vowel for its accent, and i or u for ï and ü. A word typed without its accents still completes and corrects to the accented spelling. Hold Space to switch; the space bar shows the language you’re typing. This is an early test: the word lists come from Galician Wikipedia and haven’t been checked by a native speaker, so some suggestions and corrections will be off, and there is no next-word model yet. The slurs on the Spanish and Portuguese lists are left out, and swear words follow Suggest swear words. Galician words are learned apart from the other languages. Chime, the extra models, proofreading, swipe typing and the typing log stay English only.</string>
     <string name="gaelic_summary">Scottish Gaelic, experimental: grave accents</string>
     <string name="gaelic_body">Adds Scottish Gaelic (Gàidhlig), on the QWERTY keys: hold a vowel for its grave accent (à è ì ò ù), then the acute that older spelling used. A word typed without its accents still completes and corrects to the accented spelling. Hold Space to switch; the space bar shows the language you’re typing. This is an early test: the word lists come from Scottish Gaelic Wikipedia and haven’t been checked by a native speaker, so some suggestions and corrections will be off, and there is no next-word model yet. It has no slur list of its own beyond the one every language shares, and swear words follow Suggest swear words. Scottish Gaelic words are learned apart from the other languages. Chime, the extra models, proofreading, swipe typing and the typing log stay English only.</string>
+    <string name="french_summary">Experimental · Suggestions only</string>
+    <string name="french_body">Hold a letter for accents, ç or œ. Try l’école or aujourd’hui. Tap a suggestion to use it. Space keeps your spelling. The two French layouts learn separately.</string>
     <string name="navajo_summary">Navajo, very experimental: ʼ key and marks</string>
     <string name="navajo_body">Adds Navajo (Diné bizaad), on the QWERTY keys with a glottal stop key (ʼ) beside L: hold a vowel for its high tone, nasal and high nasal forms (á ą ą́), l for ł and n for ń. A word typed without its marks still completes to the marked spelling, and an apostrophe typed for the glottal stop is read as one. Nothing is corrected automatically in Navajo: fixes are only offered, because the word list covers only part of the language. Hold Space to switch; the space bar shows the language you’re typing. This is a very early test, rougher than the other experimental languages: the word list comes from Navajo Wikipedia, which is mostly short articles about animals, plants and places, and it hasn’t been checked by a Navajo speaker or reviewed by the Navajo Nation. There is no next-word model, and no Navajo slur list beyond the one every language shares. Navajo words are learned apart from the other languages. Chime, the extra models, proofreading, swipe typing and the typing log stay English only.</string>
     <string name="tools_title">Tools</string>
@@ -848,7 +860,10 @@
     <string name="blocked_words_block">Block</string>
     <string name="blocked_words_unblock">Unblock</string>
     <string name="blocked_words_unblock_named">Unblock %1$s</string>
-    <string name="blocked_words_count">%1$d blocked words</string>
+    <plurals name="blocked_words_count">
+        <item quantity="one">%1$d blocked word</item>
+        <item quantity="other">%1$d blocked words</item>
+    </plurals>
     <string name="blocked_words_invalid">Enter one word, up to 80 characters.</string>
     <string name="blocked_words_exists">This word is already blocked.</string>
     <string name="blocked_words_full">The blocked list holds up to %1$d words.</string>
@@ -898,7 +913,7 @@
     <string name="copy_part_words">Added and blocked words</string>
     <string name="copy_part_saved">Saved text and shortcuts</string>
     <string name="copy_part_learned">Learned words, sites and recent emoji</string>
-    <string name="copy_left_out">Not in the copy: the typing log, downloaded models and what this phone has learned about your touches.</string>
+    <string name="copy_left_out">Not in the copy: the typing log, downloaded models, the sentences Expand remembers and what this phone has learned about your touches.</string>
     <string name="copy_save_action">Choose where</string>
     <string name="copy_saved">Copy saved</string>
     <string name="copy_save_failed">Could not save the copy</string>
@@ -1073,6 +1088,10 @@
     <string name="more_words_button_summary">Arrows in the strip show more words</string>
     <string name="more_words_button_body">The arrows at the start of the suggestion strip show the next three words ranked for this spot, then the next three, then the first ones again. They come from Chime, your learned words and the word lists on this phone; no model is asked. Where Gemini Nano or Gemma is set up, the sparkle takes this place instead.</string>
     <string name="tool_expand">Expand</string>
+    <string name="tool_retry_initial">Retry initials</string>
+    <string name="retry_initial_none">Use 3–10 initials. No nearby match found.</string>
+    <string name="retry_initial_apply">Insert this sentence</string>
+    <string name="retry_initial_spoken">Letter %1$d changes from %2$s to %3$s. %4$s</string>
     <string name="expand_working">Expanding…</string>
     <string name="expand_dismiss">Keep what I typed</string>
     <string name="expand_slot_spoken">%1$s blank</string>

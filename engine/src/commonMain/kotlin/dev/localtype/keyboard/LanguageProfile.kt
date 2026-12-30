@@ -89,6 +89,11 @@ class LanguageProfile private constructor(
 
     /** The language every English-only rule and model was built for. */
     val english: Boolean get() = this === ENGLISH
+    val french: Boolean get() = this === FRENCH || this === FRENCH_QWERTY
+
+    /** Lookup uses a straight apostrophe. Keep the person's apostrophe in an edited French token. */
+    fun displayApostrophe(word: String, prefix: String): String =
+        if (french && '’' in prefix) word.replace('\'', '’') else word
 
     /** Where the letter keys sit, as the letters layout draws them: [topRow], if there is one, above [keyRows]. */
     val geometry: LetterGeometry by lazy {
@@ -114,8 +119,8 @@ class LanguageProfile private constructor(
         if (english || !words) DEFAULT_SPEECH.getValue(ENGLISH.code)
         else phoneLanguageTags.firstOrNull { tag ->
             val parts = tag.split('-')
-            parts.first() == code && parts.drop(1).any { (it.length == 2 && it.all(Char::isLetter)) || (it.length == 3 && it.all(Char::isDigit)) }
-        } ?: DEFAULT_SPEECH[code] ?: DEFAULT_SPEECH.getValue(ENGLISH.code)
+            parts.first() == code.substringBefore('-') && parts.drop(1).any { (it.length == 2 && it.all(Char::isLetter)) || (it.length == 3 && it.all(Char::isDigit)) }
+        } ?: DEFAULT_SPEECH[code.substringBefore('-')] ?: DEFAULT_SPEECH.getValue(ENGLISH.code)
 
     override fun toString(): String = "LanguageProfile($code)"
 
@@ -130,7 +135,7 @@ class LanguageProfile private constructor(
 
         private val DEFAULT_SPEECH = mapOf("en" to "en-US", "es" to "es-ES", "pt" to "pt-BR", "he" to "he-IL",
             "cy" to "cy-GB", "ga" to "ga-IE", "mi" to "mi-NZ", "haw" to "haw-US", "ar" to "ar-SA", "fa" to "fa-IR", "gl" to "gl-ES", "gd" to "gd-GB",
-            "nv" to "nv-US")
+            "nv" to "nv-US", "fr" to "fr-FR")
 
         private const val ZWNJ = '\u200C'
         /** Fathatan, the tanwin written on words like "شكراً" and Persian "مثلاً": the one vowel mark everyday text keeps. */
@@ -509,11 +514,36 @@ class LanguageProfile private constructor(
             autocorrect = false,
         )
 
+        // Two independently selectable layouts. Share the assets, keep touch calibration and learning separate.
+        val FRENCH = frenchLayout(
+            code = "fr",
+            name = "Français · AZERTY", rows = listOf("azertyuiop", "qsdfghjklm", "wxcvbn"),
+        )
+        val FRENCH_QWERTY = frenchLayout(
+            code = "fr-qwerty",
+            name = "Français · QWERTY", rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
+        )
+
+        private fun frenchLayout(code: String, name: String, rows: List<String>) = LanguageProfile(
+            code = code, nativeName = name, keyRows = rows,
+            letters = "abcdefghijklmnopqrstuvwxyzàâäæçéèêëîïôöœùûüÿ",
+            folds = buildMap {
+                for ((base, accents) in listOf('a' to "àâä", 'c' to "ç", 'e' to "éèêë", 'i' to "îï",
+                        'o' to "ôö", 'u' to "ùûü", 'y' to "ÿ")) accents.forEach { put(it, base) }
+            },
+            holdsFirst = mapOf('a' to listOf("à", "â", "ä", "æ"), 'c' to listOf("ç"),
+                'e' to listOf("é", "è", "ê", "ë"), 'i' to listOf("î", "ï"), 'o' to listOf("ô", "œ", "ö"),
+                'u' to listOf("ù", "û", "ü"), 'y' to listOf("ÿ")),
+            openingMarks = "", oneLetterWords = setOf("a", "à", "y", "ô"),
+            wordsAsset = "words_fr.txt", profanityAsset = "words_fr_profanity.txt", lexiconAsset = "words_known_fr.txt",
+            priorAsset = null, priorWeight = 0f, autocorrect = false,
+        )
+
         /**
          * The languages added from November 2026 on. Each is experimental and off by default, and its switch is kept under
          * `language_<code>` with no code of its own in the settings ([extraKey]).
          */
-        val EXTRA: List<LanguageProfile> = listOf(ARABIC, PERSIAN, GALICIAN, SCOTTISH_GAELIC, NAVAJO)
+        val EXTRA: List<LanguageProfile> = listOf(ARABIC, PERSIAN, GALICIAN, SCOTTISH_GAELIC, NAVAJO, FRENCH, FRENCH_QWERTY)
 
         /** The languages with words: each has its own lists, learning and Settings word cards. */
         val WITH_WORDS: List<LanguageProfile> = listOf(ENGLISH, SPANISH, PORTUGUESE, HEBREW, WELSH, IRISH, MAORI, HAWAIIAN) + EXTRA

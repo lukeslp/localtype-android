@@ -1,5 +1,12 @@
 package dev.localtype.keyboard
 
+/** A blocked French stem must not reappear behind an elided article or pronoun. */
+fun LanguageProfile.blocksWord(words: Set<String>, value: String): Boolean {
+    if (words.isEmpty()) return false
+    val normalized = AdaptiveNgramModel.normalize(value)
+    return normalized in words || (french && FrenchElision.stem(normalized) in words)
+}
+
 /** Personal exclusions, separate from learned evidence. Accents remain significant; case and curly apostrophes do not. */
 object BlockedWords {
     const val MAX_WORDS = 256

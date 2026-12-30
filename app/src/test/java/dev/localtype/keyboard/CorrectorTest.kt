@@ -140,12 +140,34 @@ class CorrectorTest {
 
     @Test
     fun `ambiguous missing apostrophes correct after the listed conjunctions`() {
-        for (previous in listOf("and", "but", "so", "then")) {
+        for (previous in listOf("but", "so", "then")) {
             mapOf("ill" to "i'll", "id" to "i'd", "lets" to "let's").forEach { (typed, fix) ->
                 assertEquals("$previous $typed", fix, app.correct(typed, previous = previous))
             }
         }
-        assertEquals("i'll", app.correct("ill", previous = "AND"))
+        assertEquals("i'll", app.correct("ill", previous = "BUT"))
+        for (word in listOf("ill", "id", "lets")) {
+            assertNull(app.correct(word, previous = "AND"))
+            assertTrue(app.suggest(word, previous = "and")!!.contains("'"))
+        }
+        assertNull(app.correct("wont", previous = "his"))
+        assertNull(app.correct("cant", previous = "the"))
+    }
+
+    @Test fun missingEndingsDoNotTurnIntoShorterWords() {
+        for (fix in listOf("they'd", "there'd", "who's", "where's", "how's", "you'd", "it'll", "it'd", "that'll", "should've")) {
+            val typed = fix.replace("'", "")
+            assertEquals(fix, app.correct(typed))
+            assertEquals(fix, app.suggestForStrip(typed, completionsAvailable = true))
+            assertNull(app.correct(fix.replace("'", "’")))
+        }
+        for (fix in listOf("he'd", "ain't", "y'all", "shouldn't've", "wouldn't've", "couldn't've")) {
+            val typed = fix.replace("'", "")
+            assertNull(app.correct(typed))
+            assertEquals(fix, app.suggestForStrip(typed, completionsAvailable = true))
+            assertNull(Corrector({ dictionary }, blocked = { it == fix }).suggest(typed))
+            assertNull(Corrector({ dictionary }, isKept = { it == typed }).suggest(typed))
+        }
     }
 
     @Test

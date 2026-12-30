@@ -19,11 +19,13 @@ class CommonSymbolHoldsTest {
             assertEquals(LetterGeometry.from(old), LetterGeometry.from(enabled))
             old.rows.flatten().zip(enabled.rows.flatten()).forEach { (before, after) ->
                 assertEquals(before.copy(alternates = after.alternates), after)
-                val topIndex = "qwertyuiop".indexOf(before.label.singleOrNull() ?: ' ')
+                val topIndex = (if (language === LanguageProfile.FRENCH) "azertyuiop" else "qwertyuiop").indexOf(before.label.singleOrNull() ?: ' ')
                 val symbol = (if (topIndex >= 0) {
                     if (numberRow) listOf("%", "\\", "|", "=", "[", "]", "<", ">", "{", "}")[topIndex]
                     else ((topIndex + 1) % 10).toString()
-                } else symbols[before.label]).takeIf { language.words }
+                } else if (language === LanguageProfile.FRENCH && before.label == "q") "@"
+                  else if (language === LanguageProfile.FRENCH && before.label == "w") "*"
+                  else symbols[before.label]).takeIf { language.words }
                 assertEquals(if (symbol == null) before.alternates else (listOf(symbol) + before.alternates).distinct(), after.alternates)
                 assertEquals(after.alternates.distinct(), after.alternates)
             }

@@ -78,7 +78,7 @@ class NavajoKeyboardTest {
     @Test
     fun `fixes are offered and never applied`() {
         assertFalse(navajo.autocorrect)
-        for (language in LanguageProfile.ALL) if (language !== navajo) assertTrue(language.code, language.autocorrect)
+        for (language in LanguageProfile.ALL) assertEquals(language.code, language !== navajo && !language.french, language.autocorrect)
         val words = WordDictionary.parse(sequenceOf("$horse\t500", "dóó\t900", "łeh\t400"), navajo)
         val corrector = Corrector({ words }, language = { navajo })
         // The corrector still finds the word; the keyboard only shows it (LanguageProfile.autocorrect).

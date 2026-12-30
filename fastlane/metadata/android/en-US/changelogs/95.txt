@@ -1,0 +1,1 @@
+In Expand, put = before a word to keep it as typed, try a nearby letter with Retry initials, or use Undo after moving the cursor in a short, unchanged message. Turn on “Remember sentences I pick in Expand” to see sentences you keep as suggestions on this phone.

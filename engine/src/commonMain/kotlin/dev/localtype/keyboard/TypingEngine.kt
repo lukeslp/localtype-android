@@ -68,7 +68,7 @@ class TypingEngine(
     private var learnedSpellings: Map<String, String> = options.spellings?.let { WordSpellings.decode(it) } ?: emptyMap()
     private var spellingsChanged = false
 
-    private fun isBlocked(word: String): Boolean = blockedWords.isNotEmpty() && BlockedWords.contains(blockedWords, word)
+    private fun isBlocked(word: String): Boolean = blockedWords.isNotEmpty() && language.blocksWord(blockedWords, word)
 
     /**
      * The phrases typed here, and whose words the last few completions were; both null with Learn my phrases off.
@@ -216,7 +216,10 @@ class TypingEngine(
      * when that is on (never for an added word), then a pack's or the current vocabulary's spelling, then the case of
      * what is typed and the sentence.
      */
-    private fun display(word: String, prefix: String, sentenceStart: Boolean): String {
+    private fun display(word: String, prefix: String, sentenceStart: Boolean): String =
+        language.displayApostrophe(displaySpelling(word, prefix, sentenceStart), prefix)
+
+    private fun displaySpelling(word: String, prefix: String, sentenceStart: Boolean): String {
         WordSpellings.display(learnedSpellings, word)?.let { return TextRules.applyCase(it, prefix, sentenceStart) }
         val normalized = AdaptiveNgramModel.normalize(word)
         val protected = model.isAddedWord(normalized) || model.isAddedWord(normalized.removeSuffix("'s").removeSuffix("'"))
@@ -280,7 +283,7 @@ class TypingEngine(
         val previous = model.lastCompletedWord(beforeSeparator)
         val afterComma = beforeSeparator.dropLast(prefix.length).trimEnd().endsWith(',')
         val fix = corrector.suggestForStrip(prefix, touches(prefix), previous, sentenceStart, afterComma, completionsAvailable = completionsAvailable)
-        return fix?.let { TextRules.applyCase(british(it), prefix, sentenceStart = false) }?.takeUnless { it == prefix || isBlocked(it) }
+        return fix?.let { TextRules.applyCase(language.displayApostrophe(british(it), prefix), prefix, sentenceStart = false) }?.takeUnless { it == prefix || isBlocked(it) }
     }
 
     /**
@@ -1418,7 +1421,7 @@ class TypingEngine(
     }
 
     private fun offerable(word: String): Boolean =
-        (suggestSwears || word !in swearWords) && !SuggestionWordRules.isExcluded(word, language)
+        (suggestSwears || !language.blocksWord(swearWords, word)) && !SuggestionWordRules.isExcluded(word, language)
 
     /** Learned pairs in memory, saved by the host through [journal]. */
     private class MemoryLearningStore(entries: List<Triple<String, String, Int>>) : AdaptiveNgramModel.LearningStore {

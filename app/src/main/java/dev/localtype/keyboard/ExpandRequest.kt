@@ -85,6 +85,38 @@ class ExpandRequest private constructor(
         return lead + other + named.drop(ALTERNATIVE_PLACE).filter { it.inserted != other.inserted }
     }
 
+    /**
+     * After two keeps the best match leads. Until then keep a fresh choice first. Give other fresh results priority, then
+     * fill empty places with the other matches. A repeated suggestion keeps its stored spelling and template.
+     */
+    fun shown(
+        found: List<InitialsSearch.Result>, alternative: List<InitialsSearch.Result>, templates: Map<String, String>,
+        remembered: List<ExpandPhrases.Remembered>, excluded: (String) -> Boolean,
+    ): List<Choice> {
+        val fresh = choose(found, alternative, excluded).map { Choice(it, templates[it.text]) }
+        val eligible = remembered.filter { allows(it.inserted, excluded) }.take(ExpandPhrases.SHOWN)
+        if (eligible.isEmpty()) return fresh
+        val saved = eligible.map { Choice(sentence(it), it.phrase) }
+        fun key(choice: Choice) = ExpandPhrases.normalized(choice.result.inserted)
+        val byWords = saved.associateBy(::key)
+        val choices = fresh.map { byWords[key(it)] ?: it }.toMutableList()
+        val lead = if (eligible.first().uses >= 2 || fresh.isEmpty()) 0 else 1
+        choices.add(lead, saved.first())
+        choices.addAll(saved.drop(1))
+        return choices.distinctBy(::key)
+    }
+
+    /** A separate, explicit retry. Only the sentence is inserted, and it never earns a phrase-memory entry. */
+    fun retryChoices(found: List<InitialsSearch.Result>, excluded: (String) -> Boolean): List<Choice> {
+        if (run != typed || short.length !in 3..10 || short.any { it !in 'a'..'z' }) return emptyList()
+        return choose(found, excluded).mapNotNull { result ->
+            val key = ExpandPhrases.key(result.inserted) ?: return@mapNotNull null
+            if (!InitialsSearch.oneChange(short, key)) return@mapNotNull null
+            val i = short.indices.first { short[it] != key[it] }
+            Choice(result, null, Change(i + 1, short[i], key[i]))
+        }
+    }
+
     /** [allowed] for one sentence, against the letters as typed ([short]). */
     fun allows(sentence: String, excluded: (String) -> Boolean): Boolean = allowed(sentence, short, excluded)
 
@@ -101,6 +133,21 @@ class ExpandRequest private constructor(
 
     /** One edit: the run (and its spaces) out, [sentence] (and the same spaces) in, the caret after them. */
     fun replacement(sentence: String): WordEdits.Replacement = WordEdits.Replacement(replaced.length, 0, sentence + trailing)
+
+    /** Only the tap's text (also held for Undo) and caret are needed, never the surrounding message. */
+    class Pending(
+        val phrase: String, private val generation: Long, private val revision: Long,
+        private val caret: Int, private val committed: String,
+    ) {
+        fun kept(field: Long, store: Long?, read: () -> VerifiedWordTransaction.Snapshot?): Boolean {
+            if (field != generation || store != revision) return false
+            val live = read() ?: return false
+            return live.selection.collapsed && live.selection.start == caret && live.before.endsWith(committed)
+        }
+    }
+
+    fun pending(phrase: String, revision: Long, committed: String): Pending =
+        Pending(phrase, generation, revision, snapshot.selection.start - replaced.length + committed.length, committed)
 
     companion object {
         /** Characters read on each side of the caret. A run never reaches this far; context is cut to [CONTEXT_CHARS]. */
@@ -186,6 +233,8 @@ class ExpandRequest private constructor(
             var first = 0
             while (first < chunks.size - 1 &&
                 (chunks.size - first > MAX_CHUNKS || (first until chunks.size).sumOf { steps(asTyped[it]) } > MAX_STEPS)) first++
+            // A marker needs another chunk. Never strip a leading '=' from a standalone expression.
+            if (first == chunks.lastIndex && asTyped[first].startsWith('=')) return Capture.Nothing
             val start = chunks[first].first
             val run = before.substring(start, end)
             val typed = buildString {
@@ -283,6 +332,9 @@ class ExpandRequest private constructor(
                 val chunkEnd = pos
                 while (pos > 0 && runChar(text, pos)) pos -= Character.charCount(text.codePointBefore(pos))
                 if (pos == chunkEnd || steps(text.substring(pos, chunkEnd)) == 0) break
+                // Include the marker in the edit receipt, never an equals sign inside an equation.
+                if (pos > 0 && text[pos - 1] == '=' && (pos == 1 || text[pos - 2] == ' ') &&
+                    InitialsSearch.markedWord(text.substring(pos - 1, chunkEnd))) pos--
                 chunks.add(0, pos until chunkEnd)
                 var space = pos
                 while (space > 0 && text[space - 1] == ' ') space--
@@ -316,8 +368,22 @@ class ExpandRequest private constructor(
         /** Where the initials reading's sentence goes when a first chunk was kept as a name: third, after two of the name's. */
         const val ALTERNATIVE_PLACE = 2
 
-        /** What [search] found: [found] is null when the time ran out or the search was cancelled. */
-        class Searched(val found: List<InitialsSearch.Result>?, val alternative: List<InitialsSearch.Result>)
+        /**
+         * What [search] found: [found] is null when the time ran out or the search was cancelled. [form] is the form
+         * that was searched, made with the names list, which the phrase store is looked up with; [templates] gives,
+         * for a sentence's [InitialsSearch.Result.text], what the phrase store would remember for it
+         * ([ExpandPhrases.template]), made here because the names list and Chime's words are only known on the worker.
+         */
+        class Searched(val found: List<InitialsSearch.Result>?, val alternative: List<InitialsSearch.Result>,
+            val form: String = "", val templates: Map<String, String> = emptyMap())
+
+        /** One sentence in the row: [remember] is the template the phrase store keeps if it is tapped and kept, if any. */
+        class Change(val position: Int, val from: Char, val to: Char)
+        class Choice(val result: InitialsSearch.Result, val remember: String?, val change: Change? = null)
+
+        /** A remembered phrase as a sentence for the row. */
+        private fun sentence(remembered: ExpandPhrases.Remembered) = InitialsSearch.Result(remembered.display, 0.0, remembered.display,
+            remembered.inserted, remembered.slots, plain = remembered.phrase)
 
         /**
          * The worker's search for the run [typed] ([ExpandRequest.typed]): the form is made here, with [index]'s names
@@ -331,10 +397,17 @@ class ExpandRequest private constructor(
         ): Searched {
             val plain = searchForm(typed, sentenceStart)
             val named = searchForm(typed, sentenceStart, index::isListedName)
-            val found = index.expand(named, context, n, options, deadlineNanos, cancelled) ?: return Searched(null, emptyList())
+            val found = index.expand(named, context, n, options, deadlineNanos, cancelled) ?: return Searched(null, emptyList(), named)
             // The keyboard typed the first capital itself, so the initials reading is searched as well, in what time is left.
             val alternative = if (named != plain) index.expand(plain, context, n, options, deadlineNanos, cancelled) else null
-            return Searched(found, alternative.orEmpty())
+            val templates = HashMap<String, String>()
+            // An echo expands nothing, so there is nothing to remember it for.
+            fun remember(results: List<InitialsSearch.Result>, form: String) = results.filter { it.expanded }.forEach { result ->
+                ExpandPhrases.template(result.plain, form, index::isListedName, index::isWord)?.let { templates.putIfAbsent(result.text, it) }
+            }
+            remember(found, named)
+            remember(alternative.orEmpty(), plain)
+            return Searched(found, alternative.orEmpty(), named, templates)
         }
     }
 }

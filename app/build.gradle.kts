@@ -24,8 +24,8 @@ android {
         minSdk = 26
         // Google Play accepts new apps and updates only at API 36.
         targetSdk = 36
-        versionCode = 93
-        versionName = "0.5.72"
+        versionCode = 95
+        versionName = "0.5.74"
         // A device check names its own runner: -Plocaltype.runner=dev.localtype.keyboard.SpellCheckerDeviceChecks
         testInstrumentationRunner = (findProperty("localtype.runner") as String?) ?: "dev.localtype.keyboard.ToolsReflowChecks"
         // Phones only. The x86_64 copy of the model runtime's native library was 26 MB that only emulators loaded.

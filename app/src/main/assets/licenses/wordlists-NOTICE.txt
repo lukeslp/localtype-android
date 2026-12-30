@@ -120,3 +120,12 @@ not copied articles, messages or measured personal usage. Its public references
 are provenance references, not a claim to license those websites' contents.
 See Apache-2.0.txt. The source-review snapshot changes only private provenance
 comments; every vocabulary row remains unchanged.
+
+French (words_fr.txt, words_fr_profanity.txt, words_known_fr.txt)
+Hermit Dave, FrequencyWords, OpenSubtitles 2018, content/2018/fr/fr_full.txt
+https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/fr/fr_full.txt
+LocalType normalized the spellings, filtered by frequency, characters, accents
+and exclusions, separated the optional profanity list and added whole
+spellings for quelqu’un and presqu’île at the cutoff weight. The derived lists
+are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/

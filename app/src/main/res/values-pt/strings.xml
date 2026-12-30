@@ -94,6 +94,17 @@
     </plurals>
     <string name="sites_typed_once">Digitado uma vez. Será sugerido após a próxima vez.</string>
     <string name="sites_remove">Esquecer %1$s</string>
+    <string name="expand_remember_title">Lembrar as frases que escolho em Expandir</string>
+    <string name="expand_remember_summary">Dá prioridade a frases usadas duas vezes</string>
+    <string name="expand_remember_body">Se você tocar em uma frase do Expandir e a mantiver, ela poderá aparecer de novo. Se a mantiver duas vezes, ela poderá aparecer primeiro para as mesmas letras. Se você apagar a frase logo depois do toque, ela não é lembrada.\n\nPara manter uma palavra em todas as sugestões, digite = antes dela junto às iniciais. Por exemplo, iiy =coat mantém “coat” mesmo que outra frase tenha sido salva.\n\nNomes nunca são guardados. Um nome, e qualquer palavra que o modelo do teclado não conheça, fica como um espaço a preencher, mostrado com a maiúscula e uma linha (S___). Uma frase com mais de quatro dígitos no total não é lembrada.\n\nNada é lembrado em campos de senha, de número, de telefone ou anônimos, nem enquanto Privado por enquanto está ativado. As frases ficam neste telefone e não vão em Salvar uma cópia. Você pode esquecer qualquer uma abaixo, e Esquecer palavras aprendidas apaga todas. As mudanças valem no próximo campo.</string>
+    <string name="expand_phrases_none">Nenhuma frase lembrada ainda.</string>
+    <plurals name="expand_phrases_count">
+        <item quantity="one">%1$d frase lembrada, de até %2$d.</item>
+        <item quantity="many">%1$d frases lembradas, de até %2$d.</item>
+        <item quantity="other">%1$d frases lembradas, de até %2$d.</item>
+    </plurals>
+    <string name="expand_phrases_remove">Esquecer %1$s</string>
+    <string name="expand_phrases_forget_all">Esquecer todas as frases</string>
     <string name="saved_text_cleared">Texto salvo removido</string>
     <string name="panel_letters_label">ABC</string>
     <string name="panel_letters">Letras</string>
@@ -137,7 +148,7 @@
     <string name="profanity_title">Sugerir palavrões</string>
     <string name="profanity_body">Inclui palavrões comuns nas sugestões. Ofensas discriminatórias nunca são sugeridas. Os palavrões que você digita não são alterados, com a opção ativada ou desativada.</string>
     <string name="model_on_tap_title">Consultar Nano/Gemma só ao tocar</string>
-    <string name="model_on_tap_body">Toque no brilho para pedir sugestões ao Nano/Gemma. Com esta opção desativada, eles também podem responder quando você faz uma pausa. Respostas anteriores ainda podem aparecer. O Chime continua sugerindo palavras automaticamente.</string>
+    <string name="model_on_tap_body">Toque no brilho para pedir sugestões ao Nano/Gemma. Com esta opção desativada, eles também podem responder quando você faz uma pausa em um campo que permite o aprendizado. Respostas anteriores ainda podem aparecer. O Chime continua sugerindo palavras automaticamente.</string>
     <string name="keep_model_loaded_title">Manter o Gemma pronto</string>
     <string name="keep_model_loaded_body">Carrega o Gemma ao abrir o teclado e o mantém pronto, usando cerca de 2 GB de memória. Caso contrário, ele é descarregado da memória após alguns minutos sem atividade. Se o Gemini Nano estiver pronto, o Nano é tentado primeiro e o Gemma só é carregado como alternativa. Em celulares onde o Android não deixa o teclado usar o Nano em outros apps, o Gemma responde lá, e mantê-lo pronto evita esperar que ele carregue.</string>
     <string name="share_model_title">Compartilhar o Gemma com o LocalLauncher</string>
@@ -239,7 +250,7 @@
     </plurals>
     <string name="learned_words_empty">Nada aprendido ainda.</string>
     <string name="learned_words_loading">Carregando palavras aprendidas…</string>
-    <string name="forget_learned_body">Esquecer palavras aprendidas apaga os pares aprendidos, o contexto pessoal, as palavras adicionadas, os sites lembrados, os deslocamentos aprendidos dos toques, o registro de digitação e os emojis recentes. O Texto salvo e as escolhas de tons de pele são mantidos.</string>
+    <string name="forget_learned_body">Esquecer palavras aprendidas apaga os pares aprendidos, o contexto pessoal, as palavras adicionadas, os sites lembrados, as frases que o Expandir lembra, os deslocamentos aprendidos dos toques, o registro de digitação e os emojis recentes. O Texto salvo e as escolhas de tons de pele são mantidos.</string>
     <string name="learned_words_body">Uma grafia que você decide manter ou uma sugestão que escolhe pode aparecer após um uso. Palavras comuns conhecidas precisam de dois usos. Apenas palavras concluídas neste teclado fornecem o contexto anterior.</string>
     <string name="learned_words_clear">Esquecer palavras aprendidas</string>
     <string name="learned_words_cleared">Palavras aprendidas apagadas</string>
@@ -712,6 +723,8 @@
     <string name="galician_body">Adiciona o galego, com o layout espanhol e a tecla ñ na fileira do meio: toque e segure uma vogal para o acento, e o i ou o u para ï e ü. Uma palavra digitada sem os acentos ainda é completada e corrigida para a grafia acentuada. Toque e segure Espaço para alternar; a barra de espaço mostra o idioma em que você digita. É um teste inicial: as listas de palavras vêm da Wikipédia em galego e nenhum falante nativo as revisou, então algumas sugestões e correções vão falhar, e ainda não há modelo de próxima palavra. Os insultos discriminatórios das listas em espanhol e português ficam de fora, e os palavrões seguem Sugerir palavrões. As palavras em galego são aprendidas à parte dos outros idiomas. Chime, os modelos extras, a revisão, a digitação por deslize e o registro de digitação continuam só em inglês.</string>
     <string name="gaelic_summary">Gaélico escocês experimental: acentos graves</string>
     <string name="gaelic_body">Adiciona o gaélico escocês (Gàidhlig), com as teclas QWERTY: toque e segure uma vogal para o acento grave (à è ì ò ù) e depois o agudo da ortografia antiga. Uma palavra digitada sem os acentos ainda é completada e corrigida para a grafia acentuada. Toque e segure Espaço para alternar; a barra de espaço mostra o idioma em que você digita. É um teste inicial: as listas de palavras vêm da Wikipédia em gaélico escocês e nenhum falante nativo as revisou, então algumas sugestões e correções vão falhar, e ainda não há modelo de próxima palavra. Não tem lista própria de insultos discriminatórios além da que todos os idiomas compartilham, e os palavrões seguem Sugerir palavrões. As palavras em gaélico escocês são aprendidas à parte dos outros idiomas. Chime, os modelos extras, a revisão, a digitação por deslize e o registro de digitação continuam só em inglês.</string>
+    <string name="french_summary">Experimental · Apenas sugestões</string>
+    <string name="french_body">Mantenha uma letra pressionada para digitar acentos, ç ou œ. Experimente l’école ou aujourd’hui. Toque em uma sugestão para usá-la. O espaço mantém a grafia. Os dois teclados de francês aprendem separadamente.</string>
     <string name="navajo_summary">Navajo muito experimental: tecla ʼ e marcas</string>
     <string name="navajo_body">Adiciona o navajo (Diné bizaad), com as teclas QWERTY e uma tecla de oclusiva glotal (ʼ) ao lado do L: toque e segure uma vogal para as formas de tom alto, nasal e nasal alta (á ą ą́), o l para ł e o n para ń. Uma palavra digitada sem as marcas ainda é completada para a grafia marcada, e um apóstrofo digitado no lugar da oclusiva glotal é lido como ela. Em navajo nada é corrigido automaticamente: as correções são apenas oferecidas, porque a lista de palavras cobre só uma parte do idioma. Toque e segure Espaço para alternar; a barra de espaço mostra o idioma em que você digita. É um teste muito inicial, menos acabado que os outros idiomas experimentais: a lista de palavras vem da Wikipédia em navajo, formada principalmente por artigos curtos sobre animais, plantas e lugares, e não foi revisada por nenhum falante de navajo nem pela Nação Navajo. Não há modelo de próxima palavra nem lista de insultos discriminatórios em navajo além da que todos os idiomas compartilham. As palavras em navajo são aprendidas à parte dos outros idiomas. Chime, os modelos extras, a revisão, a digitação por deslize e o registro de digitação continuam só em inglês.</string>
     <string name="tools_title">Ferramentas</string>
@@ -856,7 +869,11 @@
     <string name="blocked_words_block">Bloquear</string>
     <string name="blocked_words_unblock">Desbloquear</string>
     <string name="blocked_words_unblock_named">Desbloquear %1$s</string>
-    <string name="blocked_words_count">%1$d palavras bloqueadas</string>
+    <plurals name="blocked_words_count">
+        <item quantity="one">%1$d palavra bloqueada</item>
+        <item quantity="many">%1$d palavras bloqueadas</item>
+        <item quantity="other">%1$d palavras bloqueadas</item>
+    </plurals>
     <string name="blocked_words_invalid">Digite uma palavra de até 80 caracteres.</string>
     <string name="blocked_words_exists">Esta palavra já está bloqueada.</string>
     <string name="blocked_words_full">A lista aceita até %1$d palavras.</string>
@@ -906,7 +923,7 @@
     <string name="copy_part_words">Palavras adicionadas e bloqueadas</string>
     <string name="copy_part_saved">Texto salvo e atalhos</string>
     <string name="copy_part_learned">Palavras aprendidas, sites e emojis recentes</string>
-    <string name="copy_left_out">Não vai na cópia: o registro de digitação, os modelos baixados e o que este telefone aprendeu sobre seus toques.</string>
+    <string name="copy_left_out">Não vai na cópia: o registro de digitação, os modelos baixados, as frases que o Expandir lembra e o que este telefone aprendeu sobre seus toques.</string>
     <string name="copy_save_action">Escolher onde</string>
     <string name="copy_saved">Cópia salva</string>
     <string name="copy_save_failed">Não foi possível salvar a cópia</string>
@@ -1081,6 +1098,10 @@
     <string name="more_words_button_summary">Setas na barra mostram mais palavras</string>
     <string name="more_words_button_body">As setas no início da barra de sugestões mostram as três palavras seguintes para este ponto, depois as três seguintes e então as primeiras de novo. Elas vêm do Chime, das suas palavras aprendidas e das listas de palavras do telefone; nenhum modelo é consultado. Onde o Gemini Nano ou o Gemma está configurado, o brilho ocupa esse lugar.</string>
     <string name="tool_expand">Expandir</string>
+    <string name="tool_retry_initial">Tentar outras iniciais</string>
+    <string name="retry_initial_none">Use de 3 a 10 iniciais. Nenhuma opção próxima.</string>
+    <string name="retry_initial_apply">Inserir esta frase</string>
+    <string name="retry_initial_spoken">A letra %1$d muda de %2$s para %3$s. %4$s</string>
     <string name="expand_working">Expandindo…</string>
     <string name="expand_dismiss">Manter o que digitei</string>
     <string name="expand_slot_spoken">%1$s em branco</string>

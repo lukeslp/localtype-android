@@ -175,6 +175,8 @@ class SettingsActivity : CoveredActivity() {
         refreshLogStatus()
         refreshSavedSummary()
         refreshSites()
+        // Sentences picked since this screen was last in front.
+        refreshExpandPhrases()
         refreshVoiceState()
         refreshUpdateBanner(announce = false)
         checkForUpdateQuietly()
@@ -642,6 +644,8 @@ class SettingsActivity : CoveredActivity() {
             Triple(LanguageProfile.GALICIAN, R.string.galician_summary, R.string.galician_body),
             Triple(LanguageProfile.SCOTTISH_GAELIC, R.string.gaelic_summary, R.string.gaelic_body),
             Triple(LanguageProfile.NAVAJO, R.string.navajo_summary, R.string.navajo_body),
+            Triple(LanguageProfile.FRENCH, R.string.french_summary, R.string.french_body),
+            Triple(LanguageProfile.FRENCH_QWERTY, R.string.french_summary, R.string.french_body),
         )
         words.forEach { (language, summary, details) ->
             val row = addSwitch(body, language.nativeName, getString(summary), details?.let { getString(it) }, languageOn(language)) { on ->
@@ -1254,6 +1258,8 @@ class SettingsActivity : CoveredActivity() {
         divider(body)
         addRememberedSites(body)
         divider(body)
+        addExpandPhrases(body)
+        divider(body)
         addSwitch(body, R.string.hide_from_capture_title, R.string.hide_from_capture_summary, R.string.hide_from_capture_body, KeyboardSettings.hideFromCapture(this)) {
             KeyboardSettings.setHideFromCapture(this, it)
             ScreenCapture.cover(window, it)
@@ -1404,7 +1410,7 @@ class SettingsActivity : CoveredActivity() {
         blockedSummary.text = when {
             store.busy -> getString(R.string.blocked_words_loading)
             store.failed -> getString(if (store.ready) R.string.blocked_words_save_failed else R.string.blocked_words_load_failed)
-            else -> getString(R.string.blocked_words_count, store.words.size)
+            else -> resources.getQuantityString(R.plurals.blocked_words_count, store.words.size, store.words.size)
         }
         blockedRetry.visibility = if (store.failed && !store.busy) View.VISIBLE else View.GONE
         blockedReset.visibility = blockedRetry.visibility
@@ -1718,6 +1724,8 @@ class SettingsActivity : CoveredActivity() {
         PreferenceEmojiStore(this).forgetRecent()
         // So are the sites typed. The keyboard shares this list, so an open one stops offering them at once.
         DomainStore.forget(this) { if (!isDestroyed) refreshSites() }
+        // And the sentences Expand remembers.
+        ExpandPhraseStore.forget(this) { if (!isDestroyed) refreshExpandPhrases() }
         KeyboardSettings.bumpLearnedGeneration(this)
         PredictionLog.clear(this, deletes::report)
         refreshAddedWords()
@@ -1832,6 +1840,65 @@ class SettingsActivity : CoveredActivity() {
                     refreshSites()
                 }, LinearLayout.LayoutParams(dp(48), dp(48)))
                 sitesList.addView(row)
+            }
+        }
+    }
+
+    private lateinit var phrasesSummary: TextView
+    private lateinit var phrasesToggle: Button
+    private lateinit var phrasesForget: Button
+    private lateinit var phrasesList: LinearLayout
+    private var phrasesExpanded = false
+
+    /**
+     * The sentences Expand remembers: the switch (off until the person turns it on), how many are held, each as it is
+     * stored, with a name left open as its capital and "___", and a way to forget one or all of them.
+     */
+    private fun addExpandPhrases(parent: LinearLayout) {
+        addSwitch(parent, R.string.expand_remember_title, R.string.expand_remember_summary, R.string.expand_remember_body,
+            KeyboardSettings.expandRemember(this)) {
+            KeyboardSettings.setExpandRemember(this, it)
+        }
+        phrasesSummary = text("", 13f, R.color.on_surface_variant).apply { setPadding(0, dp(4), 0, dp(4)) }
+        parent.addView(phrasesSummary)
+        phrasesList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        parent.addView(phrasesList)
+        phrasesToggle = listToggle(parent) {
+            phrasesExpanded = !phrasesExpanded
+            refreshExpandPhrases()
+        }
+        phrasesForget = button(getString(R.string.expand_phrases_forget_all), primary = false).apply {
+            setOnClickListener { ExpandPhraseStore.forget(this@SettingsActivity) { if (!isDestroyed) refreshExpandPhrases() } }
+        }
+        parent.addView(phrasesForget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)).apply { topMargin = dp(4) })
+        refreshExpandPhrases()
+    }
+
+    private fun refreshExpandPhrases() {
+        if (!this::phrasesSummary.isInitialized) return
+        ExpandPhraseStore.open(this) { phrases ->
+            if (isDestroyed) return@open
+            val entries = phrases.entries
+            phrasesSummary.text = if (entries.isEmpty()) getString(R.string.expand_phrases_none)
+            else resources.getQuantityString(R.plurals.expand_phrases_count, entries.size, entries.size, ExpandPhrases.TOTAL)
+            showToggle(phrasesToggle, entries.size, phrasesExpanded)
+            phrasesForget.visibility = if (entries.isNotEmpty()) View.VISIBLE else View.GONE
+            phrasesList.removeAllViews()
+            phrasesList.visibility = if (entries.isNotEmpty()) View.VISIBLE else View.GONE
+            (if (phrasesExpanded) entries else entries.take(LIST_PREVIEW)).forEach { entry ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                // A name left open is read as "W blank", as in the strip.
+                val spoken = EXPAND_SLOT.replace(entry.phrase) { getString(R.string.expand_slot_spoken, it.groupValues[1]) }
+                row.addView(text(entry.phrase, 15f, R.color.on_surface).apply { contentDescription = spoken },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(removeButton(getString(R.string.expand_phrases_remove, spoken)) {
+                    phrases.remove(entry.phrase)
+                    refreshExpandPhrases()
+                }, LinearLayout.LayoutParams(dp(48), dp(48)))
+                phrasesList.addView(row)
             }
         }
     }
@@ -3040,6 +3107,9 @@ class SettingsActivity : CoveredActivity() {
         const val MAX_LEARNED_WORD_ROWS = 20
         /** Rows a list shows before Show all. */
         const val LIST_PREVIEW = 3
+
+        /** A name left open in a remembered sentence: its capital, then the slot mark. */
+        val EXPAND_SLOT = Regex("(\\p{L})___")
         /** Rows the Added words list draws at most; a longer list is searched from the Add word box. */
         const val MAX_ADDED_ROWS = 100
         const val REQUEST_NOTIFICATIONS = 411
