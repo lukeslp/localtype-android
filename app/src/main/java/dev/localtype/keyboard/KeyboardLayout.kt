@@ -80,6 +80,7 @@ data class KeyboardLayout(val rows: List<List<Key>>, val rowHeights: List<Float>
             voiceKey: Boolean = false,
             /** Common symbols first on Latin letter holds; existing accents and IPA remain in each popup. */
             commonSymbolHolds: Boolean = false,
+            showUrlDotComKey: Boolean = true,
         ): KeyboardLayout = when (mode) {
             Mode.LETTERS -> letters(showSwitchKey, digitsOnHold = !numberRow, inputType = inputType, language = language, spaceLabel = spaceLabel,
                 commonSymbolHolds = commonSymbolHolds, pound = pound)
@@ -89,6 +90,17 @@ data class KeyboardLayout(val rows: List<List<Key>>, val rowHeights: List<Float>
             Mode.NUMBER -> numberPad(showSwitchKey, inputType)
             Mode.PHONE -> phonePad(showSwitchKey)
             Mode.DATETIME -> dateTimePad(showSwitchKey, inputType)
+        }.let { layout ->
+            if (!showUrlDotComKey && TypingRules.isUrl(inputType)) layout.withoutDotComKey() else layout
+        }
+
+        private fun KeyboardLayout.withoutDotComKey(): KeyboardLayout {
+            val bottom = rows.last()
+            val shortcut = bottom.firstOrNull { it.action == KeyAction.Text(".com") } ?: return this
+            val keys = bottom.filterNot { it === shortcut }.map { key ->
+                if (key.action == KeyAction.Space) key.copy(width = key.width + shortcut.width) else key
+            }
+            return copy(rows = rows.dropLast(1) + listOf(keys))
         }
 
         /** Width the layer key and Return keep beside a wider space bar, in key widths (1.5 as standard). */
