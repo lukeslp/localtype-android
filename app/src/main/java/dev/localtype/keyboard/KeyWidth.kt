@@ -40,10 +40,10 @@ object KeyWidthRules {
         widthDp >= WIDE_WINDOW_DP && heightDp >= TypingRules.COMPACT_HEIGHT_DP
 
     /** Where the keys go in a window [widthDp] by [heightDp]. One-handed, when it applies, wins over the cap. */
-    fun place(oneHanded: OneHanded, wide: WideKeys, widthDp: Int, heightDp: Int): Placement = when {
+    fun place(oneHanded: OneHanded, wide: WideKeys, widthDp: Int, heightDp: Int, split: Boolean = false): Placement = when {
         OneHandedRules.applies(oneHanded, widthDp) -> Placement(OneHandedRules.keysDp(oneHanded, widthDp),
             if (oneHanded == OneHanded.LEFT) Side.LEFT else Side.RIGHT, rail = true)
-        wide == WideKeys.CENTERED && wideWindow(widthDp, heightDp) && widthDp > MAX_KEYS_DP ->
+        !split && wide == WideKeys.CENTERED && wideWindow(widthDp, heightDp) && widthDp > MAX_KEYS_DP ->
             Placement(MAX_KEYS_DP, Side.CENTER, rail = false)
         else -> Placement(widthDp, Side.FULL, rail = false)
     }

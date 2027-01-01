@@ -85,12 +85,30 @@ class KeyboardView(context: Context) : View(context) {
     var layout: KeyboardLayout = KeyboardLayout(emptyList())
         set(value) {
             field = value
-            cancelAllPointers()
-            requestLayout()
-            computeKeyBounds()
-            invalidate()
-            accessibility.invalidateRoot()
+            updateKeySizing()
         }
+
+    private var split = false
+    private var keyHeight = LandscapeKeyHeight.STANDARD
+    private var splitRows: List<SplitKeyRow>? = null
+    private var displayRows = layout.rows
+
+    internal fun setKeySizing(split: Boolean, height: LandscapeKeyHeight) {
+        if (this.split == split && keyHeight == height) return
+        this.split = split
+        keyHeight = height
+        updateKeySizing()
+    }
+
+    private fun updateKeySizing() {
+        cancelAllPointers()
+        splitRows = if (split && layout.rows.all { it.size > 1 }) layout.rows.map(SplitKeyRow::from) else null
+        displayRows = splitRows?.map { it.keys } ?: layout.rows
+        requestLayout()
+        computeKeyBounds()
+        invalidate()
+        accessibility.invalidateRoot()
+    }
 
     var shiftState: ShiftState = ShiftState.OFF
         set(value) {
@@ -203,7 +221,7 @@ class KeyboardView(context: Context) : View(context) {
     private val sidePadding = 3f * density
     private val keyRect = RectF()
 
-    /** Hit rectangles, one per key, parallel to [layout] rows. */
+    /** Hit rectangles, one per displayed key, parallel to [displayRows]. */
     private var bounds: List<List<RectF>> = emptyList()
 
     private data class Pointer(
@@ -267,10 +285,12 @@ class KeyboardView(context: Context) : View(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val rows = layout.rowHeights.sum()
-        val desired = (rows * fullRowHeight + gapY + stripGap).toInt() + paddingTop + paddingBottom
+        val preferred = fullRowHeight * keyHeight.scale
+        val desired = (rows * preferred + gapY + stripGap).toInt() + paddingTop + paddingBottom
         val height = resolveSize(desired, heightMeasureSpec)
         // With less room than the keys need, rows get shorter instead of the bottom row being clipped off the screen.
-        val fitted = if (height < desired && rows > 0) ((height - paddingTop - paddingBottom - gapY - stripGap) / rows).coerceAtLeast(1f) else fullRowHeight
+        val fitted = if (height < desired) fitKeyRowHeight(preferred, height - paddingTop - paddingBottom - gapY - stripGap, rows)
+            else preferred
         if (fitted != rowHeight) {
             rowHeight = fitted
             computeKeyBounds()
@@ -279,19 +299,29 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (split) cancelAllPointers()
         computeKeyBounds()
+        accessibility.invalidateRoot()
     }
 
     private fun computeKeyBounds() {
         if (width == 0) return
         val usable = width - sidePadding * 2
         var top = paddingTop + gapY / 2 + stripGap
-        bounds = layout.rows.mapIndexed { rowIndex, row ->
-            val unit = usable / maxOf(KeyboardLayout.ROW_UNITS, row.sumOf { it.width.toDouble() }.toFloat())
-            val rowWidth = row.sumOf { it.width.toDouble() }.toFloat() * unit
-            var x = sidePadding + (usable - rowWidth) / 2
+        bounds = displayRows.mapIndexed { rowIndex, row ->
+            val splitRow = splitRows?.get(rowIndex)
+            val rowUnits = row.sumOf { it.width.toDouble() }.toFloat()
+            val normalUnit = usable / maxOf(KeyboardLayout.ROW_UNITS, rowUnits)
+            val leftUnit = splitRow?.let { usable * SplitKeyRow.LEFT_END / it.leftUnits } ?: normalUnit
+            val rightUnit = splitRow?.let { usable * SplitKeyRow.LEFT_END / it.rightUnits } ?: normalUnit
+            var unit = leftUnit
+            var x = if (splitRow != null) sidePadding else sidePadding + (usable - rowUnits * normalUnit) / 2
             val height = rowHeight * layout.rowHeights.getOrElse(rowIndex) { 1f }
-            val cells = row.map { key ->
+            val cells = row.mapIndexed { index, key ->
+                if (splitRow != null && index == splitRow.splitAt) {
+                    x = sidePadding + usable * SplitKeyRow.RIGHT_START
+                    unit = rightUnit
+                }
                 RectF(x, top, x + key.width * unit, top + height).also { x += key.width * unit }
             }
             top += height
@@ -300,7 +330,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        layout.rows.forEachIndexed { rowIndex, row ->
+        displayRows.forEachIndexed { rowIndex, row ->
             row.forEachIndexed { keyIndex, key ->
                 if (key.isSpacer) return@forEachIndexed
                 val cell = bounds.getOrNull(rowIndex)?.getOrNull(keyIndex) ?: return@forEachIndexed
@@ -319,8 +349,8 @@ class KeyboardView(context: Context) : View(context) {
                 val a = points[i]; val b = points[i + 1]
                 // The newest stretch only, fading out toward its older end.
                 trailPaint.color = (onKeyColor and 0x00ffffff) or ((0xb4 * (i - from + 1) / count) shl 24)
-                canvas.drawLine(origin.left + a.x * origin.width(), origin.top + a.y * origin.height(),
-                    origin.left + b.x * origin.width(), origin.top + b.y * origin.height(), trailPaint)
+                canvas.drawLine(a.viewX ?: (origin.left + a.x * origin.width()), origin.top + a.y * origin.height(),
+                    b.viewX ?: (origin.left + b.x * origin.width()), origin.top + b.y * origin.height(), trailPaint)
             }
         }
     }
@@ -348,17 +378,35 @@ class KeyboardView(context: Context) : View(context) {
         if (pending) postInvalidateOnAnimation()
     }
 
-    private fun letterOrigin(): RectF? = layout.rows.withIndex().firstNotNullOfOrNull { (row, keys) ->
+    private fun letterOrigin(): RectF? = displayRows.withIndex().firstNotNullOfOrNull { (row, keys) ->
         keys.indexOfFirst { (it.action as? KeyAction.Text)?.value == "q" }.takeIf { it >= 0 }?.let { bounds.getOrNull(row)?.getOrNull(it) }
     }
 
     private fun sampleGesture(pointer: Pointer, event: MotionEvent, index: Int, gesture: SwipeGesture? = pointer.gesture) {
         gesture ?: return
         val cell = letterOrigin() ?: return
-        for (h in 0 until event.historySize) gesture.add((event.getHistoricalX(index, h) - cell.left) / cell.width(),
-            (event.getHistoricalY(index, h) - cell.top) / cell.height(), (event.getHistoricalEventTime(h) - pointer.gestureStart).toFloat())
-        gesture.add((event.getX(index) - cell.left) / cell.width(), (event.getY(index) - cell.top) / cell.height(),
-            (event.eventTime - pointer.gestureStart).toFloat())
+        val rows = splitRows
+        val firstLetterRow = if (rows != null) bounds.indexOfFirst { it.firstOrNull()?.top == cell.top } else -1
+        fun add(x: Float, y: Float, time: Long) {
+            val rowY = (y - cell.top) / cell.height()
+            val elapsed = (time - pointer.gestureStart).toFloat()
+            if (rows == null || firstLetterRow < 0) {
+                gesture.add((x - cell.left) / cell.width(), rowY, elapsed)
+                return
+            }
+            // Each row can split between different columns. Blend between row centers so a swipe
+            // moving up or down stays continuous, including as it crosses the center gap.
+            val row = (rowY - .5f).coerceIn(0f, minOf(2, rows.lastIndex - firstLetterRow).toFloat())
+            val index = firstLetterRow + row.toInt()
+            val fraction = widthFraction(x)
+            val from = rows[index].logicalX(fraction)
+            val to = rows[minOf(index + 1, rows.lastIndex)].logicalX(fraction)
+            val logicalX = from + (to - from) * (row - row.toInt())
+            gesture.add(logicalX, rowY, elapsed, viewX = x.coerceIn(sidePadding, width - sidePadding))
+        }
+        for (h in 0 until event.historySize) add(event.getHistoricalX(index, h), event.getHistoricalY(index, h),
+            event.getHistoricalEventTime(h))
+        add(event.getX(index), event.getY(index), event.eventTime)
     }
 
     private fun drawKey(canvas: Canvas, key: Key, cell: RectF, pressed: Boolean) {
@@ -435,7 +483,7 @@ class KeyboardView(context: Context) : View(context) {
         // Every contact in the event carries a newer position, even without a MOVE of its own.
         for (i in 0 until event.pointerCount) pointers[event.getPointerId(i)]?.let { pointer ->
             pointer.x = event.getX(i); pointer.y = event.getY(i)
-            if (inactiveGaps && !pointer.consumed && !pointer.longPressed && !pointer.sliding && pointer.popup == null &&
+            if ((inactiveGaps || split) && !pointer.consumed && !pointer.longPressed && !pointer.sliding && pointer.popup == null &&
                 pointer.gesture?.let { it.active || it.cancelled } != true && keyAt(pointer.x, pointer.y) == null) {
                 if (!pointer.inGap && pair?.first != event.getPointerId(i)) cancelTimers()
                 pointer.timer?.let(handler::removeCallbacks)
@@ -483,7 +531,10 @@ class KeyboardView(context: Context) : View(context) {
                 } else SwipeStart.Off
                 if (start != SwipeStart.Off) {
                     letterOrigin()?.let { cell -> pointers[id]?.let { pointer ->
-                        val aspect = cell.height() / cell.width()
+                        val measuredAspect = cell.height() / cell.width()
+                        // Split keys can use the width of a tablet. Keep their swipe projection
+                        // within the decoder's supported range even when the cells are very wide.
+                        val aspect = if (splitRows != null) measuredAspect.coerceIn(.5f, 3f) else measuredAspect
                         // Unsupported very short/wide cells keep ordinary taps rather than swallowing them.
                         if (aspect in .5f..3f) {
                             pointer.gestureStart = event.eventTime
@@ -530,7 +581,7 @@ class KeyboardView(context: Context) : View(context) {
                     }
                     // A finger in an undecided pair does not slide; it may once the pair is told apart.
                     if (paired == null && slide(pointer)) continue
-                    if (inactiveGaps && !pointer.longPressed && keyAt(pointer.x, pointer.y) == null) {
+                    if ((inactiveGaps || split) && !pointer.longPressed && keyAt(pointer.x, pointer.y) == null) {
                         if (!pointer.inGap && pair?.first != pointerId) cancelTimers()
                         pointer.timer?.let(handler::removeCallbacks)
                         pointer.timer = null
@@ -618,7 +669,12 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /** One letter key's width in pixels, the unit two-finger swipes and slides are measured in. */
-    private fun keyWidth(): Float = (width - 2 * sidePadding) / KeyboardLayout.ROW_UNITS
+    private fun keyWidth(): Float {
+        val fraction = if (splitRows != null) 1f - SplitKeyRow.GAP else 1f
+        return (width - 2 * sidePadding) * fraction / KeyboardLayout.ROW_UNITS
+    }
+
+    private fun widthFraction(x: Float): Float = (x - sidePadding) / (width - 2 * sidePadding)
 
     /**
      * Whether a second finger on [second] may pair with [first]. Delete acts on press, so it never pairs; nor does a
@@ -805,7 +861,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun casedAlternate(value: String): String =
         if (shiftState != ShiftState.OFF && value.all { it.code in 0x00C0..0x024F }) value.uppercase() else value
 
-    private fun keyBounds(key: Key): RectF? = layout.rows.withIndex().firstNotNullOfOrNull { (r, row) ->
+    private fun keyBounds(key: Key): RectF? = displayRows.withIndex().firstNotNullOfOrNull { (r, row) ->
         row.indexOfFirst { it === key }.takeIf { it >= 0 }?.let { bounds.getOrNull(r)?.getOrNull(it) }
     }
 
@@ -847,7 +903,7 @@ class KeyboardView(context: Context) : View(context) {
             return
         }
         // UP may enter a gap without an intervening MOVE. Never commit the key retained from DOWN.
-        if (inactiveGaps && keyAt(pointer.x, pointer.y) == null) return
+        if ((inactiveGaps || split) && keyAt(pointer.x, pointer.y) == null) return
         if (commit && !pointer.longPressed && pointer.key.action != KeyAction.Backspace && MotorRules.typesOnLift(motor, pointer.ready)) {
             reportTouch(pointer)
             listener?.onKey(pointer.key.action)
@@ -971,17 +1027,17 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /**
-     * Filler resolves to the nearest key. Optional vertical no-touch bands are rejected before learned aim, for
-     * touches only ([gaps]): TalkBack's explore by touch reads the nearest key everywhere, bands included.
+     * Filler resolves to the nearest key. The center gap in split mode has no key. Optional vertical no-touch
+     * bands are rejected before learned aim for touches only, so TalkBack can still explore a whole key.
      */
     private fun keyAt(x: Float, y: Float, gaps: Boolean = inactiveGaps): Key? {
-        if (bounds.isEmpty()) return null
+        if (bounds.isEmpty() || (splitRows != null && SplitKeyRow.isGap(widthFraction(x)))) return null
         // Rows can differ in height (a shorter number row), so find the row by its bounds.
         val row = bounds.indexOfFirst { cells -> cells.isNotEmpty() && y < cells[0].bottom }.let { if (it < 0) bounds.lastIndex else it }
         if (gaps && bounds[row].firstOrNull()?.let {
                 InactiveGaps.accepts(y, it.top, it.bottom, gapY / 2)
             } != true) return null
-        return layout.rows[row].withIndex()
+        return displayRows[row].withIndex()
             .filter { !it.value.isSpacer }
             .minByOrNull { (i, _) ->
                 val cell = bounds[row][i]
@@ -997,7 +1053,10 @@ class KeyboardView(context: Context) : View(context) {
         val raw = keyAt(x, y) ?: return null
         if (!motor.aimFromTouches || !isLetter(raw)) return raw
         val rawCell = keyBounds(raw)?.box() ?: return raw
-        val candidates = flatKeys().filter { (key, cell) -> isLetter(key) && MotorRules.nearRows(rawCell, cell.box()) }
+        val candidates = flatKeys().filter { (key, cell) ->
+            isLetter(key) && MotorRules.nearRows(rawCell, cell.box()) &&
+                (splitRows == null || (x < width / 2f) == (cell.centerX() < width / 2f))
+        }
         val targets = candidates.map { (key, cell) -> AimTarget(cell.box(), cell.width() / key.width, aimShift(key)) }
         return candidates.getOrNull(MotorRules.aim(x, y, targets, candidates.indexOfFirst { it.first === raw }))?.first ?: raw
     }
@@ -1013,7 +1072,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun exploring(): Boolean =
         context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
-    private fun flatKeys(): List<Pair<Key, RectF>> = layout.rows.flatMapIndexed { r, row ->
+    private fun flatKeys(): List<Pair<Key, RectF>> = displayRows.flatMapIndexed { r, row ->
         row.mapIndexedNotNull { k, key -> if (key.isSpacer) null else bounds.getOrNull(r)?.getOrNull(k)?.let { key to it } }
     }
 
